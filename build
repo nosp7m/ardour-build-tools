@@ -1,0 +1,44 @@
+#!/bin/bash
+
+PREFIX=/usr/local/gtk2
+PARALLEL=$[`grep '^processor' /proc/cpuinfo | wc -l` + 1]
+
+export LD_LIBRARY_PATH=$PREFIX/lib
+export PKG_CONFIG_PATH=$PREFIX/lib/pkgconfig
+export PATH=$PREFIX/bin:$PATH
+
+set -e 
+
+if [ $# -gt 0 ] ; then
+    while [ $# -gt 0 ] ; do
+        gtklibs="$gtklibs $1"
+        shift
+    done
+else
+    gtklibs="fontconfig glib gobject-introspection pixman cairo harfbuzz pango atk gdk-pixbuf gtk+ libgnomecanvas"
+    gtkmmlibs="libsigc++ glibmm atkmm cairomm pangomm gtkmm libgnomecanvasmm"
+    rm -rf $PREFIX/*
+fi
+
+echo "Building $gtklibs"
+
+config_fontconfig="--disable-docs"
+config_pango="--disable-introspection"
+config_atk="--disable-introspection"
+config_gdk_pixbuf="--disable-introspection"
+config_gtk_="--disable-introspection --disable-gtk-doc-html --disable-man"
+
+for x in $gtklibs $gtkmmlibs
+do
+    echo; echo; echo; echo "$x"
+    libname=`echo -n $x | tr -c "[:alnum:]" "_"`
+    tarball=`echo $x-*.tar.*`
+    dir=`echo $tarball | sed -e 's/\.tar.*$//'`
+    rm -rf $dir
+    (tar xf $tarball && \
+        cd $dir && eval ./configure --prefix=$PREFIX \$config_$libname &&
+        make -j$PARALLEL install) || exit 1
+    rm -rf $dir
+done
+
+
