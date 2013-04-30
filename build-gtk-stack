@@ -248,7 +248,7 @@ if uname -a | grep --silent arwin ; then
 
     export DYLD_FALLBACK_LIBRARY_PATH=$PREFIX/lib${DYLD_FALLBACK_LIBRARY_PATH:+:$DYLD_FALLBACK_LIBRARY_PATH}
     # force compilation to use 10.4 APIs only. could be overkill, but better safe than sorry
-    GLOBAL_CFLAGS="-DMAC_OSX_VERSION_MAX_ALLOWED=1040 -mmacosx-version-min=10.4 -O0 -g"
+    GLOBAL_CFLAGS="-DMAC_OSX_VERSION_MAX_ALLOWED=1040 -mmacosx-version-min=10.4 -O3"
     # for 10.5 and above, add to CFLAGS
     # -sysroot=/Developer/SDKs/MacOSX10.4u.sdk"
     GLOBAL_LDFLAGS="-headerpad_max_install_names"
