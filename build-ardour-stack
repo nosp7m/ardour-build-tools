@@ -344,12 +344,17 @@ if uname -a | grep --silent arwin ; then
 cat <<EOFA | patch -d $PREFIX -p1
 --- ../include/sigc++-2.0/sigc++/functors/functor_trait.h~
 +++ ../include/sigc++-2.0/sigc++/functors/functor_trait.h
-@@ -24,6 +24,9 @@
-#define _SIGC_FUNCTORS_MACROS_FUNCTOR_TRAITHM4_
-#include <sigc++/type_traits.h>
+@@ -23,8 +23,9 @@
+ #ifndef _SIGC_FUNCTORS_MACROS_FUNCTOR_TRAITHM4_
+ #define _SIGC_FUNCTORS_MACROS_FUNCTOR_TRAITHM4_
+ #include <sigc++/type_traits.h>
+-
+-
 +#ifdef nil
 +#undef nil
 +#endif
-namespace sigc {
+ namespace sigc {
+ 
+ /** nil struct type.
 EOFA
 fi
