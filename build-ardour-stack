@@ -5,6 +5,7 @@ makespace=
 parallel=2
 PREFIX=$HOME/a3/inst
 this_script_dir="`/usr/bin/dirname \"$0\"`"
+OSX_TARGET=tiger
 
 function die () {
     echo $*
@@ -96,7 +97,7 @@ function basic_builder() {
     fi
 
     # get busy ...
-    eval "tar xf \$MOD_${m}_local_tarball && (cd \$MOD_${m}_unpacked && CFLAGS=\"$GLOBAL_CFLAGS\" LDFLAGS=\"$GLOBAL_LDFLAGS\" ./configure $GLOBAL_CONF && PATH=/usr/bin:$PATH make && make install) || die $m build failed"
+    eval "tar xf \$MOD_${m}_local_tarball && (cd \$MOD_${m}_unpacked && CXXFLAGS=\"$GLOBAL_CFLAGS\" CFLAGS=\"$GLOBAL_CFLAGS\" LDFLAGS=\"$GLOBAL_LDFLAGS\" ./configure $GLOBAL_CONF && PATH=/usr/bin:$PATH make && make install) || die $m build failed"
 }
 
 function waf_builder() {
@@ -105,7 +106,8 @@ function waf_builder() {
     if built $m ; then
         return;
     fi
-    eval "tar xf \$MOD_${m}_local_tarball && (cd \$MOD_${m}_unpacked && ./waf configure --prefix=$PREFIX && ./waf build && ./waf install && fix_install_name $PREFIX/lib/lib${m}-0.dylib) || die $m build failed"
+
+    eval "tar xf \$MOD_${m}_local_tarball && (cd \$MOD_${m}_unpacked &&  CXXFLAGS=\"$GLOBAL_CFLAGS\" CFLAGS=\"$GLOBAL_CFLAGS\" LINKFLAGS=\"$GLOBAL_LDFLAGS\" ./waf configure --prefix=$PREFIX && ./waf build && ./waf install && fix_install_name $PREFIX/lib/lib${m}-0.dylib) || die $m build failed"
 }
 
 
@@ -127,6 +129,7 @@ while [ $# -gt 0 ] ; do
     --clean*) clean=1 ; shift ;;
     --prefix*) PREFIX=`echo $1 | sed 's/--prefix=//'` ; shift ;;
     --space*) makespace=1 ; shift ;;
+    --osx-target*) OSX_TARGET=`echo $1 | sed 's/--osx-target=//'` ; shift ;;
     -j*) parallel=`echo $1 | sed 's/-j//'` ; shift ;;
    esac
 done
@@ -213,18 +216,38 @@ if uname -a | grep --silent arwin ; then
 
     OSX=y
     
+    # force compilation to use 10.4 APIs only. could be overkill, but better safe than sorry.
+    # Not clear why Apple uses different version formats for MAX_OS_X_VERSION_*, MACOSX_DEPLOYMENT_TARGET
+    # and -mmacosx-version-min, but ... oh well.
+    
+    case $OSX_TARGET in
+        tiger) VMAX=1040; VMIN=10.4; DEPLOYMENT=10.4 ;;
+        lion)  VMAX=1070; VMIN=10.4; DEPLOYMENT=10.7 ;;
+        mountainlion) VMAX=1080 ; VMIN=10.4 ; DEPLOYMENT=10.8 ;;
+        *) echo "Unknown OS X target ($OSX_TARGET). Use \"tiger\", \"lion\" or \"mountainlion\"" ; exit 1 ;;
+    esac
+
     # tell perl to look in our $PREFIX tree for additional perl modules
     export PERL5LIB=$PREFIX/System/Library/Perl/$PERLVERSION
 
     export DYLD_FALLBACK_LIBRARY_PATH=$PREFIX/lib${DYLD_FALLBACK_LIBRARY_PATH:+:$DYLD_FALLBACK_LIBRARY_PATH}
-    # force compilation to use 10.4 APIs only. could be overkill, but better safe than sorry
-    GLOBAL_CFLAGS="-DMAC_OSX_VERSION_MAX_ALLOWED=1040 -mmacosx-version-min=10.4 -O3"
-    # for 10.5 and above, add to CFLAGS
-    # -sysroot=/Developer/SDKs/MacOSX10.4u.sdk"
+    GLOBAL_CFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=$VMAX -mmacosx-version-min=$VMIN -O3"
+    export MACOSX_DEPLOYMENT_TARGET=$DEPLOYMENT
     GLOBAL_LDFLAGS="-headerpad_max_install_names"
+
+    # in theory, we should be using the following flags to identify the OS X SDK
+    # we are targetting. The problem is that Apple no longer distributes
+    # old SDK's as part of their development tools, so it is not possible
+    # to use (for example) 10.4 as a target on a 10.8 system.
+    # 
+    # this should really be a better a solution, but as noted, isn't practical
+    # as long as we target 10.4 or any other SDK that is no longer distributed.
+    #
     # for 10.5 and above, add to LDFLAGS
     # "-syslibroot /Developer/SDKs/MacOSX10.4u.sdk"
-    export MACOSX_DEPLOYMENT_TARGET=10.4
+    # for 10.5 and above, add to CFLAGS
+    # -sysroot=/Developer/SDKs/MacOSX10.4u.sdk"
+
 else 
     export LD_LIBRARY_PATH=$PREFIX/lib{$LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
     GLOBAL_CFLAGS=
