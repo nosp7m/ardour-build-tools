@@ -5,7 +5,7 @@ makespace=
 parallel=2
 PREFIX=$HOME/a3/inst
 this_script_dir="`/usr/bin/dirname \"$0\"`"
-OSX_TARGET=tiger
+OSX_TARGET=
 
 function die () {
     echo $*
@@ -97,7 +97,7 @@ function basic_builder() {
     fi
 
     # get busy ...
-    eval "tar xf \$MOD_${m}_local_tarball && (cd \$MOD_${m}_unpacked && CXXFLAGS=\"$GLOBAL_CFLAGS\" CFLAGS=\"$GLOBAL_CFLAGS\" LDFLAGS=\"$GLOBAL_LDFLAGS\" ./configure $GLOBAL_CONF && PATH=/usr/bin:$PATH make && make install) || die $m build failed"
+    eval "tar xf \$MOD_${m}_local_tarball && (cd \$MOD_${m}_unpacked && CXXFLAGS=\"$GLOBAL_CXXFLAGS\" CFLAGS=\"$GLOBAL_CFLAGS\" LDFLAGS=\"$GLOBAL_LDFLAGS\" ./configure $GLOBAL_CONF && PATH=/usr/bin:$PATH make && make install) || die $m build failed"
 }
 
 function waf_builder() {
@@ -210,29 +210,46 @@ PATH=$PREFIX/bin:$PATH
 
 OSX=
 
+GLOBAL_CFLAGS="-O3"
+GLOBAL_CXXFLAGS="-O3"
+
 if uname -a | grep --silent arwin ; then
 
     # its OS X! run for the hills !!
 
     OSX=y
     
-    # force compilation to use 10.4 APIs only. could be overkill, but better safe than sorry.
     # Not clear why Apple uses different version formats for MAX_OS_X_VERSION_*, MACOSX_DEPLOYMENT_TARGET
     # and -mmacosx-version-min, but ... oh well.
-    
+        
     case $OSX_TARGET in
-        tiger) VMAX=1040; VMIN=10.4; DEPLOYMENT=10.4 ;;
-        lion)  VMAX=1070; VMIN=10.4; DEPLOYMENT=10.7 ;;
-        mountainlion) VMAX=1080 ; VMIN=10.4 ; DEPLOYMENT=10.8 ;;
+        
+        tiger) 
+            GLOBAL_CFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1040 -mmacosx-version-min=10.4 $GLOBAL_CFLAGS"
+            GLOBAL_CXXFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1040 -mmacosx-version-min=10.4 $GLOBAL_CXXFLAGS"
+            ;; 
+        
+        lion) 
+            GLOBAL_CFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1070 -mmacosx-version-min=10.7 $GLOBAL_CFLAGS"
+            GLOBAL_CXXFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1070 -mmacosx-version-min=10.7 $GLOBAL_CXXFLAGS"
+            ;; 
+        
+        mountainlion) 
+            # libsigc++ will not build if -mmacosx-version-min=10.4 is used.
+            # need to check if using -mmacosx-version-min=10.8 would work
+            GLOBAL_CFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1080 -mmacosx-version-min=10.8 $GLOBAL_CFLAGS"
+            GLOBAL_CXXFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1080 $GLOBAL_CXXFLAGS"
+            ;; 
+
+        "") ;;
+
         *) echo "Unknown OS X target ($OSX_TARGET). Use \"tiger\", \"lion\" or \"mountainlion\"" ; exit 1 ;;
     esac
-
+    
     # tell perl to look in our $PREFIX tree for additional perl modules
     export PERL5LIB=$PREFIX/System/Library/Perl/$PERLVERSION
 
     export DYLD_FALLBACK_LIBRARY_PATH=$PREFIX/lib${DYLD_FALLBACK_LIBRARY_PATH:+:$DYLD_FALLBACK_LIBRARY_PATH}
-    GLOBAL_CFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=$VMAX -mmacosx-version-min=$VMIN -O3"
-    export MACOSX_DEPLOYMENT_TARGET=$DEPLOYMENT
     GLOBAL_LDFLAGS="-headerpad_max_install_names"
 
     # in theory, we should be using the following flags to identify the OS X SDK
@@ -250,7 +267,6 @@ if uname -a | grep --silent arwin ; then
 
 else 
     export LD_LIBRARY_PATH=$PREFIX/lib{$LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
-    GLOBAL_CFLAGS=
     GLOBAL_LDFLAGS=
 fi
 
@@ -299,10 +315,10 @@ basic_builder libogg
 # FLAC will not build correctly on OS X Lion with asm optimization enabled, so lets at least force SSE
 if [ x$OSX != x ] ; then
     tar xf $MOD_flac_local_tarball && \
-        (set -e && cd $MOD_flac_unpacked && CXXFLAGS="$GLOBAL_CFLAGS" CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" ./configure --prefix=$PREFIX --disable-cpplibs --disable-asm-optimizations --enable-sse --disable-debug && make && make install) || die "flac build failed"
+        (set -e && cd $MOD_flac_unpacked && CXXFLAGS="$GLOBAL_CXXFLAGS" CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" ./configure --prefix=$PREFIX --disable-cpplibs --disable-asm-optimizations --enable-sse --disable-debug && make && make install) || die "flac build failed"
 else
     tar xf $MOD_flac_local_tarball && \
-        (set -e && cd $MOD_flac_unpacked && CXXFLAGS="$GLOBAL_CFLAGS" CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" ./configure --prefix=$PREFIX --disable-cpplibs --disable-debug && make && make install) || die "flac build failed"
+        (set -e && cd $MOD_flac_unpacked && CXXFLAGS="$GLOBAL_CXXFLAGS" CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" ./configure --prefix=$PREFIX --disable-cpplibs --disable-debug && make && make install) || die "flac build failed"
 fi
 
 basic_builder libvorbis
