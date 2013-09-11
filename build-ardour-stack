@@ -1,4 +1,4 @@
-#!/bin/bash 
+#!/bin/bash
 
 clean=
 makespace=
@@ -43,7 +43,7 @@ function defmod {
     need_unpacked=1
 
     if [ $# -eq 3 ] ; then
-        eval "MOD_${name}_name=\"$name\"" 
+        eval "MOD_${name}_name=\"$name\""
         eval "MOD_${name}_version=\"$1\"" ; shift
         eval "MOD_${name}_source=\"$1\"" ; shift
         eval "MOD_${name}_compression=\"$1\"" ; shift
@@ -83,7 +83,7 @@ function built() {
 
     # if it already unpacked, assume it is built
     eval "if [ -d \$MOD_${m}_unpacked ] ; then \
-            built=0 ; 
+            built=0 ;
           fi"
 
     return $built
@@ -102,7 +102,7 @@ function basic_builder() {
 
 function waf_builder() {
     m=$1
-    
+
     if built $m ; then
         return;
     fi
@@ -118,7 +118,7 @@ function fix_install_name () {
     # set the install name of those libraries. Once that is
     # fixed in a release version, this function and its
     # uses can be removed.
-    # 
+    #
     if uname -a | grep --silent arwin ; then
 	install_name_tool -id $1 $1
     fi
@@ -135,7 +135,7 @@ while [ $# -gt 0 ] ; do
 done
 
 if [ x$clean != x -o x$makespace != x ] ; then
-    if [ ! -d LRDF ] ; then 
+    if [ ! -d LRDF ] ; then
         echo "This doesn't appear to be your source directory. Don't run --clean or --space here."
         exit 1
     fi
@@ -149,7 +149,7 @@ if [ x$clean != x -o x$makespace != x ] ; then
 fi
 
 # DEFINING MODULES
-# 
+#
 # 3 possible formats
 #
 # NAME VERSION URL_FOR_DOWNLOAD_DIR COMPRESSION_TYPE
@@ -218,34 +218,34 @@ if uname -a | grep --silent arwin ; then
     # its OS X! run for the hills !!
 
     OSX=y
-    
+
     # Not clear why Apple uses different version formats for MAX_OS_X_VERSION_*, MACOSX_DEPLOYMENT_TARGET
     # and -mmacosx-version-min, but ... oh well.
-        
+
     case $OSX_TARGET in
-        
-        tiger) 
+
+        tiger)
             GLOBAL_CFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1040 -mmacosx-version-min=10.4 $GLOBAL_CFLAGS"
             GLOBAL_CXXFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1040 -mmacosx-version-min=10.4 $GLOBAL_CXXFLAGS"
-            ;; 
-        
-        lion) 
+            ;;
+
+        lion)
             GLOBAL_CFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1070 -mmacosx-version-min=10.7 $GLOBAL_CFLAGS"
             GLOBAL_CXXFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1070 -mmacosx-version-min=10.7 $GLOBAL_CXXFLAGS"
-            ;; 
-        
-        mountainlion) 
+            ;;
+
+        mountainlion)
             # libsigc++ will not build if -mmacosx-version-min=10.4 is used.
             # need to check if using -mmacosx-version-min=10.8 would work
             GLOBAL_CFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1080 -mmacosx-version-min=10.8 $GLOBAL_CFLAGS"
             GLOBAL_CXXFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1080 $GLOBAL_CXXFLAGS"
-            ;; 
+            ;;
 
         "") ;;
 
         *) echo "Unknown OS X target ($OSX_TARGET). Use \"tiger\", \"lion\" or \"mountainlion\"" ; exit 1 ;;
     esac
-    
+
     # tell perl to look in our $PREFIX tree for additional perl modules
     export PERL5LIB=$PREFIX/System/Library/Perl/$PERLVERSION
 
@@ -256,7 +256,7 @@ if uname -a | grep --silent arwin ; then
     # we are targetting. The problem is that Apple no longer distributes
     # old SDK's as part of their development tools, so it is not possible
     # to use (for example) 10.4 as a target on a 10.8 system.
-    # 
+    #
     # this should really be a better a solution, but as noted, isn't practical
     # as long as we target 10.4 or any other SDK that is no longer distributed.
     #
@@ -265,7 +265,7 @@ if uname -a | grep --silent arwin ; then
     # for 10.5 and above, add to CFLAGS
     # -sysroot=/Developer/SDKs/MacOSX10.4u.sdk"
 
-else 
+else
     export LD_LIBRARY_PATH=$PREFIX/lib{$LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
     GLOBAL_LDFLAGS=
 fi
@@ -330,7 +330,7 @@ if [ x$OSX != x ] ; then
     # samplerate incorrectly includes <Carbon.h> which no longer works on Lion
     tar xf $MOD_libsamplerate_local_tarball && \
     (set -e && cd $MOD_libsamplerate_unpacked && CFLAGS="$GLOBAL_CFLAGS -I/System/Library/Frameworks/Carbon.framework/Headers" LDFLAGS="$GLOBAL_LDFLAGS" ./configure --prefix=$PREFIX && make && make install) || die "samplerate build failed"
-else 
+else
     basic_builder libsndfile
     basic_builder libsamplerate
 fi
@@ -342,7 +342,7 @@ if [ ! -f /usr/include/fftw3.h ] ; then
     remove_fftw3_h=y
     sudo ln -s $PREFIX/include/fftw3.h /usr/include
 fi
-tar xf $MOD_aubio_local_tarball &&  
+tar xf $MOD_aubio_local_tarball &&
    (set -e && cd $MOD_aubio_unpacked && sed '/no-long-double/d' < ./configure > ./configure.XXX && mv ./configure.XXX ./configure && chmod +x ./configure && \
        CFLAGS="$GLOBAL_CFLAGS -I$PREFIX" LDFLAGS="$GLOBAL_LDFLAGS -lm" ./configure --prefix=$PREFIX && make && MAKEFLAGS=-j1 make install) || die "aubio build failed"
 if [ x$remove_fftw3_h != x ] ; then
@@ -393,7 +393,7 @@ cat <<EOFA | patch -d $PREFIX -p1
 +#undef nil
 +#endif
  namespace sigc {
- 
+
  /** nil struct type.
 EOFA
 fi
