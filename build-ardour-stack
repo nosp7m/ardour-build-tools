@@ -5,6 +5,7 @@ makespace=
 parallel=2
 PREFIX=$HOME/a3/inst
 this_script_dir="`/usr/bin/dirname \"$0\"`"
+SUDO=sudo
 OSX_TARGET=
 
 function die () {
@@ -127,6 +128,7 @@ function fix_install_name () {
 while [ $# -gt 0 ] ; do
    case $1 in
     --clean*) clean=1 ; shift ;;
+    --nosudo*) SUDO=; shift ;;
     --prefix*) PREFIX=`echo $1 | sed 's/--prefix=//'` ; shift ;;
     --space*) makespace=1 ; shift ;;
     --osx-target*) OSX_TARGET=`echo $1 | sed 's/--osx-target=//'` ; shift ;;
@@ -140,10 +142,10 @@ if [ x$clean != x -o x$makespace != x ] ; then
         exit 1
     fi
     # sudo required because of sudo while installing some python/perl stuff
-    sudo rm -rf `find . -maxdepth 1 -type d | grep -v "^.$"`
+    $SUDO rm -rf `find . -maxdepth 1 -type d | grep -v "^.$"`
     # sudo required because of its use during the python install step
     if [ $clean ] ; then
-        sudo rm -rf $PREFIX
+        $SUDO rm -rf $PREFIX
     fi
     exit 0
 fi
@@ -338,24 +340,24 @@ fi
 # aubio has an old version of install.sh which can exit with an error during parallel make install
 # it also doesn't use pkg-config to test for FFTW3, sigh.
 remove_fftw3_h=
-if [ ! -f /usr/include/fftw3.h ] ; then
+if [ ! -f /usr/include/fftw3.h  -a ! -f /usr/local/include/fftw3.h] ; then
     remove_fftw3_h=y
-    sudo ln -s $PREFIX/include/fftw3.h /usr/include
+    $SUDO ln -s $PREFIX/include/fftw3.h /usr/include
 fi
 tar xf $MOD_aubio_local_tarball &&
    (set -e && cd $MOD_aubio_unpacked && sed '/no-long-double/d' < ./configure > ./configure.XXX && mv ./configure.XXX ./configure && chmod +x ./configure && \
        CFLAGS="$GLOBAL_CFLAGS -I$PREFIX" LDFLAGS="$GLOBAL_LDFLAGS -lm" ./configure --prefix=$PREFIX && make && MAKEFLAGS=-j1 make install) || die "aubio build failed"
 if [ x$remove_fftw3_h != x ] ; then
-    sudo rm /usr/include/fftw3.h
+    $SUDO rm /usr/include/fftw3.h
 fi
 
 # these python lib wants to install to a system-wide location
 tar xf $MOD_rdflib_local_tarball && \
-    (set -e && cd $MOD_rdflib_unpacked && unset MACOSX_DEPLOYMENT_TARGET && python ./setup.py build && sudo python ./setup.py install)
+    (set -e && cd $MOD_rdflib_unpacked && unset MACOSX_DEPLOYMENT_TARGET && python ./setup.py build && $SUDO python ./setup.py install)
 tar xf $MOD_setuptools_local_tarball && \
-    (set -e && cd $MOD_setuptools_unpacked && unset MACOSX_DEPLOYMENT_TARGET && python ./setup.py build && sudo python ./setup.py install)
+    (set -e && cd $MOD_setuptools_unpacked && unset MACOSX_DEPLOYMENT_TARGET && python ./setup.py build && $SUDO python ./setup.py install)
 tar xf $MOD_isodate_local_tarball && \
-    (set -e && cd $MOD_isodate_unpacked && unset MACOSX_DEPLOYMENT_TARGET && python ./setup.py build && sudo python ./setup.py install)
+    (set -e && cd $MOD_isodate_unpacked && unset MACOSX_DEPLOYMENT_TARGET && python ./setup.py build && $SUDO python ./setup.py install)
 
 (set -e && cd LRDF && \
   sed 's/glibtoolize/libtoolize/g' < autogen.sh > ag.sh && mv ag.sh autogen.sh && \
@@ -364,7 +366,7 @@ tar xf $MOD_isodate_local_tarball && \
 basic_builder pcre
 
 tar xf $MOD_lv2_local_tarball && \
-    (set -e && cd $MOD_lv2_unpacked && unset MACOSX_DEPLOYMENT_TARGET && ./waf configure --prefix=$PREFIX --copy-headers && ./waf build && sudo ./waf install) || die "LV2 build failed"
+    (set -e && cd $MOD_lv2_unpacked && unset MACOSX_DEPLOYMENT_TARGET && ./waf configure --prefix=$PREFIX --copy-headers && ./waf build && $SUDO ./waf install) || die "LV2 build failed"
 
 waf_builder serd
 waf_builder sord
