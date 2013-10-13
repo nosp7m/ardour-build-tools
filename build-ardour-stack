@@ -340,7 +340,7 @@ fi
 # aubio has an old version of install.sh which can exit with an error during parallel make install
 # it also doesn't use pkg-config to test for FFTW3, sigh.
 remove_fftw3_h=
-if [ ! -f /usr/include/fftw3.h  -a ! -f /usr/local/include/fftw3.h] ; then
+if [ ! -f /usr/include/fftw3.h  -a ! -f /usr/local/include/fftw3.h ] ; then
     remove_fftw3_h=y
     $SUDO ln -s $PREFIX/include/fftw3.h /usr/include
 fi
