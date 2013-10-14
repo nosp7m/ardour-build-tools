@@ -382,8 +382,6 @@ if uname -a | grep --silent arwin ; then
 #
 # this is only needed on OS X where some Carbon headers define nil
 #
-pwd
-test -f include/sigc++-2.0/sigc++/functors/functor_trait.h && \
 cat <<EOFA | patch -d $PREFIX -p1
 --- ../include/sigc++-2.0/sigc++/functors/functor_trait.h~
 +++ ../include/sigc++-2.0/sigc++/functors/functor_trait.h
