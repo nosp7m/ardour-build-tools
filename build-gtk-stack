@@ -178,7 +178,7 @@ defmod 'gnomedocutils' 'gnome-doc-utils' '0.20.6' 'http://ftp.acc.umu.se/pub/gno
 defmod 'pixman' '0.30.2' 'http://cgit.freedesktop.org/pixman/snapshot/' 'gz'
 defmod 'libffi' '3.0.10' 'ftp://sourceware.org/pub/libffi/' 'gz'
 defmod 'freetype' '2.4.9' 'http://downloads.sourceforge.net/project/freetype/freetype2/2.4.9/' 'bz2'
-defmod 'fontconfig' '2.10.91' 'http://www.freedesktop.org/software/fontconfig/release/' 'bz2'
+defmod 'fontconfig' '2.11.0' 'http://www.freedesktop.org/software/fontconfig/release/' 'bz2'
 defmod 'cairo' '1.12.16' 'http://cairographics.org/releases/' 'xz'
 defmod 'harfbuzz' '0.9.22' 'http://www.freedesktop.org/software/harfbuzz/release/' 'bz2'
 defmod 'pango' '1.36.0' 'http://ftp.gnome.org/pub/GNOME/sources/pango/1.36/' 'xz'
