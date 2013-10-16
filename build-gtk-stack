@@ -190,10 +190,12 @@ defmod 'gtkengines' 'gtk-engines' '2.21.0' 'http://ardour.org/files/' 'gz'
 
 # modified source : fetch tarballs from ardour.org
 
+current_gtk_version='2.24.23'
+
 if uname -a | grep --silent arwin ; then
-    defmod gtk gtk+ '2.24.23-quartz' http://ardour.org/files/deps/ bz2 'gtk+-2.24.23'
+    defmod gtk gtk+ "$current_gtk_version-quartz" http://ardour.org/files/deps/ bz2 "gtk+-$current_gtk_version"
 else
-    defmod gtk gtk+ '2.24.23-x11' http://ardour.org/files/deps/ bz2 'gtk+-2.24.23'
+    defmod gtk gtk+ "$current_gtk_version-x11" http://ardour.org/files/deps/ bz2 "gtk+-$current_gtk_version"
 fi
 
 if [ x$clean != x -o x$makespace != x ] ; then
