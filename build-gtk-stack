@@ -346,11 +346,11 @@ if [ x$patch != x ] ; then
     cd gtk+
     echo "Testing ($unpatch) patches ... "
 
-#    if uname -a | grep --silent arwin ; then
+    if uname -a | grep --silent arwin ; then
         patches=`ls $this_script_dir/current-gtk-patches/*.patch`
-#    else
-#        patches="$this_script_dir/current-gtk-patches/gtkrelocation.patch"
-#    fi
+    else
+        patches="$this_script_dir/current-gtk-patches/gtkrelocation.patch"
+    fi
         
     for patch in $patches ; do
         if patch $unpatch --dry-run -p1 < "$patch" ; then
