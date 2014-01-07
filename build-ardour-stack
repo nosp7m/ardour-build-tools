@@ -187,12 +187,12 @@ defmod rdflib 3.2.0 http://rdflib.googlecode.com/files/ gz
 defmod setuptools 0.6c11 http://pypi.python.org/packages/source/s/setuptools/ gz
 defmod isodate 0.4.0 http://pypi.python.org/packages/source/i/isodate/ gz
 defmod pcre 8.32 http://downloads.sourceforge.net/project/pcre/pcre/8.32/ bz2
-defmod lv2 1.6.0 http://lv2plug.in/spec/ bz2
+defmod lv2 1.8.0 http://lv2plug.in/spec/ bz2
 defmod serd 0.18.2 http://download.drobilla.net/ bz2
 defmod sord 0.12.0 http://download.drobilla.net/ bz2
-defmod sratom 0.4.2 http://download.drobilla.net/ bz2
-defmod lilv 0.16.0 http://download.drobilla.net/ bz2
-defmod suil 0.6.16 http://download.drobilla.net/ bz2
+defmod sratom 0.4.4 http://download.drobilla.net/ bz2
+defmod lilv 0.18.0 http://download.drobilla.net/ bz2
+defmod suil 0.8.0 http://download.drobilla.net/ bz2
 defmod curl 7.25.0 http://curl.haxx.se/download/ bz2
 if [ x$OSX = x ] ; then
     defmod util_linux util-linux 2.21 http://www.kernel.org/pub/linux/utils/util-linux/v2.21/ xz
