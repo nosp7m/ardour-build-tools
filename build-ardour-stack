@@ -397,9 +397,10 @@ if [ $IS_OSX ] ; then
     if built vamp ; then
         return
     fi
-    tar xf $MOD_vamp_local_tarball && (cd $MOD_vamp_unpacked && CXXFLAGS=\"$GLOBAL_CXXFLAGS\" CFLAGS=\"$GLOBAL_CFLAGS\" LDFLAGS=\"$GLOBAL_LDFLAGS\" ./configure $GLOBAL_CONF && PATH=/usr/bin:$PATH make -f build/Makefile.osx && make install) || die vamp build failed
+    tar xf $MOD_vamp_local_tarball && (cd $MOD_vamp_unpacked && CXXFLAGS="$GLOBAL_CXXFLAGS" CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" ./configure $GLOBAL_CONF && PATH=/usr/bin:$PATH make -f build/Makefile.osx && make install) || die vamp build failed
 else
     basic_builder vamp
+fi
 
 basic-builder rubberband
 
