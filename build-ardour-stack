@@ -194,6 +194,10 @@ defmod sratom 0.4.4 http://download.drobilla.net/ bz2
 defmod lilv 0.18.0 http://download.drobilla.net/ bz2
 defmod suil 0.8.0 http://download.drobilla.net/ bz2
 defmod curl 7.25.0 http://curl.haxx.se/download/ bz2
+defmod taglib 1.9.1 http://taglib.github.io/releases/ gz
+defmod vamp vamp-plugin-sdk 2.5 http://code.soundsoftware.ac.uk/attachments/download/690/ gz
+defmod rubberband 1.8.1 http://code.breakfastquay.com/attachments/download/34/ bz2
+
 if [ x$OSX = x ] ; then
     defmod util_linux util-linux 2.21 http://www.kernel.org/pub/linux/utils/util-linux/v2.21/ xz
 fi
@@ -377,6 +381,14 @@ tar xf $MOD_lilv_local_tarball && \
 
 tar xf $MOD_suil_local_tarball && \
     (set -e && cd $MOD_suil_unpacked && CFLAGS="-I$PREFIX/include" ./waf configure --prefix=$PREFIX && ./waf && ./waf install && fix_install_name $PREFIX/lib/libsuil-0.dylib) || die "suil build failed"
+
+#
+# Grrr. Taglib. You just have to special, dontcha.
+#
+(tar xf $MOD_taglib_local_tarball && cd $MOD_taglib_unpacked && cmake -DCMAKE_INSTALL_PREFIX=$PREFIX -DCMAKE_RELEASE_TYPE=Release . && make && make install) || die "Building taglib failed"
+
+basic_builder vamp
+basic-builder rubberband
 
 if uname -a | grep --silent arwin ; then
 #
