@@ -8,6 +8,12 @@ this_script_dir="`/usr/bin/dirname \"$0\"`"
 SUDO=sudo
 OSX_TARGET=
 
+if uname -a | grep --silent arwin ; then
+    IS_OSX=1
+else
+    IS_OSX=
+fi
+
 function die () {
     echo $*
     exit 1
@@ -17,7 +23,7 @@ function fetch_as () {
     if [ -f $1 ] ; then
         return
     fi
-    if uname -a | grep --silent arwin ; then
+    if [ $IS_OSX ] ; then
         curl -L -o $1 $2
     else
         wget --no-check-certificate -O $1 $2
@@ -120,7 +126,7 @@ function fix_install_name () {
     # fixed in a release version, this function and its
     # uses can be removed.
     #
-    if uname -a | grep --silent arwin ; then
+    if [ $IS_OSX ] ; then
 	install_name_tool -id $1 $1
     fi
 }
@@ -219,7 +225,7 @@ OSX=
 GLOBAL_CFLAGS="-O3"
 GLOBAL_CXXFLAGS="-O3"
 
-if uname -a | grep --silent arwin ; then
+if [ $IS_OSX ]; then
 
     # its OS X! run for the hills !!
 
@@ -387,10 +393,17 @@ tar xf $MOD_suil_local_tarball && \
 #
 (tar xf $MOD_taglib_local_tarball && cd $MOD_taglib_unpacked && cmake -DCMAKE_INSTALL_PREFIX=$PREFIX -DCMAKE_RELEASE_TYPE=Release . && make && make install) || die "Building taglib failed"
 
-basic_builder vamp
+if [ $IS_OSX ] ; then
+    if built vamp ; then
+        return
+    fi
+    tar xf $MOD_vamp_local_tarball && (cd $MOD_vamp_unpacked && CXXFLAGS=\"$GLOBAL_CXXFLAGS\" CFLAGS=\"$GLOBAL_CFLAGS\" LDFLAGS=\"$GLOBAL_LDFLAGS\" ./configure $GLOBAL_CONF && PATH=/usr/bin:$PATH make -f build/Makefile.osx && make install) || die vamp build failed"
+else
+    basic_builder vamp
+
 basic-builder rubberband
 
-if uname -a | grep --silent arwin ; then
+if [ $IS_OSX ]  ; then
 #
 # this is only needed on OS X where some Carbon headers define nil
 #
