@@ -393,16 +393,16 @@ tar xf $MOD_suil_local_tarball && \
 #
 (tar xf $MOD_taglib_local_tarball && cd $MOD_taglib_unpacked && cmake -DCMAKE_INSTALL_PREFIX=$PREFIX -DCMAKE_RELEASE_TYPE=Release . && make && make install) || die "Building taglib failed"
 
-if [ $IS_OSX ] ; then
-    if built vamp ; then
-        return
-    fi
-    tar xf $MOD_vamp_local_tarball && (cd $MOD_vamp_unpacked && CXXFLAGS="$GLOBAL_CXXFLAGS" CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" ./configure $GLOBAL_CONF && PATH=/usr/bin:$PATH make -f build/Makefile.osx && make install) || die vamp build failed
-else
-    basic_builder vamp
+if ! built vamp ; then
+    tar xf $MOD_vamp_local_tarball && (\
+         cd $MOD_vamp_unpacked && \
+         cp $this_script_dir/vamp-waf ./waf && \
+         cp $this_script_dir/vamp-wscript ./wscript && \
+         CXXFLAGS="$GLOBAL_CXXFLAGS" CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" ./waf configure --prefix=$PREFIX && ./waf build && ./waf install \
+      ) || die vamp build failed
 fi
 
-basic-builder rubberband
+basic_builder rubberband
 
 if [ $IS_OSX ]  ; then
 #
