@@ -60,8 +60,8 @@ def configure(conf):
 def build(bld):
     bld.shlib (source = sources,
                includes = [ '.', './src' ],
-               target = 'librubberband',
-               name = 'librubberband',
+               target = 'rubberband',
+               name = 'rubberband',
                uselib = 'FFTW3 FFTW3F SNDFILE SAMPLERATE Vamp',
                features = 'cxx cxxshlib',
                vnum = '2.1.0',

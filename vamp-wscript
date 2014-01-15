@@ -34,8 +34,8 @@ def build(bld):
 
     bld.shlib (source = host_sources,
                includes = '.',
-               target = 'libvamp-hostsdk',
-               name = 'libvamp-hostsdk',
+               target = 'vamp-hostsdk',
+               name = 'vamp-hostsdk',
                uselib = 'FFTW3 FFTW3F',
                features = 'cxx cxxshlib',
                vnum = '3.0.0',
@@ -43,8 +43,8 @@ def build(bld):
     
     bld.shlib (source = sdk_sources,
                includes = '.',
-               target = 'libvamp-sdk',
-               name = 'libvamp-sdk',
+               target = 'vamp-sdk',
+               name = 'vamp-sdk',
                uselib = 'FFTW3 FFTW3F',
                features = 'cxx cxxshlib',
                vnum = '2.0.0',
