@@ -127,7 +127,7 @@ function fix_install_name () {
     # uses can be removed.
     #
     if [ $IS_OSX ] ; then
-	install_name_tool -id $1 $1
+       install_name_tool -id $1 $1
     fi
 }
 
@@ -224,12 +224,16 @@ OSX=
 
 GLOBAL_CFLAGS="-O3"
 GLOBAL_CXXFLAGS="-O3"
+GLOBAL_PREFIX="--prefix=$PREFIX"
+GLOBAL_CONF="$GLOBAL_PREFIX"
+GLOBAL_LDFLAGS=""
 
 if [ $IS_OSX ]; then
 
     # its OS X! run for the hills !!
 
     OSX=y
+    GLOBAL_LDFLAGS="-headerpad_max_install_names"
 
     # Not clear why Apple uses different version formats for MAX_OS_X_VERSION_*, MACOSX_DEPLOYMENT_TARGET
     # and -mmacosx-version-min, but ... oh well.
@@ -253,6 +257,20 @@ if [ $IS_OSX ]; then
             GLOBAL_CXXFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1080 $GLOBAL_CXXFLAGS"
             ;;
 
+        snowleopard)
+            GLOBAL_CFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1050 -mmacosx-version-min=10.5 $GLOBAL_CFLAGS"
+            GLOBAL_CXXFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1050 -mmacosx-version-min=10.5 $GLOBAL_CXXFLAGS"
+            ;;
+
+        i386)
+            GLOBAL_CFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1050 -mmacosx-version-min=10.5 -arch i386 $GLOBAL_CFLAGS"
+            GLOBAL_CXXFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1050 -mmacosx-version-min=10.5 -arch i386 $GLOBAL_CXXFLAGS"
+            GLOBAL_CONF="$GLOBAL_CONF --target=i386-apple-darwin --host=i386-apple-darwin"
+            GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS -arch i386"
+            export ARCHFLAGS="-arch i386"
+            export VERSIONER_PYTHON_PREFER_32_BIT=yes
+            ;;
+
         "") ;;
 
         *) echo "Unknown OS X target ($OSX_TARGET). Use \"tiger\", \"lion\" or \"mountainlion\"" ; exit 1 ;;
@@ -262,7 +280,6 @@ if [ $IS_OSX ]; then
     export PERL5LIB=$PREFIX/System/Library/Perl/$PERLVERSION
 
     export DYLD_FALLBACK_LIBRARY_PATH=$PREFIX/lib${DYLD_FALLBACK_LIBRARY_PATH:+:$DYLD_FALLBACK_LIBRARY_PATH}
-    GLOBAL_LDFLAGS="-headerpad_max_install_names"
 
     # in theory, we should be using the following flags to identify the OS X SDK
     # we are targetting. The problem is that Apple no longer distributes
@@ -285,7 +302,6 @@ fi
 set -e
 
 export PKG_CONFIG_PATH=$PREFIX/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}
-GLOBAL_CONF="--prefix=$PREFIX"
 
 if [ ! -d LRDF ] ; then
     echo LRDF
@@ -302,12 +318,12 @@ if [ x$OSX = x ] ; then
 fi
 
 tar xf $MOD_boost_local_tarball && \
-  (set -e && cd $MOD_boost_unpacked && ./bootstrap.sh --prefix=$PREFIX --with-libraries=exception && ./b2 && ./b2 install) || die "boost build failed"
+  (set -e && cd $MOD_boost_unpacked && CXXFLAGS="$GLOBAL_CXXFLAGS" CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" ./bootstrap.sh --prefix=$PREFIX --with-libraries=exception && CXXFLAGS="$GLOBAL_CXXFLAGS" CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" ./b2 && ./b2 install) || die "boost build failed"
 
 basic_builder curl
 
 tar xf $MOD_fftw_local_tarball && \
-   (set -e && cd $MOD_fftw_unpacked && ./configure --prefix=$PREFIX --enable-shared && make && make install && make clean && ./configure --prefix=$PREFIX --enable-shared --enable-single && make && make install) || die "fftw build failed"
+   (set -e && cd $MOD_fftw_unpacked && CXXFLAGS="$GLOBAL_CXXFLAGS" CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" ./configure $GLOBAL_CONF --enable-shared && make && make install && make clean && CXXFLAGS="$GLOBAL_CXXFLAGS" CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" ./configure $GLOBAL_CONF --enable-shared --enable-single && make && make install) || die "fftw build failed"
 
 basic_builder libsigcpp
 basic_builder glibmm
@@ -326,11 +342,16 @@ basic_builder libogg
 
 # FLAC will not build correctly on OS X Lion with asm optimization enabled, so lets at least force SSE
 if [ x$OSX != x ] ; then
-    tar xf $MOD_flac_local_tarball && \
-        (set -e && cd $MOD_flac_unpacked && CXXFLAGS="$GLOBAL_CXXFLAGS" CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" ./configure --prefix=$PREFIX --disable-cpplibs --disable-asm-optimizations --enable-sse --disable-debug && make && make install) || die "flac build failed"
+    if [ "$OSX_TARGET" == "i386" ]; then
+        tar xf $MOD_flac_local_tarball && \
+            (set -e && cd $MOD_flac_unpacked && CXXFLAGS="$GLOBAL_CXXFLAGS" CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" ./configure $GLOBAL_CONF --disable-cpplibs --disable-asm-optimizations --enable-sse --disable-debug && sed -i '' 's/compiler_flags=$/compiler_flags="-arch i386"/' libtool && make && make install) || die "flac build failed"
+    else
+        tar xf $MOD_flac_local_tarball && \
+            (set -e && cd $MOD_flac_unpacked && CXXFLAGS="$GLOBAL_CXXFLAGS" CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" ./configure $GLOBAL_CONF --disable-cpplibs --disable-asm-optimizations --enable-sse --disable-debug && make && make install) || die "flac build failed"
+    fi
 else
     tar xf $MOD_flac_local_tarball && \
-        (set -e && cd $MOD_flac_unpacked && CXXFLAGS="$GLOBAL_CXXFLAGS" CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" ./configure --prefix=$PREFIX --disable-cpplibs --disable-debug && make && make install) || die "flac build failed"
+        (set -e && cd $MOD_flac_unpacked && CXXFLAGS="$GLOBAL_CXXFLAGS" CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" ./configure $GLOBAL_CONF --disable-cpplibs --disable-debug && make && make install) || die "flac build failed"
 fi
 
 basic_builder libvorbis
@@ -338,10 +359,10 @@ basic_builder libvorbis
 if [ x$OSX != x ] ; then
     # sndfile-play incorrectly includes <Carbon.h> which no longer works on Lion
     tar xf $MOD_libsndfile_local_tarball && \
-        (set -e && cd $MOD_libsndfile_unpacked && CFLAGS="$GLOBAL_CFLAGS -I/System/Library/Frameworks/Carbon.framework/Headers" LDFLAGS="$GLOBAL_LDFLAGS" ./configure --prefix=$PREFIX --disable-silent-rules && make && make install) || die "sndfile build failed"
+        (set -e && cd $MOD_libsndfile_unpacked && CFLAGS="$GLOBAL_CFLAGS -I/System/Library/Frameworks/Carbon.framework/Headers" LDFLAGS="$GLOBAL_LDFLAGS" CXXFLAGS="$GLOBAL_CXXFLAGS" ./configure $GLOBAL_CONF --disable-silent-rules && make && make install) || die "sndfile build failed"
     # samplerate incorrectly includes <Carbon.h> which no longer works on Lion
     tar xf $MOD_libsamplerate_local_tarball && \
-    (set -e && cd $MOD_libsamplerate_unpacked && CFLAGS="$GLOBAL_CFLAGS -I/System/Library/Frameworks/Carbon.framework/Headers" LDFLAGS="$GLOBAL_LDFLAGS" ./configure --prefix=$PREFIX && make && make install) || die "samplerate build failed"
+    (set -e && cd $MOD_libsamplerate_unpacked && CFLAGS="$GLOBAL_CFLAGS -I/System/Library/Frameworks/Carbon.framework/Headers" LDFLAGS="$GLOBAL_LDFLAGS" CXXFLAGS="$GLOBAL_CXXFLAGS" ./configure $GLOBAL_CONF && make && make install) || die "samplerate build failed"
 else
     basic_builder libsndfile
     basic_builder libsamplerate
@@ -356,7 +377,7 @@ if [ ! -f /usr/include/fftw3.h  -a ! -f /usr/local/include/fftw3.h ] ; then
 fi
 tar xf $MOD_aubio_local_tarball &&
    (set -e && cd $MOD_aubio_unpacked && sed '/no-long-double/d' < ./configure > ./configure.XXX && mv ./configure.XXX ./configure && chmod +x ./configure && \
-       CFLAGS="$GLOBAL_CFLAGS -I$PREFIX" LDFLAGS="$GLOBAL_LDFLAGS -lm" ./configure --prefix=$PREFIX && make && MAKEFLAGS=-j1 make install) || die "aubio build failed"
+       CFLAGS="$GLOBAL_CFLAGS -I$PREFIX" LDFLAGS="$GLOBAL_LDFLAGS -lm" ./configure $GLOBAL_CONF && make && MAKEFLAGS=-j1 make install) || die "aubio build failed"
 if [ x$remove_fftw3_h != x ] ; then
     $SUDO rm /usr/include/fftw3.h
 fi
@@ -371,12 +392,12 @@ tar xf $MOD_isodate_local_tarball && \
 
 (set -e && cd LRDF && \
   sed 's/glibtoolize/libtoolize/g' < autogen.sh > ag.sh && mv ag.sh autogen.sh && \
-  CFLAGS="$GLOBAL_CFLAGS -I$PREFIX/include" LDFLAGS="$GLOBAL_LDFLAGS" sh ./autogen.sh --prefix=$PREFIX && make && make install) || die "LRDF build failed"
+  CFLAGS="$GLOBAL_CFLAGS -I$PREFIX/include" LDFLAGS="$GLOBAL_LDFLAGS" sh ./autogen.sh $GLOBAL_CONF && make && make install) || die "LRDF build failed"
 
 basic_builder pcre
 
 tar xf $MOD_lv2_local_tarball && \
-    (set -e && cd $MOD_lv2_unpacked && unset MACOSX_DEPLOYMENT_TARGET && ./waf configure --prefix=$PREFIX --copy-headers && ./waf build && $SUDO ./waf install) || die "LV2 build failed"
+    (set -e && cd $MOD_lv2_unpacked && unset MACOSX_DEPLOYMENT_TARGET && CXXFLAGS="$GLOBAL_CFLAGS" CFLAGS="$GLOBAL_CFLAGS" LINKFLAGS="$GLOBAL_LDFLAGS" ./waf configure --prefix=$PREFIX --copy-headers && ./waf build && $SUDO ./waf install) || die "LV2 build failed"
 
 waf_builder serd
 waf_builder sord
@@ -384,14 +405,14 @@ waf_builder sratom
 
 if [ $IS_OSX ]; then
 tar xf $MOD_lilv_local_tarball && \
-    (set -e && cd $MOD_lilv_unpacked && ./waf configure --prefix=$PREFIX && ./waf build && ./waf install && fix_install_name $PREFIX/lib/liblilv-0.dylib) || die "lilv build failed"
+    (set -e && cd $MOD_lilv_unpacked && CXXFLAGS="$GLOBAL_CFLAGS" CFLAGS="$GLOBAL_CFLAGS" LINKFLAGS="$GLOBAL_LDFLAGS" ./waf configure --prefix=$PREFIX && ./waf build && ./waf install && fix_install_name $PREFIX/lib/liblilv-0.dylib) || die "lilv build failed"
 else
 tar xf $MOD_lilv_local_tarball && \
-    (set -e && cd $MOD_lilv_unpacked && ./waf configure --prefix=$PREFIX --default-lv2-path='~/.lv2:/usr/local/lib/lv2:/usr/local/lib64/lv2:/usr/lib/lv2:/usr/lib64/lv2' && ./waf build && ./waf install && fix_install_name $PREFIX/lib/liblilv-0.dylib) || die "lilv build failed"
+    (set -e && cd $MOD_lilv_unpacked && CXXFLAGS="$GLOBAL_CFLAGS" CFLAGS="$GLOBAL_CFLAGS" LINKFLAGS="$GLOBAL_LDFLAGS" ./waf configure --prefix=$PREFIX --default-lv2-path='~/.lv2:/usr/local/lib/lv2:/usr/local/lib64/lv2:/usr/lib/lv2:/usr/lib64/lv2' && ./waf build && ./waf install && fix_install_name $PREFIX/lib/liblilv-0.dylib) || die "lilv build failed"
 fi
 
 tar xf $MOD_suil_local_tarball && \
-    (set -e && cd $MOD_suil_unpacked && CFLAGS="-I$PREFIX/include" ./waf configure --prefix=$PREFIX && ./waf && ./waf install && fix_install_name $PREFIX/lib/libsuil-0.dylib) || die "suil build failed"
+    (set -e && cd $MOD_suil_unpacked && CXXFLAGS="$GLOBAL_CFLAGS" CFLAGS="$GLOBAL_CFLAGS -I$PREFIX/include" LINKFLAGS="$GLOBAL_LDFLAGS" ./waf configure --prefix=$PREFIX && ./waf && ./waf install && fix_install_name $PREFIX/lib/libsuil-0.dylib) || die "suil build failed"
 
 
 (tar xf $MOD_taglib_local_tarball && cd $MOD_taglib_unpacked && cmake -DCMAKE_INSTALL_PREFIX=$PREFIX -DCMAKE_RELEASE_TYPE=Release . && make && make install) || die "Building taglib failed"

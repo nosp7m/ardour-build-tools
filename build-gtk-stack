@@ -166,7 +166,7 @@ defmod 'expat' '2.1.0' 'http://prdownloads.sourceforge.net/expat/' 'gz'
 defmod 'libxml2' '2.7.8' 'ftp://xmlsoft.org/libxslt/' 'gz'
 defmod 'libxslt' '1.1.28' 'ftp://xmlsoft.org/libxslt/' 'gz'
 defmod 'tiff' '4.0.1' 'ftp://ftp.remotesensing.org/pub/libtiff/' 'gz'
-defmod 'libpng' '1.6.9' 'ftp://ftp.simplesystems.org/pub/libpng/png/src/libpng16/' 'xz'
+defmod 'libpng' '1.6.10' 'ftp://ftp.simplesystems.org/pub/libpng/png/src/libpng16/' 'xz'
 defmod 'jpeg' 'jpegsrc.v8d' '' 'http://www.ijg.org/files/' 'gz' 'jpeg-8d'
 defmod 'makemaker' 'ExtUtils-MakeMaker' '6.64' 'http://search.cpan.org/CPAN/authors/id/M/MS/MSCHWERN/' 'gz'
 defmod 'xmlparser' 'XML-Parser' '2.41' 'http://search.cpan.org/CPAN/authors/id/T/TO/TODDR/' 'gz'
@@ -207,7 +207,7 @@ if [ x$clean != x -o x$makespace != x ] ; then
         echo "This doesn't appear to be your source directory. Don't run --clean or --space here."
         exit 1
     fi
-    rm -rf `find . -maxdepth 1 -type d | grep -v -e "^.$"`
+    rm -rf `find . -maxdepth 1 -type d | grep -v -e "^.$" | grep -v -e ".git$"`
     if [ $clean ] ; then
         rm -rf $PREFIX
     fi
@@ -248,13 +248,18 @@ OSX=
 
 GLOBAL_CFLAGS="-O3"
 GLOBAL_CXXFLAGS="-O3"
+GLOBAL_PREFIX="--prefix=$PREFIX"
+GLOBAL_CONF="$GLOBAL_PREFIX"
+GLOBAL_LDFLAGS=""
 
 if uname -a | grep --silent arwin ; then
     
     # its OS X! run for the hills !!
 
     OSX=1
-    
+    GLOBAL_LDFLAGS="-headerpad_max_install_names"
+    PANGO_CONF="--without-x"
+
     # Not clear why Apple uses different version formats for MAX_OS_X_VERSION_*
     # and -mmacosx-version-min, but ... oh well.
         
@@ -275,6 +280,21 @@ if uname -a | grep --silent arwin ; then
             GLOBAL_CXXFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1080 -mmacosx-version-min=10.8 $GLOBAL_CXXFLAGS"
             ;; 
 
+        snowleopard)
+            GLOBAL_CFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1050 -mmacosx-version-min=10.5 $GLOBAL_CFLAGS"
+            GLOBAL_CXXFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1050 -mmacosx-version-min=10.5 $GLOBAL_CXXFLAGS"
+            ;;
+
+        i386)
+            GLOBAL_CFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1050 -mmacosx-version-min=10.5 -arch i386 $GLOBAL_CFLAGS"
+            GLOBAL_CXXFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1050 -mmacosx-version-min=10.5 -arch i386 $GLOBAL_CXXFLAGS"
+            GLOBAL_CONF="$GLOBAL_CONF --target=i386-apple-darwin --host=i386-apple-darwin"
+            GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS -arch i386"
+            PANGO_CONF="--without-x --with-included-modules=yes"
+            export ARCHFLAGS="-arch i386"
+            export VERSIONER_PYTHON_PREFER_32_BIT=yes
+            ;;
+
         "") ;;
 
         *) echo "Unknown OS X target ($OSX_TARGET). Use \"tiger\", \"lion\" or \"mountainlion\"" ; exit 1 ;;
@@ -284,7 +304,6 @@ if uname -a | grep --silent arwin ; then
     export PERL5LIB=$PREFIX/System/Library/Perl/$PERLVERSION
 
     export DYLD_FALLBACK_LIBRARY_PATH=$PREFIX/lib${DYLD_FALLBACK_LIBRARY_PATH:+:$DYLD_FALLBACK_LIBRARY_PATH}
-    GLOBAL_LDFLAGS="-headerpad_max_install_names"
 
     # in theory, we should be using the following flags to identify the OS X SDK
     # we are targetting. The problem is that Apple no longer distributes
@@ -300,7 +319,6 @@ if uname -a | grep --silent arwin ; then
     # -sysroot=/Developer/SDKs/MacOSX10.4u.sdk"
 
     CAIRO_CONF="--enable-xlib=no --enable-quartz=yes --enable-xcb=no"
-    PANGO_CONF="--without-x"
     GTK_BACKEND=quartz
     AVOID_ICONV=
     explicit_intl=yes
@@ -337,7 +355,6 @@ fi
 set -e
 
 export PKG_CONFIG_PATH=$PREFIX/lib/pkgconfig
-GLOBAL_CONF="--prefix=$PREFIX"
         
 for m in $MODS ; do
     eval "fetch_as \$MOD_${m}_local_tarball \$MOD_${m}_url || die \"downloading $m failed\""
@@ -348,7 +365,7 @@ if [ x$patch != x ] ; then
     cd gtk+
     echo "Testing ($unpatch) patches ... "
 
-    if uname -a | grep --silent arwin ; then
+    if [ x$OSX != x ] ; then
         patches=`ls $this_script_dir/current-gtk-patches/*.patch`
     else
         patches="$this_script_dir/current-gtk-patches/gtkrelocation.patch"
@@ -396,7 +413,7 @@ hash tar
 basic_builder m4
 basic_builder make
 
-tar xf $MOD_zlib_local_tarball && (cd $MOD_zlib_unpacked && CFLAGS=$GLOBAL_CFLAGS LDFLAGS="$GLOBAL_LDFLAGS" ./configure $GLOBAL_CONF && PATH=/usr/bin:$PATH make && make install) || die "zlib build failed"
+tar xf $MOD_zlib_local_tarball && (cd $MOD_zlib_unpacked && CFLAGS=$GLOBAL_CFLAGS LDFLAGS="$GLOBAL_LDFLAGS" ./configure $GLOBAL_PREFIX && PATH=/usr/bin:$PATH make && make install) || die "zlib build failed"
 
 basic_builder autoconf
 basic_builder automake
@@ -441,7 +458,11 @@ basic_builder readline
 #
 if [ x$explicit_intl != x ] ; then
     basic_builder libiconv
-    tar xf $MOD_gettext_local_tarball && (cd $MOD_gettext_unpacked && CFLAGS=$GLOBAL_CFLAGS LDFLAGS="$GLOBAL_LDFLAGS" ./configure --with-included-gettext --with-libiconv-prefix=$PREFIX --enable-shared $GLOBAL_CONF && make && make install) || die "gettext build failed"
+    if [ "$OSX_TARGET" == "i386" ]; then
+        tar xf $MOD_gettext_local_tarball && (cd $MOD_gettext_unpacked && CXXFLAGS=$GLOBAL_CXXFLAGS CFLAGS=$GLOBAL_CFLAGS LDFLAGS="$GLOBAL_LDFLAGS" ./configure --with-included-gettext --with-libiconv-prefix=$PREFIX --enable-shared $GLOBAL_CONF --host=i386 --build=i386 && make && make install) || die "gettext build failed"
+    else
+        tar xf $MOD_gettext_local_tarball && (cd $MOD_gettext_unpacked && CXXFLAGS=$GLOBAL_CXXFLAGS CFLAGS=$GLOBAL_CFLAGS LDFLAGS="$GLOBAL_LDFLAGS" ./configure --with-included-gettext --with-libiconv-prefix=$PREFIX --enable-shared $GLOBAL_CONF && make && make install) || die "gettext build failed"
+    fi
 fi
 
 basic_builder intltool
@@ -450,7 +471,7 @@ basic_builder jpeg
 basic_builder libpng
 
 if [ x$OSX != x ] ; then
-    tar xf $MOD_tiff_local_tarball && (cd $MOD_tiff_unpacked && CFLAGS="$GLOBAL_CFLAGS -DHAVE_APPLE_OPENGL_FRAMEWORK" LDFLAGS="$GLOBAL_LDFLAGS" ./configure $GLOBAL_CONF && make && make install) || die "tiff build failed"
+    tar xf $MOD_tiff_local_tarball && (cd $MOD_tiff_unpacked && CXXFLAGS=$GLOBAL_CXXFLAGS CFLAGS="$GLOBAL_CFLAGS -DHAVE_APPLE_OPENGL_FRAMEWORK" LDFLAGS="$GLOBAL_LDFLAGS" ./configure $GLOBAL_CONF && make && make install) || die "tiff build failed"
 else
     basic_builder tiff
 fi
@@ -474,23 +495,23 @@ fi
 # step one: build glib with everything specified so that pkg-config is not used or required
 #
 tar xf $MOD_glib_local_tarball \
- && (cd $MOD_glib_unpacked && LDFLAGS=-L$PREFIX/lib CFLAGS=-I$PREFIX/include ZLIB_CFLAGS=-I$PREFIX/include ZLIB_LIBS="-L$PREFIX/lib -lz" LIBFFI_CFLAGS=-I$PREFIX/lib/libffi-3.0.10/include LIBFFI_LIBS="-L$PREFIX/lib -lffi" ./configure $GLOBAL_CONF --with-pcre=internal $AVOID_ICONV --disable-silent-rules && make && make install) && rm -rf glib-2.32.2 || die "glib build1 failed"
+ && (cd $MOD_glib_unpacked && LDFLAGS=-L$PREFIX/lib CFLAGS="-I$PREFIX/include $GLOBAL_CFLAGS" ZLIB_CFLAGS=-I$PREFIX/include ZLIB_LIBS="-L$PREFIX/lib -lz" LIBFFI_CFLAGS=-I$PREFIX/lib/libffi-3.0.10/include LIBFFI_LIBS="-L$PREFIX/lib -lffi" ./configure $GLOBAL_CONF --with-pcre=internal $AVOID_ICONV --disable-silent-rules && make && make install) && rm -rf glib-2.32.2 || die "glib build1 failed"
 #
 # step two: build pkg-config with glib flags specified so that pkg-config is not used or required
 #
 if [ x$explicit_intl != x ] ; then
-    tar xf $MOD_pkgconfig_local_tarball && (cd $MOD_pkgconfig_unpacked && GLIB_CFLAGS="-I$PREFIX/include/glib-2.0 -I$PREFIX/lib/glib-2.0/include" GLIB_LIBS="-L$PREFIX/lib -lglib-2.0 -lintl" ./configure --prefix=$PREFIX && make && make install) && rm -rf $MOD_pkgconfig_unpacked || die "pkg-config build1 failed"
+    tar xf $MOD_pkgconfig_local_tarball && (cd $MOD_pkgconfig_unpacked && GLIB_CFLAGS="-I$PREFIX/include/glib-2.0 -I$PREFIX/lib/glib-2.0/include $GLOBAL_CFLAGS" GLIB_LIBS="-L$PREFIX/lib -lglib-2.0 -lintl" CFLAGS=$GLOBAL_CFLAGS LDFLAGS=$GLOBAL_LDFLAGS ./configure $GLOBAL_CONF && make && make install) && rm -rf $MOD_pkgconfig_unpacked || die "pkg-config build1 failed"
 else
-    tar xf $MOD_pkgconfig_local_tarball && (cd $MOD_pkgconfig_unpacked && GLIB_CFLAGS="-I$PREFIX/include/glib-2.0 -I$PREFIX/lib/glib-2.0/include" GLIB_LIBS="-L$PREFIX/lib -lglib-2.0" ./configure --prefix=$PREFIX && make && make install) && rm -rf $MOD_pkgconfig_unpacked || die "pkg-config build1 failed"
+    tar xf $MOD_pkgconfig_local_tarball && (cd $MOD_pkgconfig_unpacked && GLIB_CFLAGS="-I$PREFIX/include/glib-2.0 -I$PREFIX/lib/glib-2.0/include" GLIB_LIBS="-L$PREFIX/lib -lglib-2.0" ./configure $GLOBAL_CONF CFLAGS=$GLOBAL_CFLAGS LDFLAGS="$GLOBAL_LDFLAGS" && make && make install) && rm -rf $MOD_pkgconfig_unpacked || die "pkg-config build1 failed"
 fi
 # 
 # step three: rebuild glib 
 #
 if [ x$explicit_intl != x ] ; then 
     # still need LDFLAGS in order to find libintl
-    tar xf $MOD_glib_local_tarball && (cd $MOD_glib_unpacked && LDFLAGS="$GLOBAL_LDFLAGS -L$PREFIX/lib -lintl" CFLAGS="$GLOBAL_CFLAGS -I$PREFIX/include" ./configure --prefix=$PREFIX && make && make install) || die "glib build failed"
+    tar xf $MOD_glib_local_tarball && (cd $MOD_glib_unpacked && LDFLAGS="$GLOBAL_LDFLAGS -L$PREFIX/lib -lintl" CFLAGS="$GLOBAL_CFLAGS -I$PREFIX/include" ./configure $GLOBAL_CONF && make && make install) || die "glib build failed"
 else 
-    tar xf $MOD_glib_local_tarball && (cd $MOD_glib_unpacked && LDFLAGS="$GLOBAL_LDFLAGS" CFLAGS="$GLOBAL_CFLAGS" ./configure --prefix=$PREFIX  && make V=1 && make install) || die "glib build failed"
+    tar xf $MOD_glib_local_tarball && (cd $MOD_glib_unpacked && LDFLAGS="$GLOBAL_LDFLAGS" CFLAGS="$GLOBAL_CFLAGS" ./configure $GLOBAL_CONF && make V=1 && make install) || die "glib build failed"
 fi
 
 #
@@ -533,7 +554,9 @@ basic_builder atk
 tar xf $MOD_gnomecommon_local_tarball && (cd $MOD_gnomecommon_unpacked && CFLAGS=$GLOBAL_CFLAGS LDFLAGS="$GLOBAL_LDFLAGS" ./configure $GLOBAL_CONF && export MAKEFLAGS= make && MAKEFLAGS= make install) || die "gnome-common build failed"
 tar xf $MOD_gtkosxdocbook_local_tarball && (cd $MOD_gtkosxdocbook_unpacked && JHBUILD_PREFIX=$PREFIX make install) || die "gtk build failed"
 # gnome-doc-utils is not parallel-build safe so turn off make -j2
-tar xf $MOD_gnomedocutils_local_tarball && (cd $MOD_gnomedocutils_unpacked && CFLAGS=$GLOBAL_CFLAGS LDFLAGS="$GLOBAL_LDFLAGS" ./configure $GLOBAL_CONF --disable-scrollkeeper && MAKEFLAGS= make && MAKEFLAGS= make install) || die "gnome-doc-utils build failed"
+tar xf $MOD_gnomedocutils_local_tarball && \
+  (cd $MOD_gnomedocutils_unpacked && sed -i '' 's%/usr/bin/python%/usr/bin/env python%' xml2po/xml2po/xml2po.py.in) && \
+  (cd $MOD_gnomedocutils_unpacked && CFLAGS=$GLOBAL_CFLAGS LDFLAGS="$GLOBAL_LDFLAGS" ./configure $GLOBAL_CONF --disable-scrollkeeper && MAKEFLAGS= make && MAKEFLAGS= make install) || die "gnome-doc-utils build failed"
 tar xf $MOD_gtkdoc_local_tarball && (cd $MOD_gtkdoc_unpacked && CFLAGS=$GLOBAL_CFLAGS LDFLAGS="$GLOBAL_LDFLAGS" ./configure --disable-scrollkeeper --with-xml-catalog=$PREFIX/etc/xml/catalog --prefix=$PREFIX && make && make install) || die "gtk build failed"
 tar xf $MOD_pixman_local_tarball && (cd $MOD_pixman_unpacked && CFLAGS=$GLOBAL_CFLAGS LDFLAGS="$GLOBAL_LDFLAGS" sh ./autogen.sh --prefix=$PREFIX && make && make install) || die "pixman build failed"
 
@@ -561,9 +584,9 @@ else
     tar xf $MOD_cairo_local_tarball && (cd $MOD_cairo_unpacked && CFLAGS=$GLOBAL_CFLAGS LDFLAGS="$GLOBAL_LDFLAGS" ./configure $GLOBAL_CONF $CAIRO_CONF && make && make install) || die "cairo build failed"
 fi
 
-tar xf $MOD_pango_local_tarball && (cd $MOD_pango_unpacked && CFLAGS=$GLOBAL_CFLAGS LDFLAGS="$GLOBAL_LDFLAGS" ./configure $GLOBAL_CONF $PANGO_CONF && make && make install) || die "pango build failed"
+tar xf $MOD_pango_local_tarball && (cd $MOD_pango_unpacked && CFLAGS=$GLOBAL_CFLAGS CXXFLAGS=$GLOBAL_CXXFLAGS LDFLAGS="$GLOBAL_LDFLAGS" ./configure $GLOBAL_CONF $PANGO_CONF && make CFLAGS="$GLOBAL_CFLAGS" CXXFLAGS="$GLOBAL_CXXFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" && make install) || die "pango build failed"
 
-tar xf $MOD_gdkpixbuf_local_tarball && (cd $MOD_gdkpixbuf_unpacked && LDFLAGS="$GLOBAL_LDFLAGS -L$PREFIX/lib" CFLAGS="-I$PREFIX/include $GLOBAL_CFLAGS" ./configure $GLOBAL_CONF && make && make install) || die "gdk-pixbuf build failed"
+tar xf $MOD_gdkpixbuf_local_tarball && (cd $MOD_gdkpixbuf_unpacked && LDFLAGS="$GLOBAL_LDFLAGS -L$PREFIX/lib" CFLAGS="-I$PREFIX/include $GLOBAL_CFLAGS" CXXFLAGS=$GLOBAL_CXXFLAGS ./configure $GLOBAL_CONF && make CFLAGS="$GLOBAL_CFLAGS" CXXFLAGS="$GLOBAL_CXXFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" && make install) || die "gdk-pixbuf build failed"
 # gobject-introspection uses #include <libintl.h> and there's no way to force the "scanner" to look outside the system tree
 
 
@@ -574,7 +597,7 @@ if [ x$explicit_intl != x ] ; then
     # 
 
     tar xf $MOD_gobjectintrospection_local_tarball && (cd $MOD_gobjectintrospection_unpacked &&  \
-     ./configure $GLOBAL_CONF CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS -L$PREFIX/lib -lintl" && make INTROSPECTION_SCANNER_ARGS="-I$PREFIX/include" && make install) || die "gobject-introspection build failed"
+     CFLAGS="$GLOBAL_CFLAGS" ./configure $GLOBAL_CONF CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS -L$PREFIX/lib -lintl" GIR_CFLAGS="-D_POSIX_C_SOURCE" && make INTROSPECTION_SCANNER_ARGS="-I$PREFIX/include -D_POSIX_C_SOURCE -DBYTE_ORDER=LITTLE_ENDIAN" CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" && make install) || die "gobject-introspection build failed"
 
 else
     basic_builder gobjectintrospection
@@ -585,7 +608,7 @@ fi
 # --enable-gtk-doc is required so that make dist will work, which we need to be able to run for GPL compliance
 #
 (tar xf $MOD_gtk_local_tarball && 
-  cd $MOD_gtk_unpacked && CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" \
+  cd $MOD_gtk_unpacked && CXXFLAGS="$GLOBAL_CXXFLAGS" CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" \
     ./configure --enable-maintainer-mode --prefix=$PREFIX --libdir=$PREFIX/lib \
     --disable-cups --disable-papi --disable-introspection --enable-relocation $GTK_DOC_MODE \
     --with-gdktarget=$GTK_BACKEND && make && make install) || die "GTK build failed"
