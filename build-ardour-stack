@@ -227,6 +227,7 @@ GLOBAL_CXXFLAGS="-O3"
 GLOBAL_PREFIX="--prefix=$PREFIX"
 GLOBAL_CONF="$GLOBAL_PREFIX"
 GLOBAL_LDFLAGS=""
+CMAKE_FLAGS=""
 
 if [ $IS_OSX ]; then
 
@@ -260,6 +261,7 @@ if [ $IS_OSX ]; then
         snowleopard)
             GLOBAL_CFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1050 -mmacosx-version-min=10.5 $GLOBAL_CFLAGS"
             GLOBAL_CXXFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1050 -mmacosx-version-min=10.5 $GLOBAL_CXXFLAGS"
+            CMAKE_FLAGS="-DCMAKE_OSX_SYSROOT=/Developer/SDKs/MacOSX10.5.sdk -DCMAKE_OSX_DEPLOYMENT_TARGET=10.5"
             ;;
 
         i386)
@@ -267,6 +269,7 @@ if [ $IS_OSX ]; then
             GLOBAL_CXXFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1050 -mmacosx-version-min=10.5 -arch i386 $GLOBAL_CXXFLAGS"
             GLOBAL_CONF="$GLOBAL_CONF --target=i386-apple-darwin --host=i386-apple-darwin"
             GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS -arch i386"
+            CMAKE_FLAGS="-DCMAKE_OSX_SYSROOT=/Developer/SDKs/MacOSX10.5.sdk -DCMAKE_OSX_DEPLOYMENT_TARGET=10.5 -DCMAKE_OSX_ARCHITECTURES=i386"
             export ARCHFLAGS="-arch i386"
             export VERSIONER_PYTHON_PREFER_32_BIT=yes
             ;;
@@ -415,7 +418,7 @@ tar xf $MOD_suil_local_tarball && \
     (set -e && cd $MOD_suil_unpacked && CXXFLAGS="$GLOBAL_CFLAGS" CFLAGS="$GLOBAL_CFLAGS -I$PREFIX/include" LINKFLAGS="$GLOBAL_LDFLAGS" ./waf configure --prefix=$PREFIX && ./waf && ./waf install && fix_install_name $PREFIX/lib/libsuil-0.dylib) || die "suil build failed"
 
 
-(tar xf $MOD_taglib_local_tarball && cd $MOD_taglib_unpacked && cmake -DCMAKE_INSTALL_PREFIX=$PREFIX -DCMAKE_RELEASE_TYPE=Release . && make && make install) || die "Building taglib failed"
+(tar xf $MOD_taglib_local_tarball && cd $MOD_taglib_unpacked && cmake -DCMAKE_INSTALL_PREFIX=$PREFIX -DCMAKE_RELEASE_TYPE=Release $CMAKE_FLAGS . && make && make install) || die "Building taglib failed"
 
 #
 # VAMP does not come with a portable build system, so we provide one using waf
