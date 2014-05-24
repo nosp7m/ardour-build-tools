@@ -153,6 +153,7 @@ defmod 'm4' '1.4.16' "http://ftp.gnu.org/gnu/m4/" 'bz2'
 defmod 'autoconf' '2.68' "http://ftp.gnu.org/gnu/autoconf/" 'bz2'
 defmod 'automake' '1.11.3' "http://ftp.gnu.org/gnu/automake/" 'gz'
 defmod 'libtool' '2.4.2' 'http://ftp.gnu.org/gnu/libtool/' 'gz'
+defmod 'cmake' '2.8.12.2' 'http://www.cmake.org/files/v2.8/' 'gz'
 defmod 'make' '3.82' 'http://ftp.gnu.org/gnu/make/' 'bz2'
 defmod 'flex' '2.5.35' 'http://prdownloads.sourceforge.net/flex/' 'gz'
 defmod 'bison' '2.5' 'ftp://ftp.gnu.org/gnu/bison/' 'bz2'
@@ -426,6 +427,8 @@ basic_builder make
 basic_builder flex
 basic_builder bison
 basic_builder expat
+
+tar xf $MOD_cmake_local_tarball && (cd $MOD_cmake_unpacked && ./bootstrap $GLOBAL_PREFIX; make; make install) || die "cmake build failed"
 
 #
 # libxml2 will fail to build python modules if Python is not a system install, so we need to supply --with-python in that case
