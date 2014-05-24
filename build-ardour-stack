@@ -4,7 +4,7 @@ clean=
 makespace=
 parallel=2
 PREFIX=$HOME/a3/inst
-this_script_dir="`/usr/bin/dirname \"$0\"`"
+pushd "`/usr/bin/dirname \"$0\"`" > /dev/null; this_script_dir="`pwd`"; popd > /dev/null
 SUDO=sudo
 OSX_TARGET=
 
