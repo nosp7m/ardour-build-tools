@@ -344,7 +344,7 @@ basic_builder libogg
 
 # Add --with-virtuoso=no to redland's configure options, to avoid: http://mail-index.netbsd.org/pkgsrc-bugs/2011/05/16/msg042991.html
 tar xf $MOD_redland_local_tarball && \
-	(set -e && cd $MOD_redlan_unpacked && CXXFLAGS="$GLOBAL_CXXFLAGS" CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" ./configure $GLOBAL_CONF --with-virtuoso=no && PATH=/usr/bin:$PATH make && make install) || die "redland build failed"
+	(set -e && cd $MOD_redland_unpacked && CXXFLAGS="$GLOBAL_CXXFLAGS" CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" ./configure $GLOBAL_CONF --with-virtuoso=no && PATH=/usr/bin:$PATH make && make install) || die "redland build failed"
 
 # FLAC will not build correctly on OS X Lion with asm optimization enabled, so lets at least force SSE
 if [ x$OSX != x ] ; then
