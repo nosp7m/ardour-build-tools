@@ -245,6 +245,8 @@ if [ $pythondir != "/usr/bin" ] ; then
     PYTHONPREFIX=`dirname $pythondir`
 fi
 
+python -c "import libxml2" &>/dev/null || export WITHPYTHON=--with-python
+
 OSX=
 
 GLOBAL_CFLAGS="-O3"
@@ -284,10 +286,6 @@ if uname -a | grep --silent arwin ; then
         snowleopard)
             GLOBAL_CFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1050 -mmacosx-version-min=10.5 $GLOBAL_CFLAGS"
             GLOBAL_CXXFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1050 -mmacosx-version-min=10.5 $GLOBAL_CXXFLAGS"
-            ;;
-
-        mavericks)
-            WITHPYTHON=--with-python=$PYTHONPREFIX # OSX > 10.9 does no longer have libxml2'ed python
             ;;
 
         i386)
