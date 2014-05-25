@@ -232,6 +232,7 @@ PERLVERSION=`perl -e 'printf "%vd\n", $^V;'`
 
 PYVERS=`python --version 2>&1 | cut -d ' ' -f 2 | cut -b 1-3`
 export PYTHONPATH=$PREFIX/lib/python${PYVERS}/site-packages/:${PYTHONPATH:+:$PYTHONPATH}
+mkdir -p $PREFIX/lib/python${PYVERS}/site-packages/
 
 if python --version 2>&1 | egrep --silent '(2\.7|2\.6)' ; then
     :
@@ -239,13 +240,6 @@ else
     echo "You need at least Python 2.6 to run this script"
     exit 1
 fi
-
-pythondir=`dirname $(which python)`
-if [ $pythondir != "/usr/bin" ] ; then
-    PYTHONPREFIX=`dirname $pythondir`
-fi
-
-python -c "import libxml2" &>/dev/null || export WITHPYTHON=--with-python
 
 OSX=
 
@@ -432,11 +426,7 @@ tar xf $MOD_cmake_local_tarball && (cd $MOD_cmake_unpacked && ./bootstrap $GLOBA
 # libxml2 will fail to build python modules if Python is not a system install, so we need to supply --with-python in that case
 #
 
-if [ x$PYTHONPREFIX != x ] ; then
-    WITHPYTHON=--with-python=$PYTHONPREFIX
-fi
-
-tar xf $MOD_libxml2_local_tarball && (cd $MOD_libxml2_unpacked && CFLAGS=$GLOBAL_CFLAGS LDFLAGS="$GLOBAL_LDFLAGS" ./configure $GLOBAL_CONF $WITHPYTHON --with-zlib=$PREFIX && make && make install) || die "libxml2 build failed"
+tar xf $MOD_libxml2_local_tarball && (cd $MOD_libxml2_unpacked && CFLAGS=$GLOBAL_CFLAGS LDFLAGS="$GLOBAL_LDFLAGS" ./configure $GLOBAL_CONF --libdir=$PREFIX/lib --with-python --with-zlib=$PREFIX && make && make install) || die "libxml2 build failed"
 
 basic_builder libxslt
 
