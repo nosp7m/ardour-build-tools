@@ -380,19 +380,10 @@ else
     basic_builder libsamplerate
 fi
 
-# aubio has an old version of install.sh which can exit with an error during parallel make install
-# it also doesn't use pkg-config to test for FFTW3, sigh.
-remove_fftw3_h=
-if [ ! -f /usr/include/fftw3.h  -a ! -f /usr/local/include/fftw3.h ] ; then
-    remove_fftw3_h=y
-    $SUDO ln -s $PREFIX/include/fftw3.h /usr/include
-fi
+
 tar xf $MOD_aubio_local_tarball &&
-   (set -e && cd $MOD_aubio_unpacked && sed '/no-long-double/d' < ./configure > ./configure.XXX && mv ./configure.XXX ./configure && chmod +x ./configure && \
-       CFLAGS="$GLOBAL_CFLAGS -I$PREFIX" LDFLAGS="$GLOBAL_LDFLAGS -lm" ./configure $GLOBAL_CONF && make && MAKEFLAGS=-j1 make install) || die "aubio build failed"
-if [ x$remove_fftw3_h != x ] ; then
-    $SUDO rm /usr/include/fftw3.h
-fi
+    (set -e && cd $MOD_aubio_unpacked && sed -i '' '/no-long-double/d' ./configure && chmod +x ./configure && \
+    CPPFLAGS="-I${PREFIX}/include/" CFLAGS="$GLOBAL_CFLAGS -I$PREFIX" LDFLAGS="$GLOBAL_LDFLAGS -lm" ./configure $GLOBAL_CONF && make && MAKEFLAGS=-j1 make install) || die "aubio build failed"
 
 # these python lib wants to install to a system-wide location
 tar xf $MOD_rdflib_local_tarball && \
