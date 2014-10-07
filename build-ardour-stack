@@ -400,7 +400,7 @@ tar xf $MOD_isodate_local_tarball && \
 basic_builder pcre
 
 tar xf $MOD_lv2_local_tarball && \
-    (set -e && cd $MOD_lv2_unpacked && unset MACOSX_DEPLOYMENT_TARGET && CXXFLAGS="$GLOBAL_CFLAGS" CFLAGS="$GLOBAL_CFLAGS" LINKFLAGS="$GLOBAL_LDFLAGS" ./waf configure --prefix=$PREFIX --copy-headers && ./waf build && $SUDO ./waf install) || die "LV2 build failed"
+    (set -e && cd $MOD_lv2_unpacked && unset MACOSX_DEPLOYMENT_TARGET && CXXFLAGS="$GLOBAL_CFLAGS" CFLAGS="$GLOBAL_CFLAGS" LINKFLAGS="$GLOBAL_LDFLAGS" ./waf configure --prefix=$PREFIX --copy-headers && ./waf build && ./waf install) || die "LV2 build failed"
 
 waf_builder serd
 waf_builder sord
