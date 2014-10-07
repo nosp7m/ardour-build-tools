@@ -327,7 +327,7 @@ if [ x$OSX = x ] ; then
 fi
 
 tar xf $MOD_boost_local_tarball && \
-  (set -e && cd $MOD_boost_unpacked && CXXFLAGS="$GLOBAL_CXXFLAGS" CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" ./bootstrap.sh --prefix=$PREFIX --with-libraries=exception && CXXFLAGS="$GLOBAL_CXXFLAGS" CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" ./b2 && ./b2 install) || die "boost build failed"
+  (set -e && cd $MOD_boost_unpacked && CXXFLAGS="$GLOBAL_CXXFLAGS" CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" ./bootstrap.sh --prefix=$PREFIX --with-libraries=exception && CXXFLAGS="$GLOBAL_CXXFLAGS" CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" PATH=/usr/bin:$PATH ./b2 && ./b2 install) || die "boost build failed"
 
 basic_builder curl
 
@@ -371,9 +371,11 @@ basic_builder libvorbis
 if [ x$OSX != x ] ; then
     # sndfile-play incorrectly includes <Carbon.h> which no longer works on Lion
     tar xf $MOD_libsndfile_local_tarball && \
-        (set -e && cd $MOD_libsndfile_unpacked && CFLAGS="$GLOBAL_CFLAGS -I/System/Library/Frameworks/Carbon.framework/Headers" LDFLAGS="$GLOBAL_LDFLAGS" CXXFLAGS="$GLOBAL_CXXFLAGS" ./configure $GLOBAL_CONF --disable-silent-rules && make && make install) || die "sndfile build failed"
+    sed -i '' 's/ examples regtest tests programs//' $MOD_libsndfile_unpacked/Makefile.in && \
+    (set -e && cd $MOD_libsndfile_unpacked && CFLAGS="$GLOBAL_CFLAGS -I/System/Library/Frameworks/Carbon.framework/Headers" LDFLAGS="$GLOBAL_LDFLAGS" CXXFLAGS="$GLOBAL_CXXFLAGS" ./configure $GLOBAL_CONF --disable-silent-rules && make && make install) || die "sndfile build failed"
     # samplerate incorrectly includes <Carbon.h> which no longer works on Lion
     tar xf $MOD_libsamplerate_local_tarball && \
+    sed -i '' 's/ examples tests//' $MOD_libsamplerate_unpacked/Makefile.in && \
     (set -e && cd $MOD_libsamplerate_unpacked && CFLAGS="$GLOBAL_CFLAGS -I/System/Library/Frameworks/Carbon.framework/Headers" LDFLAGS="$GLOBAL_LDFLAGS" CXXFLAGS="$GLOBAL_CXXFLAGS" ./configure $GLOBAL_CONF && make && make install) || die "samplerate build failed"
 else
     basic_builder libsndfile
@@ -386,6 +388,9 @@ tar xf $MOD_aubio_local_tarball &&
     CPPFLAGS="-I${PREFIX}/include/" CFLAGS="$GLOBAL_CFLAGS -I$PREFIX" LDFLAGS="$GLOBAL_LDFLAGS -lm" ./configure $GLOBAL_CONF && make && MAKEFLAGS=-j1 make install) || die "aubio build failed"
 
 # these python lib wants to install to a system-wide location
+# ^^ is this really true? works fine w/o sudo, maybe because of
+# export PYTHONPATH=./:$HOME/gtk/inst/lib/python2.7/site-packages/:$HOME/gtk/inst/lib/python2.7/site-packages/gtk-2.0/
+#
 tar xf $MOD_rdflib_local_tarball && \
     (set -e && cd $MOD_rdflib_unpacked && unset MACOSX_DEPLOYMENT_TARGET && python ./setup.py build && $SUDO python ./setup.py install)
 tar xf $MOD_setuptools_local_tarball && \
