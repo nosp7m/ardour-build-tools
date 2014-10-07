@@ -104,7 +104,16 @@ function basic_builder() {
     fi
 
     # get busy ...
-    eval "tar xf \$MOD_${m}_local_tarball && (cd \$MOD_${m}_unpacked && CXXFLAGS=\"$GLOBAL_CXXFLAGS\" CFLAGS=\"$GLOBAL_CFLAGS\" LDFLAGS=\"$GLOBAL_LDFLAGS\" ./configure $GLOBAL_CONF && PATH=/usr/bin:$PATH make && make install) || die $m build failed"
+    eval "tar xf \$MOD_${m}_local_tarball \
+        && ( \
+            cd \$MOD_${m}_unpacked \
+            && CXXFLAGS=\"$GLOBAL_CXXFLAGS\" \
+               CFLAGS=\"$GLOBAL_CFLAGS\" \
+               LDFLAGS=\"$GLOBAL_LDFLAGS\" \
+               ./configure $GLOBAL_CONF \
+            && PATH=/usr/bin:$PATH make \
+            && make install \
+        ) || die $m build failed"
 }
 
 function waf_builder() {
