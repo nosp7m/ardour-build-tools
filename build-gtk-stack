@@ -282,6 +282,12 @@ if uname -a | grep --silent arwin ; then
             GLOBAL_CXXFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1050 -mmacosx-version-min=10.5 $GLOBAL_CXXFLAGS"
             ;;
 
+        mavericks)
+            GLOBAL_CFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1090 -mmacosx-version-min=10.8 $GLOBAL_CFLAGS"
+            GLOBAL_CXXFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1090 -mmacosx-version-min=10.8 $GLOBAL_CXXFLAGS --stdlib=libstdc++"
+            GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS --stdlib=libstdc++"
+            ;;
+
         i386)
             GLOBAL_CFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1050 -mmacosx-version-min=10.5 -arch i386 $GLOBAL_CFLAGS"
             GLOBAL_CXXFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1050 -mmacosx-version-min=10.5 -arch i386 $GLOBAL_CXXFLAGS"
