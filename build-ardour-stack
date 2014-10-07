@@ -111,7 +111,7 @@ function basic_builder() {
                CFLAGS=\"$GLOBAL_CFLAGS\" \
                LDFLAGS=\"$GLOBAL_LDFLAGS\" \
                ./configure $GLOBAL_CONF \
-            && PATH=/usr/bin:$PATH make \
+            && PATH=$HOME/bin:/usr/bin:$PATH make \
             && make install \
         ) || die $m build failed"
 }
