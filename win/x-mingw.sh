@@ -6,9 +6,8 @@
 # debian system. see http://wiki.debian.org/cowbuilder
 # but it can also be run as root on any system...
 #
-###############################################################################
-### Quick start
-### one-time cowbuilder/pbuilder setup on the build-host
+### Quick Start ###############################################################
+### one-time cowbuilder/pbuilder setup on the build-host:
 #
 # sudo apt-get install cowbuilder util-linux
 # sudo mkdir -p /var/cache/pbuilder/jessie-amd64/aptcache
@@ -25,15 +24,30 @@
 #
 ### now, inside cowbuilder (/var/tmp/ is shared with host, -> bindmounts)
 #
-# /var/tmp/this_script.sh
+# /var/tmp/this_script.sh       ### replace with path to *this* script :)
 #
 ### go for a coffee and ~40min later find /var/tmp/ardour-{VERSION}-Setup.exe
 ###
-### instead of cowbuilder --login, cowbuilder --execute /var/tmp/x-mingw.sh
-### does it all by itself, a ~/.pbuilderrc or /etc//etc/pbuilderrc
-### can be used to set bindmounts and basepath... last but not least
+###
+### Further Notes #############################################################
+###
+### Instead of cowbuilder --login, cowbuilder --execute /var/tmp/x-mingw.sh
+### does it all by itself, a ~/.pbuilderrc or /etc/pbuilderrc
+### can be used to set bindmounts and basepath.
+###
 ### ccache helps a lot to speed up recompiles. see also
 ### https://wiki.ubuntu.com/PbuilderHowto#Integration_with_ccache
+###
+### Optionally add /home to bindmounts (retain the build-stack there)
+### and set the NOSTACK environment variable before calling this script.
+###
+### TODO: Eventually the packaging part of this script should be migrated to
+### the ardour source-tree and this script itself be two parts: stack & build.
+### However the character: sh -c "`curl one-script-from-scratch-to-exe`"
+### should be retained.
+###
+### tested and known to work build-chroots: debian/wheezy, debian/jessie and
+### ubuntu/trusty
 ###
 ###############################################################################
 
@@ -107,9 +121,15 @@ export PKG_CONFIG_PATH=${PREFIX}/lib/pkgconfig
 export PREFIX
 export SRCDIR
 
-if test -n "$(which ${XPREFIX}-pkg-config)"; then
-	export PKG_CONFIG=`which ${XPREFIX}-pkg-config`
-fi
+#Note: at some point using mingw's version of pkg-config may become
+# relevant. right now. It's the opposite: default *mingw*-pkg-config is
+# broken On Ubuntu 14.04.
+# (debian/wheezy does not have it and debian/jessie version works fine)
+# but on all systems the /usr/bin version and a PKG_CONFIG_PATH works.
+export PKG_CONFIG=/usr/bin/pkg-config
+#if test -n "$(which ${XPREFIX}-pkg-config)"; then
+#	export PKG_CONFIG=`which ${XPREFIX}-pkg-config`
+#fi
 
 function download {
 echo "--- Downloading.. $2"
@@ -624,6 +644,10 @@ elif update-alternatives --query ${XPREFIX}-gcc | grep Value: | grep -q posix; t
 else
 	cp /usr/lib/gcc/${XPREFIX}/*/libgcc_s_sjlj-1.dll $DESTDIR/bin/
 	cp /usr/lib/gcc/${XPREFIX}/*/libstdc++-6.dll $DESTDIR/bin/
+fi
+#Ubuntu's 14.04's mingw needs this one for the std libs above
+if test -f /usr/${XPREFIX}/lib/libwinpthread-1.dll; then
+	cp /usr/${XPREFIX}/lib/libwinpthread-1.dll $DESTDIR/bin/
 fi
 
 cp -r $PREFIX/share/ardour3 $DESTDIR/share/
