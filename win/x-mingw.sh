@@ -550,9 +550,9 @@ if test ! -d ${SRCDIR}/ardour.git.reference; then
 fi
 git clone --reference ${SRCDIR}/ardour.git.reference -b cairocanvas git://git.ardour.org/ardour/ardour.git $ARDOURSRC || true
 cd ${ARDOURSRC}
-#if git diff-files --quiet --ignore-submodules -- && git diff-index --cached --quiet HEAD --ignore-submodules --; then
-#	git pull
-#fi
+if git diff-files --quiet --ignore-submodules -- && git diff-index --cached --quiet HEAD --ignore-submodules --; then
+	git pull || true
+fi
 
 export CC=${XPREFIX}-gcc
 export CXX=${XPREFIX}-g++
