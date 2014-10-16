@@ -548,7 +548,7 @@ ARDOURSRC=ardour-${WARCH}
 if test ! -d ${SRCDIR}/ardour.git.reference; then
 	git clone --mirror git://git.ardour.org/ardour/ardour.git ${SRCDIR}/ardour.git.reference
 fi
-git clone --reference ${SRCDIR}/ardour.git.reference -b cairocanvas git://git.ardour.org/ardour/ardour.git $ARDOURSRC || true
+git clone --reference ${SRCDIR}/ardour.git.reference git://git.ardour.org/ardour/ardour.git $ARDOURSRC || true
 cd ${ARDOURSRC}
 if git diff-files --quiet --ignore-submodules -- && git diff-index --cached --quiet HEAD --ignore-submodules --; then
 	git pull || true
