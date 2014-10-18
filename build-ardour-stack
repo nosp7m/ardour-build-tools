@@ -5,7 +5,6 @@ makespace=
 parallel=2
 PREFIX=$HOME/a3/inst
 pushd "`/usr/bin/dirname \"$0\"`" > /dev/null; this_script_dir="`pwd`"; popd > /dev/null
-SUDO=sudo
 OSX_TARGET=
 
 if uname -a | grep --silent arwin ; then
@@ -143,7 +142,6 @@ function fix_install_name () {
 while [ $# -gt 0 ] ; do
    case $1 in
     --clean*) clean=1 ; shift ;;
-    --nosudo*) SUDO=; shift ;;
     --prefix*) PREFIX=`echo $1 | sed 's/--prefix=//'` ; shift ;;
     --space*) makespace=1 ; shift ;;
     --osx-target*) OSX_TARGET=`echo $1 | sed 's/--osx-target=//'` ; shift ;;
@@ -156,11 +154,9 @@ if [ x$clean != x -o x$makespace != x ] ; then
         echo "This doesn't appear to be your source directory. Don't run --clean or --space here."
         exit 1
     fi
-    # sudo required because of sudo while installing some python/perl stuff
-    $SUDO rm -rf `find . -maxdepth 1 -type d | grep -v "^.$"`
-    # sudo required because of its use during the python install step
+    rm -rf `find . -maxdepth 1 -type d | grep -v "^.$"`
     if [ $clean ] ; then
-        $SUDO rm -rf $PREFIX
+        rm -rf $PREFIX
     fi
     exit 0
 fi
@@ -228,6 +224,12 @@ mkdir -p $PREFIX
 
 export MAKEFLAGS=-j$parallel
 PATH=$PREFIX/bin:$PATH
+
+# from build-gtk-stack, collect all python stuff there
+GTKPREFIX=$HOME/gtk/inst
+PYVERS=`python --version 2>&1 | cut -d ' ' -f 2 | cut -b 1-3`
+export PYTHONPATH=$GTKPREFIX/lib/python${PYVERS}/site-packages/:${PYTHONPATH:+:$PYTHONPATH}
+mkdir -p $GTKPREFIX/lib/python${PYVERS}/site-packages/
 
 OSX=
 
@@ -396,16 +398,12 @@ tar xf $MOD_aubio_local_tarball &&
     (set -e && cd $MOD_aubio_unpacked && sed -i '' '/no-long-double/d' ./configure && chmod +x ./configure && \
     CPPFLAGS="-I${PREFIX}/include/" CFLAGS="$GLOBAL_CFLAGS -I$PREFIX" LDFLAGS="$GLOBAL_LDFLAGS -lm" ./configure $GLOBAL_CONF && make && MAKEFLAGS=-j1 make install) || die "aubio build failed"
 
-# these python lib wants to install to a system-wide location
-# ^^ is this really true? works fine w/o sudo, maybe because of
-# export PYTHONPATH=./:$HOME/gtk/inst/lib/python2.7/site-packages/:$HOME/gtk/inst/lib/python2.7/site-packages/gtk-2.0/
-#
 tar xf $MOD_rdflib_local_tarball && \
-    (set -e && cd $MOD_rdflib_unpacked && unset MACOSX_DEPLOYMENT_TARGET && python ./setup.py build && $SUDO python ./setup.py install)
+    (set -e && cd $MOD_rdflib_unpacked && unset MACOSX_DEPLOYMENT_TARGET && python ./setup.py build && python ./setup.py install --prefix=$GTKPREFIX)
 tar xf $MOD_setuptools_local_tarball && \
-    (set -e && cd $MOD_setuptools_unpacked && unset MACOSX_DEPLOYMENT_TARGET && python ./setup.py build && $SUDO python ./setup.py install)
+    (set -e && cd $MOD_setuptools_unpacked && unset MACOSX_DEPLOYMENT_TARGET && python ./setup.py build && python ./setup.py install --prefix=$GTKPREFIX)
 tar xf $MOD_isodate_local_tarball && \
-    (set -e && cd $MOD_isodate_unpacked && unset MACOSX_DEPLOYMENT_TARGET && python ./setup.py build && $SUDO python ./setup.py install)
+    (set -e && cd $MOD_isodate_unpacked && unset MACOSX_DEPLOYMENT_TARGET && python ./setup.py build && python ./setup.py install --prefix=$GTKPREFIX)
 
 (set -e && cd LRDF && \
   sed 's/glibtoolize/libtoolize/g' < autogen.sh > ag.sh && mv ag.sh autogen.sh && \
