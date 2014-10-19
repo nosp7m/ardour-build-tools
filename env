@@ -1,4 +1,5 @@
-# ~/.profile for ardour build stack
+# ~/.profile for build-stack (GNU/Linux and OSX)
 export PATH=$HOME/bin:$HOME/gtk/inst/bin/:$PATH
-export PKG_CONFIG_PATH=$HOME/a3/inst/lib/pkgconfig:$HOME/gtk/inst/lib/pkgconfig/:/usr/local/lib/pkgconfig:/usr/lib/pkgconfig
-export PYTHONPATH=./:$HOME/gtk/inst/lib/python2.7/site-packages/:$HOME/gtk/inst/lib/python2.7/site-packages/gtk-2.0/
+export PKG_CONFIG_PATH=$HOME/gtk/inst/lib/pkgconfig/:/usr/lib/386-linux-gnu/pkgconfig:/usr/lib/x86_64-linux-gnu/pkgconfig:/usr/lib/pkgconfig:/usr/share/pkgconfig/
+export PYTHONPATH=./:$HOME/gtk/inst/lib/python2.7/site-packages/
+export LD_LIBRARY_PATH=$HOME/gtk/inst/lib/
