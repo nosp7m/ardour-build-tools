@@ -99,7 +99,8 @@ fi
 apt-get -y install build-essential \
 	${DEBIANPKGS} \
 	git autoconf automake libtool pkg-config \
-	curl unzip ed yasm cmake ca-certificates
+	curl unzip ed yasm cmake ca-certificates \
+	nsis
 
 #fixup mingw64 ccache for now
 if test -d /usr/lib/ccache -a -f /usr/bin/ccache; then
@@ -306,7 +307,7 @@ LIBS="-lpthread" \
 autoconfbuild --with-pcre=internal --disable-silent-rules --with-libiconv=no
 
 ################################################################################
-dpkg -P gettext python || true
+dpkg -P gettext || true
 ################################################################################
 
 src harfbuzz-0.9.35 tar.bz2 http://www.freedesktop.org/software/harfbuzz/release/harfbuzz-0.9.35.tar.bz2
@@ -533,6 +534,7 @@ else
 fi
 
 ################################################################################
+echo "*** STACK COMPLETE"
 fi  # $NOSTACK
 ################################################################################
 
@@ -541,6 +543,7 @@ if test "$ASIO" != "no"; then
 fi
 
 ################################################################################
+# CHECK OUT ARDOUR
 
 cd ${ROOT}
 ARDOURSRC=ardour-${WARCH}
@@ -554,26 +557,20 @@ if git diff-files --quiet --ignore-submodules -- && git diff-index --cached --qu
 	git pull || true
 fi
 
-export CC=${XPREFIX}-gcc
-export CXX=${XPREFIX}-g++
-export CPP=${XPREFIX}-cpp
-export AR=${XPREFIX}-ar
-export LD=${XPREFIX}-ld
-export NM=${XPREFIX}-nm
-export AS=${XPREFIX}-as
-export STRIP=${XPREFIX}-strip
-export WINRC=${XPREFIX}-windres
-export RANLIB=${XPREFIX}-ranlib
-export DLLTOOL=${XPREFIX}-dlltool
 
-CFLAGS="-mstackrealign" \
-CXXFLAGS="-mstackrealign" \
-LDFLAGS="-L${PREFIX}/lib" ./waf configure \
-	--dist-target=mingw \
-	--also-include=${PREFIX}/include \
-	$ARDOURCFG \
-	--prefix=${PREFIX}
-./waf
+################################################################################
+if test -n "$NOCOMPILE"; then
+	echo "Done. (NOCOMPILE)"
+	echo "ardour source in ${ROOT}/${ARDOURSRC}"
+	exit
+fi
+
+export XARCH
+export PREFIX
+export MAKEFLAGS
+export ARDOURCFG
+${ROOT}/${ARDOURSRC}/tools/x-win/compile.sh
+
 
 ################################################################################
 if test -n "$NOBUNDLE"; then
@@ -581,195 +578,6 @@ if test -n "$NOBUNDLE"; then
 	exit
 fi
 
-ARDOURVERSION=$(git describe | sed 's/-g.*$//')
-ARDOURDATE=$(date -R)
-./waf install
-
-################################################################################
-################################################################################
-################################################################################
-
-if test -z "$DESTDIR"; then
-	DESTDIR=`mktemp -d`
-	trap 'rm -rf $DESTDIR' exit SIGINT SIGTERM
-fi
-
-echo " === bundle to $DESTDIR"
-
-ALIBDIR=$DESTDIR/lib/ardour3
-
-rm -rf $DESTDIR
-mkdir -p $DESTDIR/bin
-mkdir -p $DESTDIR/share/
-mkdir -p $ALIBDIR/surfaces
-mkdir -p $ALIBDIR/backends
-mkdir -p $ALIBDIR/panners
-mkdir -p $ALIBDIR/vamp
-
-cp build/libs/gtkmm2ext/gtkmm2ext-*.dll $DESTDIR/bin/
-cp build/libs/midi++2/midipp-*.dll $DESTDIR/bin/
-cp build/libs/evoral/evoral-*.dll $DESTDIR/bin/
-cp build/libs/ardour/ardour-*.dll $DESTDIR/bin/
-cp build/libs/timecode/timecode.dll $DESTDIR/bin/
-cp build/libs/qm-dsp/qmdsp-*.dll $DESTDIR/bin/
-cp build/libs/canvas/canvas-*.dll $DESTDIR/bin/
-cp build/libs/pbd/pbd-*.dll $DESTDIR/bin/
-cp build/libs/audiographer/audiographer-*.dll $DESTDIR/bin/
-cp build/libs/fst/ardour-vst-scanner.exe $DESTDIR/bin/ || true
-cp `ls -t build/gtk2_ardour/ardour-*.exe | head -n1` $DESTDIR/bin/ardour.exe
-
-mkdir -p $DESTDIR/lib/gtk-2.0/engines
-cp build/libs/clearlooks-newer/clearlooks.dll $DESTDIR/lib/gtk-2.0/engines/libclearlooks.la
-
-cp $PREFIX/bin/*dll $DESTDIR/bin/
-cp $PREFIX/lib/*dll $DESTDIR/bin/
-rm -rf $DESTDIR/bin/libjack*.dll
-
-cp `find build/libs/surfaces/ -iname "*.dll"` $ALIBDIR/surfaces/
-cp `find build/libs/backends/ -iname "*.dll"` $ALIBDIR/backends/
-cp `find build/libs/panners/ -iname "*.dll"` $ALIBDIR/panners/
-
-cp -r build/libs/LV2 $ALIBDIR/
-cp -r build/libs/vamp-plugins/*ardourvampplugins*.dll $ALIBDIR/vamp/libardourvampplugins.dll
-
-mv $ALIBDIR/surfaces/ardourcp-*.dll $DESTDIR/bin/
-
-# TODO use -static-libgcc -static-libstdc++ -- but for .exe files only
-if update-alternatives --query ${XPREFIX}-gcc | grep Value: | grep -q win32; then
-	cp /usr/lib/gcc/${XPREFIX}/*-win32/libgcc_s_*.dll $DESTDIR/bin/
-	cp /usr/lib/gcc/${XPREFIX}/*-win32/libstdc++-6.dll $DESTDIR/bin/
-elif update-alternatives --query ${XPREFIX}-gcc | grep Value: | grep -q posix; then
-	cp /usr/lib/gcc/${XPREFIX}/*-posix/libgcc_s_*.dll $DESTDIR/bin/
-	cp /usr/lib/gcc/${XPREFIX}/*-posix/libstdc++-6.dll $DESTDIR/bin/
-else
-	cp /usr/lib/gcc/${XPREFIX}/*/libgcc_s_sjlj-1.dll $DESTDIR/bin/
-	cp /usr/lib/gcc/${XPREFIX}/*/libstdc++-6.dll $DESTDIR/bin/
-fi
-#Ubuntu's 14.04's mingw needs this one for the std libs above
-if test -f /usr/${XPREFIX}/lib/libwinpthread-1.dll; then
-	cp /usr/${XPREFIX}/lib/libwinpthread-1.dll $DESTDIR/bin/
-fi
-
-cp -r $PREFIX/share/ardour3 $DESTDIR/share/
-cp -r $PREFIX/etc/ardour3/* $DESTDIR/share/ardour3/
-
-cp COPYING $DESTDIR/share/
-cp gtk2_ardour/icons/ardour.ico $DESTDIR/share/
-
-# clean stack-dir after install
-./waf uninstall
-echo " === complete"
-du -sh $DESTDIR
-
-################################################################################
-### include static gdb - re-zipped binaries from
-### http://sourceforge.net/projects/mingw/files/MinGW/Extension/gdb/gdb-7.6.1-1/gdb-7.6.1-1-mingw32-bin.tar.lzma
-### http://sourceforge.net/projects/mingw-w64/files/Toolchains%20targetting%20Win64/Personal%20Builds/mingw-builds/4.9.1/threads-win32/sjlj/x86_64-4.9.1-release-win32-sjlj-rt_v3-rev1.7z
-if ! echo "$ARDOURCFG" | grep -q -- "--optimize"; then
-	download gdb-static-win3264.tar.xz http://robin.linuxaudio.org/gdb-static-win3264.tar.xz
-	cd ${SRCDIR}
-	tar xf gdb-static-win3264.tar.xz
-	cd ${ROOT}/${ARDOURSRC}
-
-	echo " === Creating ardbg.bat"
-	cp -r ${SRCDIR}/gdb_$WARCH $DESTDIR/gdb
-	cat > $DESTDIR/ardbg.bat << EOF
-cd bin
-START ..\\gdb\\bin\\gdb.exe ardour.exe
-EOF
-fi
-
-################################################################################
-echo " === Preparing Windows Installer"
-NSISFILE=$DESTDIR/a3.nsis
-OUTFILE="${TMPDIR}/ardour-${ARDOURVERSION}-${WARCH}-Setup.exe"
-
-if test "$WARCH" = "w64"; then
-	PGF=PROGRAMFILES64
-else
-	PGF=PROGRAMFILES
-fi
-
-cat > $NSISFILE << EOF
-SetCompressor /SOLID lzma
-SetCompressorDictSize 32
-
-!include MUI2.nsh
-Name "Ardour3"
-OutFile "${OUTFILE}"
-RequestExecutionLevel admin
-InstallDir "\$${PGF}\\ardour3"
-InstallDirRegKey HKLM "Software\\Ardour\\ardour3\\$WARCH" "Install_Dir"
-
-!define MUI_ICON "share\\ardour.ico"
-!define MUI_FINISHPAGE_TITLE "Welcome to Ardour"
-!define MUI_FINISHPAGE_TEXT "This windows versions or Ardour is provided as-is.\$\\r\$\\nThe ardour community currently has no expertise in supporting windows users, and there are no developers focusing on windows specific issues either.\$\\r\$\\nIf you like Ardour, please consider helping out."
-!define MUI_FINISHPAGE_LINK "Ardour Manual"
-!define MUI_FINISHPAGE_LINK_LOCATION "http://manual.ardour.org"
-#this would run as admin - see http://forums.winamp.com/showthread.php?t=353366
-#!define MUI_FINISHPAGE_RUN "\$INSTDIR\\bin\\ardour.exe"
-!define MUI_FINISHPAGE_NOREBOOTSUPPORT
-
-!define MUI_ABORTWARNING
-!insertmacro MUI_PAGE_LICENSE "share\\COPYING"
-!insertmacro MUI_PAGE_COMPONENTS
-!insertmacro MUI_PAGE_DIRECTORY
-!insertmacro MUI_PAGE_INSTFILES
-!insertmacro MUI_PAGE_FINISH
-!insertmacro MUI_UNPAGE_CONFIRM
-!insertmacro MUI_UNPAGE_INSTFILES
-!insertmacro MUI_LANGUAGE "English"
-
-Section "Ardour3 (required)" SecArdour
-  SectionIn RO
-  SetOutPath \$INSTDIR
-  File /r bin
-  File /r lib
-  File /r share
-  File /nonfatal ardbg.bat
-  File /nonfatal /r gdb
-  WriteRegStr HKLM SOFTWARE\\Ardour\\ardour3\\$WARCH "Install_Dir" "\$INSTDIR"
-  WriteRegStr HKLM "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\ardour3" "DisplayName" "Ardour3"
-  WriteRegStr HKLM "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\ardour3" "UninstallString" '"\$INSTDIR\\uninstall.exe"'
-  WriteRegDWORD HKLM "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\ardour3" "NoModify" 1
-  WriteRegDWORD HKLM "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\ardour3" "NoRepair" 1
-  WriteUninstaller "\$INSTDIR\uninstall.exe"
-  CreateShortCut "\$INSTDIR\\Ardour3.lnk" "\$INSTDIR\\bin\\ardour.exe" "" "\$INSTDIR\\bin\\ardour.exe" 0
-SectionEnd
-Section "Start Menu Shortcuts" SecMenu
-  SetShellVarContext all
-  CreateDirectory "\$SMPROGRAMS\\ardour3"
-  CreateShortCut "\$SMPROGRAMS\\ardour3\\Ardour3.lnk" "\$INSTDIR\\bin\\ardour.exe" "" "\$INSTDIR\\bin\\ardour.exe" 0
-  CreateShortCut "\$SMPROGRAMS\\ardour3\\Uninstall.lnk" "\$INSTDIR\\uninstall.exe" "" "\$INSTDIR\\uninstall.exe" 0
-SectionEnd
-LangString DESC_SecArdour \${LANG_ENGLISH} "Ardour ${ARDOURVERSION}\$\\r\$\\nDebug Version.\$\\r\$\\n${ARDOURDATE}"
-LangString DESC_SecMenu \${LANG_ENGLISH} "Create Start-Menu Shortcuts (recommended)."
-!insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
-!insertmacro MUI_DESCRIPTION_TEXT \${SecArdour} \$(DESC_SecArdour)
-!insertmacro MUI_DESCRIPTION_TEXT \${SecMenu} \$(DESC_SecMenu)
-!insertmacro MUI_FUNCTION_DESCRIPTION_END
-Section "Uninstall"
-  SetShellVarContext all
-  DeleteRegKey HKLM "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\ardour"
-  DeleteRegKey HKLM SOFTWARE\\Ardour\\ardour3
-  RMDir /r "\$INSTDIR\\bin"
-  RMDir /r "\$INSTDIR\\lib"
-  RMDir /r "\$INSTDIR\\share"
-  RMDir /r "\$INSTDIR\\gdb"
-  Delete "\$INSTDIR\\ardbg.bat"
-  Delete "\$INSTDIR\\uninstall.exe"
-  Delete "\$INSTDIR\\Ardour3.lnk"
-  RMDir "\$INSTDIR"
-  Delete "\$SMPROGRAMS\\ardour3\\*.*"
-  RMDir "\$SMPROGRAMS\\ardour3"
-SectionEnd
-EOF
-
-apt-get -y install nsis
-
-rm -f ${OUTFILE}
-echo " === OutFile: $OUTFILE"
-echo " === Building Windows Installer (lzma compression takes ages)"
-makensis -V2 $NSISFILE
-rm -rf $DESTDIR
-ls -lh "$OUTFILE"
+export SRCDIR
+export TMPDIR
+${ROOT}/${ARDOURSRC}/tools/x-win/package.sh
