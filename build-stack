@@ -311,7 +311,7 @@ defmod libsamplerate 0.1.8 http://www.mega-nerd.com/SRC/ gz
 defmod aubio 0.3.2 http://aubio.org/pub/ gz
 gitmod rdflib 4.1.2 https://github.com/RDFLib
 gitmod LRDF 0.5.0 https://github.com/swh
-defmod setuptools 0.6.1 http://pypi.python.org/packages/source/s/setuptools/ gz
+defmod setuptools 6.1 http://pypi.python.org/packages/source/s/setuptools/ gz
 defmod isodate 0.5.0 http://pypi.python.org/packages/source/i/isodate/ gz
 defmod pcre 8.36 http://downloads.sourceforge.net/project/pcre/pcre/8.36/ bz2
 defmod lv2 1.10.0 http://lv2plug.in/spec/ bz2
