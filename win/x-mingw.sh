@@ -267,7 +267,7 @@ autoconfbuild
 src libiconv-1.14 tar.gz ftp://ftp.gnu.org/gnu/libiconv/libiconv-1.14.tar.gz
 autoconfbuild --with-included-gettext --with-libiconv-prefix=$PREFIX
 
-src libxml2-2.9.1 tar.gz ftp://xmlsoft.org/libxslt/libxml2-2.9.1.tar.gz
+src libxml2-2.9.2 tar.gz ftp://xmlsoft.org/libxslt/libxml2-2.9.2.tar.gz
 CFLAGS=" -O0" CXXFLAGS=" -O0" \
 autoconfbuild --with-threads=no --with-zlib=$PREFIX --without-python
 
@@ -277,18 +277,19 @@ autoconfbuild
 src freetype-2.5.3 tar.gz http://download.savannah.gnu.org/releases/freetype/freetype-2.5.3.tar.gz
 autoconfbuild -with-harfbuzz=no
 
-src fontconfig-2.11.0 tar.bz2 http://www.freedesktop.org/software/fontconfig/release/fontconfig-2.11.0.tar.bz2
+src fontconfig-2.11.1 tar.bz2 http://www.freedesktop.org/software/fontconfig/release/fontconfig-2.11.1.tar.bz2
 ed Makefile.in << EOF
 %s/conf.d test /conf.d /
 wq
 EOF
 autoconfbuild --enable-libxml2
 
-src pixman-0.32.2 tar.gz http://cgit.freedesktop.org/pixman/snapshot/pixman-0.32.2.tar.gz
+src pixman-0.32.6 tar.gz http://cgit.freedesktop.org/pixman/snapshot/pixman-0.32.6.tar.gz
 ./autogen.sh
 autoconfbuild
 
-src cairo-1.12.16 tar.xz http://cairographics.org/releases/cairo-1.12.16.tar.xz
+src cairo-1.14.0 tar.xz http://cairographics.org/releases/cairo-1.14.0.tar.xz
+ax_cv_c_float_words_bigendian=no \
 autoconfbuild
 
 src libffi-3.1 tar.gz ftp://sourceware.org/pub/libffi/libffi-3.1.tar.gz
@@ -369,7 +370,7 @@ EOF
 src suil-0.8.2 tar.bz2 http://download.drobilla.net/suil-0.8.2.tar.bz2
 wafbuild
 
-src curl-7.35.0 tar.bz2 http://curl.haxx.se/download/curl-7.35.0.tar.bz2
+src curl-7.38.0 tar.bz2 http://curl.haxx.se/download/curl-7.38.0.tar.bz2
 autoconfbuild
 
 src libsigc++-2.4.0 tar.xz http://ftp.gnome.org/pub/GNOME/sources/libsigc++/2.4/libsigc++-2.4.0.tar.xz
