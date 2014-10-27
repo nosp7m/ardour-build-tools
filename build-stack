@@ -28,8 +28,15 @@ unpatch=
 target_mods=
 GTK_DOC_MODE=
 OSX_TARGET=
-pushd "`/usr/bin/dirname \"$0\"`" > /dev/null; this_script_dir="`pwd`"; popd > /dev/null
 
+if test -d current-gtk-patches -o -f build-stack; then
+	echo "You should not run this script in the same folder."
+	echo "Run this script in a dedicated build directory. eg."
+	echo "mkdir /tmp/build; cd /tmp/build; `pwd`/build-stack"
+	exit
+fi
+
+pushd "`/usr/bin/dirname \"$0\"`" > /dev/null; this_script_dir="`pwd`"; popd > /dev/null
 
 OSX=
 GLOBAL_CPPFLAGS=""
