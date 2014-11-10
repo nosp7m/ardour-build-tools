@@ -323,7 +323,7 @@ autoconfbuild --disable-rebuilds
 src gdk-pixbuf-2.31.1 tar.xz http://ftp.acc.umu.se/pub/GNOME/sources/gdk-pixbuf/2.31/gdk-pixbuf-2.31.1.tar.xz
 autoconfbuild --disable-modules --without-gdiplus --with-included-loaders=yes
 
-src gtk+-2.24.24 tar.xz http://ftp.gnome.org/pub/gnome/sources/gtk+/2.24/gtk+-2.24.24.tar.xz
+src gtk+-2.24.25 tar.xz http://ftp.gnome.org/pub/gnome/sources/gtk+/2.24/gtk+-2.24.25.tar.xz
 ed Makefile.in << EOF
 %s/demos / /
 wq
