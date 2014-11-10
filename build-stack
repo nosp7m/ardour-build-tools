@@ -168,13 +168,15 @@ function waf_builder() {
         return;
     fi
 
+    shift
+
     eval "tar xf \$MOD_${m}_local_tarball \
-        && ( \
-            cd \$MOD_${m}_unpacked \
+        && (set -e \
+            && cd \$MOD_${m}_unpacked \
             &&  CXXFLAGS=\"$GLOBAL_CFLAGS\" \
                 CFLAGS=\"$GLOBAL_CFLAGS\" \
                 LINKFLAGS=\"$GLOBAL_LDFLAGS\" \
-                ./waf configure $GLOBAL_CONF \
+                ./waf configure $GLOBAL_PREFIX $@ \
             && ./waf build \
             && ./waf install \
             && fix_install_name $PREFIX/lib/lib${m}-0.dylib \
@@ -382,7 +384,7 @@ mkdir -p $PREFIX/lib/python${PYVERS}/site-packages/
 if python --version 2>&1 | egrep --silent '(2\.7|2\.6)' ; then
     :
 else
-    echo "You need at least Python 2.6 to run this script"
+    echo "You need at least Python 2.6 or 2.7 to run this script"
     exit 1
 fi
 
@@ -527,15 +529,27 @@ fi
 ###################################
 
 # until we've got a new version of tar, we need to specify the compression type, which is a PITA
-tar jxf $MOD_xz_local_tarball && (cd $MOD_xz_unpacked && LDFLAGS="-L$PREFIX/lib" CFLAGS="-I$PREFIX/include" ./configure $GLOBAL_CONF && make && make install) || die "xz build failed"
-tar jxf $MOD_tar_local_tarball && (cd $MOD_tar_unpacked && LDFLAGS="-L$PREFIX/lib" CFLAGS="-I$PREFIX/include" ./configure $GLOBAL_CONF && make && make install) || die "tar build failed"
+tar jxf $MOD_xz_local_tarball && (cd $MOD_xz_unpacked && LDFLAGS="-L$PREFIX/lib" CFLAGS="-I$PREFIX/include $GLOBAL_CFLAGS" ./configure $GLOBAL_CONF && make && make install) || die "xz build failed"
+tar jxf $MOD_tar_local_tarball && (cd $MOD_tar_unpacked && LDFLAGS="-L$PREFIX/lib" CFLAGS="-I$PREFIX/include $GLOBAL_CFLAGS" ./configure $GLOBAL_CONF && make && make install) || die "tar build failed"
 
 # make sure we pick up the new version of tar that we just installed into $PREFIX
 hash tar
 
 basic_builder m4
 basic_builder make
-basic_builder zlib
+
+if [ "$OSX_TARGET" == "i386" ]; then
+	tar xf $MOD_zlib_local_tarball && (
+	  cd $MOD_zlib_unpacked \
+	  && CFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1050 -mmacosx-version-min=10.5" LDFLAGS="-headerpad_max_install_names" \
+	    ./configure --archs="-arch i386" ${GLOBAL_PREFIX} \
+	  && make $MAKEFLAGS \
+	  && make install \
+	) || die "zlib build failed"
+else
+	basic_builder zlib
+fi
+
 basic_builder autoconf
 basic_builder automake
 basic_builder libtool
@@ -589,7 +603,43 @@ fi
 basic_builder intltool
 basic_builder jpeg
 basic_builder libpng
-basic_builder libffi
+
+if [ "$OSX_TARGET" == "i386" ]; then
+	tar xf $MOD_libffi_local_tarball && (
+	  set -e
+	  cd $MOD_libffi_unpacked
+patch -p1 << EOF
+--- a/src/x86/win32.S	2014-11-04 21:56:30.000000000 +0100
++++ b/src/x86/win32.S	2014-11-04 21:57:02.000000000 +0100
+@@ -1142,7 +1142,6 @@
+ 
+ #if defined(X86_WIN32) && !defined(__OS2__)
+ 	.section	.eh_frame,"w"
+-#endif
+ .Lframe1:
+ .LSCIE1:
+ 	.long	.LECIE1-.LASCIE1  /* Length of Common Information Entry */
+@@ -1301,6 +1300,7 @@
+ 	/* End of DW_CFA_xxx CFI instructions.  */
+ 	.align 4
+ .LEFDE5:
++#endif /* defined(X86_WIN32) && !defined(__OS2__), for the eh_frame */
+ 
+ #endif /* !_MSC_VER */
+ 
+EOF
+
+CXXFLAGS="$GLOBAL_CXXFLAGS -I${PREFIX}/include/" \
+	 CPPFLAGS="$GLOBAL_CPPFLAGS -I${PREFIX}/include/" \
+	 CFLAGS="$GLOBAL_CFLAGS -I${PREFIX}/include/" \
+	 LDFLAGS="$GLOBAL_LDFLAGS -L${PREFIX}/lib/" \
+	 ./configure $GLOBAL_CONF \
+	 && make \
+	 && make install \
+	 ) || die libffi build failed
+else
+	basic_builder libffi
+fi
 
 if [ x$OSX != x ] ; then
         (
@@ -794,6 +844,7 @@ if [ x$OSX != x ] ; then
         tar xf $MOD_flac_local_tarball \
         && (set -e && cd $MOD_flac_unpacked \
             && CXXFLAGS="$GLOBAL_CXXFLAGS" \
+               CPPFLAGS="$GLOBAL_CPPFLAGS -I${PREFIX}/include/" \
                CFLAGS="$GLOBAL_CFLAGS" \
                LDFLAGS="$GLOBAL_LDFLAGS" ./configure $GLOBAL_CONF --disable-cpplibs --disable-asm-optimizations --enable-sse --disable-debug \
             && sed -i.bak 's/compiler_flags=$/compiler_flags="-arch i386"/' libtool \
@@ -870,8 +921,7 @@ basic_builder pcre
 
 (
 unset MACOSX_DEPLOYMENT_TARGET
-GLOBAL_CONF="$GLOBAL_CONF --copy-headers" \
-waf_builder lv2
+waf_builder lv2 --no-plugins --copy-headers
 ) || die
 
 waf_builder serd
@@ -882,8 +932,7 @@ if [ x$OSX != x ] ; then
     waf_builder lilv
 else
     (
-    GLOBAL_CONF="$GLOBAL_CONF --default-lv2-path='~/.lv2:/usr/local/lib/lv2:/usr/local/lib64/lv2:/usr/lib/lv2:/usr/lib64/lv2'" \
-    waf_builder lilv
+    waf_builder lilv --default-lv2-path='~/.lv2:/usr/local/lib/lv2:/usr/local/lib64/lv2:/usr/lib/lv2:/usr/lib64/lv2'
     ) || die
 fi
 
