@@ -550,7 +550,7 @@ tar xf $MOD_cmake_local_tarball && (cd $MOD_cmake_unpacked && ./bootstrap $GLOBA
 # libxml2 will fail to build python modules if Python is not a system install, so we need to supply --with-python in that case
 GLOBAL_CONF="$GLOBAL_CONF --libdir=$PREFIX/lib --with-python --with-zlib=$PREFIX" \
 basic_builder libxml2
-)
+) || die
 
 basic_builder libxslt
 
@@ -575,12 +575,12 @@ if [ x$explicit_intl != x ] ; then
         (
         GLOBAL_CONF="$GLOBAL_CONF --with-included-gettext --with-libiconv-prefix=$PREFIX --enable-shared --host=i386 --build=i386" \
         basic_builder gettext
-        )
+        ) || die
     else
         (
         GLOBAL_CONF="$GLOBAL_CONF --with-included-gettext --with-libiconv-prefix=$PREFIX --enable-shared" \
         basic_builder gettext
-        )
+        ) || die
     fi
 else
     basic_builder gettext
@@ -595,7 +595,7 @@ if [ x$OSX != x ] ; then
         (
         CFLAGS="$GLOBAL_CFLAGS -DHAVE_APPLE_OPENGL_FRAMEWORK" \
         basic_builder tiff
-        )
+        ) || die
 else
         basic_builder tiff
 fi
@@ -603,14 +603,14 @@ fi
 (
 GLOBAL_CONF="$GLOBAL_CONF --with-internal-glib" \
 basic_builder pkgconfig
-)
+) || die
 
 if [ x$explicit_intl != x ] ; then
     # still need LDFLAGS in order to find libintl
     (
     GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS -lintl" \
     basic_builder glib
-    )
+    ) || die
 else
     basic_builder glib
 fi
@@ -635,7 +635,7 @@ patch -p0 <<EOFF
  #define G_ANALYZER_ANALYZING 0
  #define G_ANALYZER_NORETURN
 EOFF
-)
+) || die
 fi
 
 basic_builder atk
@@ -643,7 +643,7 @@ basic_builder itstool
 (
 MAKEFLAGS= \
 basic_builder gnomecommon
-)
+) || die
 
 tar xf $MOD_gtkosxdocbook_local_tarball && (cd $MOD_gtkosxdocbook_unpacked && JHBUILD_PREFIX=$PREFIX make install) || die "gtkdocbook build failed"
 
@@ -656,7 +656,7 @@ tar xf $MOD_gnomedocutils_local_tarball && \
 (
 GLOBAL_CONF="$GLOBAL_CONF --disable-scrollkeeper --with-xml-catalog=$PREFIX/etc/xml/catalog" \
 basic_builder gtkdoc
-)
+) || die
 
 tar xf $MOD_pixman_local_tarball && (cd $MOD_pixman_unpacked && CFLAGS=$GLOBAL_CFLAGS LDFLAGS="$GLOBAL_LDFLAGS" sh ./autogen.sh --prefix=$PREFIX && make && make install) || die "pixman build failed"
 
@@ -672,7 +672,7 @@ fi
 (
 GLOBAL_CONF="$GLOBAL_CONF --disable-docs" \
 basic_builder fontconfig
-)
+) || die
 basic_builder harfbuzz
 
 if [ x$OSX = x ] ; then
@@ -698,13 +698,13 @@ else
     (
         GLOBAL_CONF="$GLOBAL_CONF $CAIRO_CONF" \
         basic_builder cairo
-    )
+    ) || die
 fi
 
 (
 GLOBAL_CONF="$GLOBAL_CONF $PANGO_CONF"
 basic_builder pango
-)
+) || die
 
 basic_builder gdkpixbuf
 
@@ -786,7 +786,7 @@ tar xf $MOD_liblo_local_tarball && \
 (
 GLOBAL_CONF="$GLOBAL_CONF --with-virtuoso=no" \
 basic_builder redland
-)
+) || die
 
 # FLAC will not build correctly on OS X Lion with asm optimization enabled, so lets at least force SSE
 if [ x$OSX != x ] ; then
@@ -803,13 +803,13 @@ if [ x$OSX != x ] ; then
     (
          GLOBAL_CONF="$GLOBAL_CONF --disable-cpplibs --disable-asm-optimizations --enable-sse --disable-debug" \
          basic_builder flac
-    )
+    ) || die
     fi
 else
     (
      GLOBAL_CONF="$GLOBAL_CONF --disable-cpplibs --disable-debug" \
      basic_builder flac
-    )
+    ) || die
 fi
 
 basic_builder libvorbis
@@ -851,11 +851,11 @@ tar xf $MOD_aubio_local_tarball &&
     ) || die "aubio build failed"
 
 tar xf $MOD_rdflib_local_tarball && \
-    (set -e && cd $MOD_rdflib_unpacked && unset MACOSX_DEPLOYMENT_TARGET && python ./setup.py build && python ./setup.py install --prefix=$PREFIX)
+    (cd $MOD_rdflib_unpacked && unset MACOSX_DEPLOYMENT_TARGET && python ./setup.py build && python ./setup.py install --prefix=$PREFIX) || die "rdflib build failed"
 tar xf $MOD_setuptools_local_tarball && \
-    (set -e && cd $MOD_setuptools_unpacked && unset MACOSX_DEPLOYMENT_TARGET && python ./setup.py build && python ./setup.py install --prefix=$PREFIX)
+    (cd $MOD_setuptools_unpacked && unset MACOSX_DEPLOYMENT_TARGET && python ./setup.py build && python ./setup.py install --prefix=$PREFIX) || die "setuptools build failed"
 tar xf $MOD_isodate_local_tarball && \
-    (set -e && cd $MOD_isodate_unpacked && unset MACOSX_DEPLOYMENT_TARGET && python ./setup.py build && python ./setup.py install --prefix=$PREFIX)
+    (cd $MOD_isodate_unpacked && unset MACOSX_DEPLOYMENT_TARGET && python ./setup.py build && python ./setup.py install --prefix=$PREFIX) || die "isodate build failed"
 
 tar xf $MOD_LRDF_local_tarball && \
     (set -e && cd $MOD_LRDF_unpacked \
@@ -872,7 +872,7 @@ basic_builder pcre
 unset MACOSX_DEPLOYMENT_TARGET
 GLOBAL_CONF="$GLOBAL_CONF --copy-headers" \
 waf_builder lv2
-)
+) || die
 
 waf_builder serd
 waf_builder sord
@@ -884,7 +884,7 @@ else
     (
     GLOBAL_CONF="$GLOBAL_CONF --default-lv2-path='~/.lv2:/usr/local/lib/lv2:/usr/local/lib64/lv2:/usr/lib/lv2:/usr/lib64/lv2'" \
     waf_builder lilv
-    )
+    ) || die
 fi
 
 waf_builder suil
