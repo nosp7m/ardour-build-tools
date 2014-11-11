@@ -1007,4 +1007,14 @@ fi
 mkdir -p ~/a3/inst/lib/
 ln -s ~/gtk/inst/lib/suil-0 ~/a3/inst/lib/suil-0 # for Ardour/tools/osx_packaging
 
+if [ x$OSX != x ] ; then
+	(
+	cd $PREFIX
+	# TODO move to ardour.org and cache download
+	# or better yet: snapshot https://github.com/jackaudio/headers and create pkg-config file here
+	# las?
+	curl http://robin.linuxaudio.org/jack_headers.tar.gz | tar xzf -
+	./update_pc_prefix.sh
+	) || die "failed to get jack headers"
+fi
 echo "Success."
