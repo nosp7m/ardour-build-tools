@@ -28,6 +28,7 @@ unpatch=
 target_mods=
 GTK_DOC_MODE=
 OSX_TARGET=
+SRCCACHE=/var/tmp/src_cache/
 
 if test -d current-gtk-patches -o -f build-stack; then
 	echo "You should not run this script in the same folder."
@@ -35,8 +36,6 @@ if test -d current-gtk-patches -o -f build-stack; then
 	echo "mkdir /tmp/build; cd /tmp/build; `pwd`/build-stack"
 	exit
 fi
-
-pushd "`/usr/bin/dirname \"$0\"`" > /dev/null; this_script_dir="`pwd`"; popd > /dev/null
 
 OSX=
 GLOBAL_CPPFLAGS=""
@@ -46,6 +45,12 @@ GLOBAL_PREFIX="--prefix=$PREFIX"
 GLOBAL_CONF="$GLOBAL_PREFIX"
 GLOBAL_LDFLAGS=""
 
+# allow to override any of the above on a per-host, per-user basis
+if test -f $HOME/.ardour-build-stack.rc ; then
+	. $HOME/.ardour-build-stack.rc
+fi
+
+pushd "`/usr/bin/dirname \"$0\"`" > /dev/null; this_script_dir="`pwd`"; popd > /dev/null
 
 function die () {
     echo $*
@@ -113,7 +118,7 @@ function defmod {
     fi
 
     eval "MOD_${name}_url=\$MOD_${name}_source\$MOD_${name}_wholename.tar.\$MOD_${name}_compression"
-    eval "MOD_${name}_local_tarball=\`basename \$MOD_${name}_url\`"
+    eval "MOD_${name}_local_tarball=${SRCCACHE}\`basename \$MOD_${name}_url\`"
 
     MODS="$MODS $name"
 }
@@ -123,7 +128,7 @@ function gitmod {
     eval "MOD_${1}_version=\"$2\""
     eval "MOD_${1}_unpacked=\"${1}-${2}\""
     eval "MOD_${1}_url=\"${3}/${1}/archive/${2}.tar.gz\""
-    eval "MOD_${1}_local_tarball=\"${1}-${2}.tar.gz\""
+    eval "MOD_${1}_local_tarball=\"${SRCCACHE}${1}-${2}.tar.gz\""
     MODS="$MODS $1"
 }
 
@@ -493,6 +498,11 @@ fi
 # ALL SYSTEMS GO - get and prepare sources
 
 set -e
+
+if test -n "$SRCCACHE"; then
+	mkdir -p "$SRCCACHE"
+	chmod 1777 "$SRCCACHE"
+fi
 
 for m in $MODS ; do
     eval "fetch_as \$MOD_${m}_local_tarball \$MOD_${m}_url || die \"downloading $m failed\""
