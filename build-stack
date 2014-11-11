@@ -436,6 +436,7 @@ if uname -a | grep --silent arwin ; then
             GLOBAL_CXXFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1050 -mmacosx-version-min=10.5 -arch i386 $GLOBAL_CXXFLAGS"
             GLOBAL_CONF="$GLOBAL_CONF --target=i386-apple-darwin --host=i386-apple-darwin"
             GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS -arch i386"
+            CMAKE_FLAGS="-DCMAKE_OSX_ARCHITECTURES=i386"
             PANGO_CONF="--without-x --with-included-modules=yes"
             export ARCHFLAGS="-arch i386"
             export VERSIONER_PYTHON_PREFER_32_BIT=yes
