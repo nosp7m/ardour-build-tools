@@ -936,7 +936,26 @@ else
     ) || die
 fi
 
-waf_builder suil
+if [ x$OSX != x ] ; then
+	# Temporary hack until suil 0.10.0 is out
+	(
+	 set -e; \
+	 tar xf $MOD_suil_local_tarball \
+	 && cd $MOD_suil_unpacked \
+	 && curl -o wscript "http://svn.drobilla.net/lad/!svn/bc/5472/trunk/suil/wscript" \
+	 && curl http://dev.drobilla.net/raw-attachment/ticket/988/suil_cocoa_unified.diff | patch -p2 \
+	 && curl http://dev.drobilla.net/raw-attachment/ticket/988/suil_cocoa_106.diff | patch -p2 \
+	 && CXXFLAGS="$GLOBAL_CXXFLAGS" \
+	    CFLAGS="$GLOBAL_CFLAGS" \
+	    LINKFLAGS="$GLOBAL_LDFLAGS" \
+	    ./waf configure --prefix=$PREFIX \
+	 && ./waf build \
+	 && ./waf install \
+	 && fix_install_name $PREFIX/lib/libsuil-0.dylib \
+	) || die suil build failed
+else
+	waf_builder suil
+fi
 
 (tar xf $MOD_taglib_local_tarball && cd $MOD_taglib_unpacked && cmake -DCMAKE_INSTALL_PREFIX=$PREFIX -DCMAKE_RELEASE_TYPE=Release $CMAKE_FLAGS . && make && make install) || die "Building taglib failed"
 
