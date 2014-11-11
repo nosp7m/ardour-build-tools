@@ -823,9 +823,11 @@ basic_builder raptor2
 basic_builder rasqal
 basic_builder libogg
 
+# 'LO_MARKER' patch:  https://sourceforge.net/p/liblo/bugs/39/
 tar xf $MOD_liblo_local_tarball && \
    (set -e && cd $MOD_liblo_unpacked \
     && sed -i.bak 's/ -stdlib=libc++//g' configure \
+    && sed -i.bak 's/define LO_MARKER\(.*\)$/define LO_MARKER\1LU/g' lo/lo_macros.h \
     && CXXFLAGS="$GLOBAL_CXXFLAGS" \
        CFLAGS="$GLOBAL_CFLAGS" \
        LDFLAGS="$GLOBAL_LDFLAGS" ./configure $GLOBAL_CONF \
