@@ -499,14 +499,25 @@ fi
 
 set -e
 
+if test -f ${SRCCACHE}.lock; then
+	echo "${SRCCACHE}.lock file found."
+	echo "Likley another build-stack script is running."
+	exit
+fi
+
 if test -n "$SRCCACHE"; then
 	mkdir -p "$SRCCACHE"
 	chmod 1777 "$SRCCACHE"
 fi
 
+# poor man's flock
+touch ${SRCCACHE}.lock
+
 for m in $MODS ; do
     eval "fetch_as \$MOD_${m}_local_tarball \$MOD_${m}_url || die \"downloading $m failed\""
 done
+
+rm ${SRCCACHE}.lock
 
 if [ x$patch != x ] ; then
 
