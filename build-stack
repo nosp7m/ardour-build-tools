@@ -20,6 +20,7 @@
 # later (ardour)  libasound-dev libjack-dev ladspa-sdk makeself chrpath
 
 clean=
+printversions=
 makespace=
 parallel=2
 patch_gtk_osx=
@@ -242,6 +243,7 @@ while [ $# -gt 0 ] ; do
         --unpatch*) patch=1 ; unpatch=-R; shift ;;
         --target) target_mods="$target_mods $1"; shift ;;
         --tarballs) GTK_DOC_MODE="--enable-gtk-doc"; shift ;;
+        --dump*) printversions=1; shift ;;
         -j*) parallel=`echo $1 | sed 's/-j//'` ; shift ;;
         --osx-target*) OSX_TARGET=`echo $1 | sed 's/--osx-target=//'` ; shift ;;
         *) echo "Unknown argument $1" ; exit 1 ;;
@@ -493,6 +495,22 @@ else
     explicit_intl=
 fi
 
+if test -n "$printversions"; then
+	(
+	for m in $MODS ; do
+		eval "echo -n \$MOD_${m}_name"
+		echo -n " "
+		echo -n "<li><a href=\""
+		eval "echo -n \$MOD_${m}_url"
+		echo -n "\">"
+		eval "echo -n \$MOD_${m}_name"
+		echo -n " "
+		eval "echo -n \$MOD_${m}_version"
+		echo "</a></li>"
+	done
+	) | sort -f | cut -d ' ' -f 2-
+	exit
+fi
 
 ################################################################################
 # ALL SYSTEMS GO - get and prepare sources
