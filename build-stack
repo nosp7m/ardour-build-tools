@@ -22,6 +22,7 @@
 clean=
 printversions=
 makespace=
+weakjack=
 parallel=2
 patch_gtk_osx=
 PREFIX=$HOME/gtk/inst
@@ -238,6 +239,7 @@ while [ $# -gt 0 ] ; do
     case $1 in
         --clean*) clean=1 ; shift ;;
         --space*) makespace=1 ; shift ;;
+        --weakjack*) weakjack=1 ; shift ;;
         --prefix*) PREFIX=`echo $1 | sed 's/--prefix=//'` ; shift ;;
         --patch*) patch=1 ; shift ;;
         --unpatch*) patch=1 ; unpatch=-R; shift ;;
@@ -534,6 +536,12 @@ touch ${SRCCACHE}.lock
 for m in $MODS ; do
     eval "fetch_as \$MOD_${m}_local_tarball \$MOD_${m}_url || die \"downloading $m failed\""
 done
+
+if test ! -f ${SRCCACHE}jack_headers.tar.gz; then
+	# used for --weakjack
+	# better get snapshot https://github.com/jackaudio/headers and create pkg-config
+	curl -o ${SRCCACHE}jack_headers.tar.gz http://robin.linuxaudio.org/jack_headers.tar.gz
+fi
 
 rm ${SRCCACHE}.lock
 
@@ -1046,14 +1054,12 @@ cat <<EOFA | patch -d $PREFIX -p1
 EOFA
 fi
 
-if [ x$OSX != x ] ; then
+if [ x$OSX != x -o x$weakjack != x ] ; then
 	(
-	cd $PREFIX
-	# TODO move to ardour.org and cache download
-	# or better yet: snapshot https://github.com/jackaudio/headers and create pkg-config file here
-	# las?
-	curl http://robin.linuxaudio.org/jack_headers.tar.gz | tar xzf -
-	./update_pc_prefix.sh
-	) || die "failed to get jack headers"
+		cd $PREFIX \
+		&& tar xzf ${SRCCACHE}jack_headers.tar.gz \
+		&& ./update_pc_prefix.sh \
+		&& rm -f update_pc_prefix.sh
+	) || die "failed to deploy jack headers"
 fi
 echo "Success."
