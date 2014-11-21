@@ -296,6 +296,7 @@ src libffi-3.1 tar.gz ftp://sourceware.org/pub/libffi/libffi-3.1.tar.gz
 autoconfbuild
 
 src gettext-0.19.2 tar.gz http://ftp.gnu.org/pub/gnu/gettext/gettext-0.19.2.tar.gz
+CFLAGS=" -O2" CXXFLAGS=" -O2" \
 autoconfbuild
 
 ################################################################################
