@@ -264,7 +264,7 @@ autoconfbuild
 src expat-2.1.0 tar.gz http://prdownloads.sourceforge.net/expat/expat-2.1.0.tar.gz
 autoconfbuild
 
-src libiconv-1.14 tar.gz ftp://ftp.gnu.org/gnu/libiconv/libiconv-1.14.tar.gz
+src libiconv-1.14 tar.gz http://ftpmirror.gnu.org/libiconv/libiconv-1.14.tar.gz
 autoconfbuild --with-included-gettext --with-libiconv-prefix=$PREFIX
 
 src libxml2-2.9.2 tar.gz ftp://xmlsoft.org/libxslt/libxml2-2.9.2.tar.gz
@@ -295,7 +295,7 @@ autoconfbuild
 src libffi-3.1 tar.gz ftp://sourceware.org/pub/libffi/libffi-3.1.tar.gz
 autoconfbuild
 
-src gettext-0.19.2 tar.gz http://ftp.gnu.org/pub/gnu/gettext/gettext-0.19.2.tar.gz
+src gettext-0.19.2 tar.gz http://ftpmirror.gnu.org/gettext/gettext-0.19.2.tar.gz
 CFLAGS=" -O2" CXXFLAGS=" -O2" \
 autoconfbuild
 
