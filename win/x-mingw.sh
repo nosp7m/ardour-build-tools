@@ -100,7 +100,7 @@ apt-get -y install build-essential \
 	${DEBIANPKGS} \
 	git autoconf automake libtool pkg-config \
 	curl unzip ed yasm cmake ca-certificates \
-	nsis
+	nsis subversion
 
 #fixup mingw64 ccache for now
 if test -d /usr/lib/ccache -a -f /usr/bin/ccache; then
@@ -143,6 +143,13 @@ cd ${BUILDD}
 rm -rf $1
 tar xf ${SRCDIR}/${1}.${2}
 cd $1
+}
+
+function svnco {
+cd ${BUILDD}
+rm -rf $2
+svn co $1 $2
+cd $2
 }
 
 function autoconfconf {
@@ -343,33 +350,30 @@ dpkg -P libglib2.0-dev libpcre3-dev || true
 src lv2-1.10.0 tar.bz2 http://lv2plug.in/spec/lv2-1.10.0.tar.bz2
 wafbuild --no-plugins
 
-src serd-0.20.0 tar.bz2 http://download.drobilla.net/serd-0.20.0.tar.bz2
+# work around http://dev.drobilla.net/ticket/998
+export COMMONPROGRAMFILES="%COMMONPROGRAMFILES%"
+
+#src serd-0.20.0 tar.bz2 http://download.drobilla.net/serd-0.20.0.tar.bz2
+svnco http://svn.drobilla.net/serd/trunk/ serd-svn
 wafbuild
 
-src sord-0.12.2 tar.bz2 http://download.drobilla.net/sord-0.12.2.tar.bz2
+#src sord-0.12.2 tar.bz2 http://download.drobilla.net/sord-0.12.2.tar.bz2
+svnco http://svn.drobilla.net/sord/trunk/ sord-svn
 wafbuild --no-utils
 
-src sratom-0.4.6 tar.bz2 http://download.drobilla.net/sratom-0.4.6.tar.bz2
+#src sratom-0.4.6 tar.bz2 http://download.drobilla.net/sratom-0.4.6.tar.bz2
+svnco http://svn.drobilla.net/lad/trunk/sratom/ sratom-svn
 wafbuild
 
-# http://dev.drobilla.net/ticket/986
-src lilv-0.20.0 tar.bz2 http://download.drobilla.net/lilv-0.20.0.tar.bz2
-ed wscript << EOF
-/sys.platform.*win32
-.s/win32/linux2/
-/sys.platform.*win32
-.s/win32/linux2/
-%s/win32/linux/
-wq
-EOF
+#src lilv-0.20.0 tar.bz2 http://download.drobilla.net/lilv-0.20.0.tar.bz2
+svnco http://svn.drobilla.net/lad/trunk/lilv/ lilv-svn
 wafbuild
-ed $PREFIX/lib/pkgconfig/lilv-0.pc << EOF
-%s/-ldl//
-wq
-EOF
 
-src suil-0.8.2 tar.bz2 http://download.drobilla.net/suil-0.8.2.tar.bz2
+#src suil-0.8.2 tar.bz2 http://download.drobilla.net/suil-0.8.2.tar.bz2
+svnco http://svn.drobilla.net/lad/trunk/suil/ suil-svn
 wafbuild
+
+unset COMMONPROGRAMFILES
 
 src curl-7.38.0 tar.bz2 http://curl.haxx.se/download/curl-7.38.0.tar.bz2
 autoconfbuild
