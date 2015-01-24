@@ -58,7 +58,6 @@
 
 : ${MAKEFLAGS=-j4}
 : ${STACKCFLAGS="-O2 -g"}
-: ${ARDOURCFG=--with-dummy --windows-vst}
 
 : ${NOSTACK=}   # set to skip building the build-stack
 
@@ -543,10 +542,6 @@ fi
 echo "*** STACK COMPLETE"
 fi  # $NOSTACK
 ################################################################################
-
-if test "$ASIO" != "no"; then
-	ARDOURCFG="$ARDOURCFG --with-wavesbackend"
-fi
 
 ################################################################################
 # CHECK OUT ARDOUR
