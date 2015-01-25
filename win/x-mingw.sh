@@ -145,10 +145,14 @@ cd $1
 }
 
 function svnco {
+SVNURL=$1
+SVNDIR=$2
+shift
+shift
 cd ${BUILDD}
-rm -rf $2
-svn co $1 $2
-cd $2
+rm -rf $SVNDIR
+svn co -q $@ $SVNURL $SVNDIR
+cd $SVNDIR
 }
 
 function autoconfconf {
@@ -353,19 +357,21 @@ wafbuild --no-plugins
 export COMMONPROGRAMFILES="%COMMONPROGRAMFILES%"
 
 #src serd-0.20.0 tar.bz2 http://download.drobilla.net/serd-0.20.0.tar.bz2
-svnco http://svn.drobilla.net/serd/trunk/ serd-svn
+svnco http://svn.drobilla.net/serd/trunk/ serd-svn -r485
 wafbuild
 
 #src sord-0.12.2 tar.bz2 http://download.drobilla.net/sord-0.12.2.tar.bz2
-svnco http://svn.drobilla.net/sord/trunk/ sord-svn
+svnco http://svn.drobilla.net/sord/trunk/ sord-svn -r321
 wafbuild --no-utils
 
 #src sratom-0.4.6 tar.bz2 http://download.drobilla.net/sratom-0.4.6.tar.bz2
-svnco http://svn.drobilla.net/lad/trunk/sratom/ sratom-svn
+svnco http://svn.drobilla.net/lad/trunk/sratom/ sratom-svn -r5523
 wafbuild
 
 #src lilv-0.20.0 tar.bz2 http://download.drobilla.net/lilv-0.20.0.tar.bz2
-svnco http://svn.drobilla.net/lad/trunk/lilv/ lilv-svn
+svnco http://svn.drobilla.net/lad/trunk/lilv/ lilv-svn -r5523
+#fix  http://dev.drobilla.net/ticket/999
+curl -s http://dev.drobilla.net/raw-attachment/ticket/999/lilv_path_fix.diff | patch -p2
 wafbuild
 
 #src suil-0.8.2 tar.bz2 http://download.drobilla.net/suil-0.8.2.tar.bz2
