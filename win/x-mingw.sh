@@ -371,7 +371,7 @@ wafbuild
 #src lilv-0.20.0 tar.bz2 http://download.drobilla.net/lilv-0.20.0.tar.bz2
 svnco http://svn.drobilla.net/lad/trunk/lilv/ lilv-svn -r5523
 #fix  http://dev.drobilla.net/ticket/999
-curl -s http://dev.drobilla.net/raw-attachment/ticket/999/lilv_path_fix.diff | patch -p2
+curl -s http://robin.linuxaudio.org/tmp/lilv_uri_path_fix.diff | patch -p2
 wafbuild
 
 #src suil-0.8.2 tar.bz2 http://download.drobilla.net/suil-0.8.2.tar.bz2
