@@ -16,7 +16,6 @@
 #
 # apt-get install git build-essential wget python python-dev libxml-parser-perl file \
 #                 libx11-dev libx11-xcb-dev libxext-dev libxrender-dev \
-#                 libssl-dev # for LRDF needs openssl/md5, yuck
 # later (ardour)  libasound-dev libjack-dev ladspa-sdk makeself chrpath
 
 clean=
@@ -333,11 +332,11 @@ defmod setuptools 6.1 http://pypi.python.org/packages/source/s/setuptools/ gz
 defmod isodate 0.5.0 http://pypi.python.org/packages/source/i/isodate/ gz
 defmod pcre 8.36 http://downloads.sourceforge.net/project/pcre/pcre/8.36/ bz2
 defmod lv2 1.10.0 http://lv2plug.in/spec/ bz2
-defmod serd 0.20.0 http://download.drobilla.net/ bz2
-defmod sord 0.12.2 http://download.drobilla.net/ bz2
-defmod sratom 0.4.6 http://download.drobilla.net/ bz2
-defmod lilv 0.20.0 http://download.drobilla.net/ bz2
-defmod suil 0.8.2 http://download.drobilla.net/ bz2
+defmod serd serd 0.21.1-r486 http://robin.linuxaudio.org/ladsvn/ bz2 serd-0.21.1
+defmod sord sord 0.13.0-r322 http://robin.linuxaudio.org/ladsvn/ bz2 sord-0.13.0
+defmod sratom sratom 0.4.7-r5524 http://robin.linuxaudio.org/ladsvn/ bz2 sratom-0.4.7
+defmod lilv lilv 0.20.1-r5524+rg http://robin.linuxaudio.org/ladsvn/ bz2 lilv-0.20.1
+defmod suil suil 0.8.3-r5524 http://robin.linuxaudio.org/ladsvn/ bz2 suil-0.8.3
 defmod curl 7.38.0 http://curl.haxx.se/download/ bz2
 defmod taglib 1.9.1 http://taglib.github.io/releases/ gz
 defmod vamp vamp-plugin-sdk 2.5 http://code.soundsoftware.ac.uk/attachments/download/690/ gz
