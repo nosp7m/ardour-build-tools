@@ -176,10 +176,13 @@ function waf_builder() {
 
     shift
 
+    # note: for OSX and waf > 1.8 we need to explicily ask for gcc,g++ (waf defaults to clang on OSX)
+    # on for OSX > 10.8, gcc is a symlink to clang, OSX < 10.8 ship an ancient clang
     eval "tar xf \$MOD_${m}_local_tarball \
         && (set -e \
             && cd \$MOD_${m}_unpacked \
-            &&  CXXFLAGS=\"$GLOBAL_CFLAGS\" \
+            &&  CC=gcc CXX=g++ \
+                CXXFLAGS=\"$GLOBAL_CFLAGS\" \
                 CFLAGS=\"$GLOBAL_CFLAGS\" \
                 LINKFLAGS=\"$GLOBAL_LDFLAGS\" \
                 ./waf configure $GLOBAL_PREFIX $@ \
