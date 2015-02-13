@@ -580,7 +580,7 @@ fi
 
 # until we've got a new version of tar, we need to specify the compression type, which is a PITA
 tar jxf $MOD_xz_local_tarball && (cd $MOD_xz_unpacked && LDFLAGS="-L$PREFIX/lib" CFLAGS="-I$PREFIX/include $GLOBAL_CFLAGS" ./configure $GLOBAL_CONF && make && make install) || die "xz build failed"
-tar jxf $MOD_tar_local_tarball && (cd $MOD_tar_unpacked && LDFLAGS="-L$PREFIX/lib" CFLAGS="-I$PREFIX/include $GLOBAL_CFLAGS" ./configure $GLOBAL_CONF && make && make install) || die "tar build failed"
+tar jxf $MOD_tar_local_tarball && (cd $MOD_tar_unpacked && LDFLAGS="-L$PREFIX/lib" CFLAGS="-I$PREFIX/include $GLOBAL_CFLAGS" FORCE_UNSAFE_CONFIGURE=1 ./configure $GLOBAL_CONF && make && make install) || die "tar build failed"
 
 # make sure we pick up the new version of tar that we just installed into $PREFIX
 hash tar
@@ -995,13 +995,13 @@ else
 fi
 
 #build suil with QT4 support, but don't keep QT around.
-if test -n "`which apt-get`" ; then
+if test "$(id -u)" = "0" -a -n "`which apt-get`" ; then
 	apt-get -y install -t squeeze libqt4-dev
 fi
 
 waf_builder suil
 
-if test -n "`which dpkg`" ; then
+if test "$(id -u)" = "0" -a -n "`which dpkg`" ; then
 	dpkg -P libqt4-dev
 	apt-get -y remove -t squeeze libqtcore4
 	apt-get -y autoremove
