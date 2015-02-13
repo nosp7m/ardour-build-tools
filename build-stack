@@ -332,11 +332,11 @@ defmod setuptools 6.1 http://pypi.python.org/packages/source/s/setuptools/ gz
 defmod isodate 0.5.0 http://pypi.python.org/packages/source/i/isodate/ gz
 defmod pcre 8.36 http://downloads.sourceforge.net/project/pcre/pcre/8.36/ bz2
 defmod lv2 1.10.0 http://lv2plug.in/spec/ bz2
-defmod serd serd 0.21.1-r486 http://robin.linuxaudio.org/ladsvn/ bz2 serd-0.21.1
-defmod sord sord 0.13.0-r322 http://robin.linuxaudio.org/ladsvn/ bz2 sord-0.13.0
-defmod sratom sratom 0.4.7-r5524 http://robin.linuxaudio.org/ladsvn/ bz2 sratom-0.4.7
-defmod lilv lilv 0.20.1-r5524+rg http://robin.linuxaudio.org/ladsvn/ bz2 lilv-0.20.1
-defmod suil suil 0.8.3-r5524 http://robin.linuxaudio.org/ladsvn/ bz2 suil-0.8.3
+defmod serd serd 0.21.1-r488 http://robin.linuxaudio.org/ladsvn/ bz2 serd-0.21.1
+defmod sord sord 0.13.0-r323 http://robin.linuxaudio.org/ladsvn/ bz2 serd-0.13.0
+defmod sratom sratom 0.4.7-r5555 http://robin.linuxaudio.org/ladsvn/ bz2 serd-0.4.7
+defmod lilv lilv 0.21.1-r5555 http://robin.linuxaudio.org/ladsvn/ bz2 serd-0.21.1
+defmod suil suil 0.8.3-r5555+rg http://robin.linuxaudio.org/ladsvn/ bz2 serd-0.8.3
 defmod curl 7.38.0 http://curl.haxx.se/download/ bz2
 defmod taglib 1.9.1 http://taglib.github.io/releases/ gz
 defmod vamp vamp-plugin-sdk 2.5 http://code.soundsoftware.ac.uk/attachments/download/690/ gz
@@ -991,26 +991,9 @@ else
     ) || die
 fi
 
-if [ x$OSX != x ] ; then
-	# Temporary hack until suil 0.10.0 is out
-	(
-	 set -e; \
-	 tar xf $MOD_suil_local_tarball \
-	 && cd $MOD_suil_unpacked \
-	 && curl -o wscript "http://svn.drobilla.net/lad/!svn/bc/5472/trunk/suil/wscript" \
-	 && curl http://dev.drobilla.net/raw-attachment/ticket/988/suil_cocoa_unified.diff | patch -p2 \
-	 && curl http://dev.drobilla.net/raw-attachment/ticket/988/suil_cocoa_106.diff | patch -p2 \
-	 && CXXFLAGS="$GLOBAL_CXXFLAGS" \
-	    CFLAGS="$GLOBAL_CFLAGS" \
-	    LINKFLAGS="$GLOBAL_LDFLAGS" \
-	    ./waf configure --prefix=$PREFIX \
-	 && ./waf build \
-	 && ./waf install \
-	 && fix_install_name $PREFIX/lib/libsuil-0.dylib \
-	) || die suil build failed
-else
-	waf_builder suil
-fi
+
+waf_builder suil
+
 
 (tar xf $MOD_taglib_local_tarball && cd $MOD_taglib_unpacked && cmake -DCMAKE_INSTALL_PREFIX=$PREFIX -DCMAKE_RELEASE_TYPE=Release $CMAKE_FLAGS . && make && make install) || die "Building taglib failed"
 
