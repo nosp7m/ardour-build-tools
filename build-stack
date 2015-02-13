@@ -994,9 +994,18 @@ else
     ) || die
 fi
 
+#build suil with QT4 support, but don't keep QT around.
+if test -n "`which apt-get`" ; then
+	apt-get -y install -t squeeze libqt4-dev
+fi
 
 waf_builder suil
 
+if test -n "`which dpkg`" ; then
+	dpkg -P libqt4-dev
+	apt-get -y remove -t squeeze libqtcore4
+	apt-get -y autoremove
+fi
 
 (tar xf $MOD_taglib_local_tarball && cd $MOD_taglib_unpacked && cmake -DCMAKE_INSTALL_PREFIX=$PREFIX -DCMAKE_RELEASE_TYPE=Release $CMAKE_FLAGS . && make && make install) || die "Building taglib failed"
 
