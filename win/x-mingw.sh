@@ -368,16 +368,16 @@ wafbuild --no-utils
 
 #src sratom-0.4.6 tar.bz2 http://download.drobilla.net/sratom-0.4.6.tar.bz2
 #svnco http://svn.drobilla.net/lad/trunk/sratom/ sratom-svn -r5523
-src sratom-0.4.7 tar.bz2 http://robin.linuxaudio.org/ladsvn/sratom-0.4.7-r5555.tar.bz2
+src sratom-0.4.7 tar.bz2 http://robin.linuxaudio.org/ladsvn/sratom-0.4.7-r5560.tar.bz2
 wafbuild
 
 #src lilv-0.20.0 tar.bz2 http://download.drobilla.net/lilv-0.20.0.tar.bz2
-src lilv-0.21.1 tar.bz2 http://robin.linuxaudio.org/ladsvn/lilv-0.21.1-r5555.tar.bz2
+src lilv-0.21.1 tar.bz2 http://robin.linuxaudio.org/ladsvn/lilv-0.21.1-r5560.tar.bz2
 wafbuild
 
 #src suil-0.8.2 tar.bz2 http://download.drobilla.net/suil-0.8.2.tar.bz2
 #svnco http://svn.drobilla.net/lad/trunk/suil/ suil-svn
-src suil-0.8.3 tar.bz2 http://robin.linuxaudio.org/ladsvn/suil-0.8.3-r5555+rg.tar.bz2
+src suil-0.8.3 tar.bz2 http://robin.linuxaudio.org/ladsvn/suil-0.8.3-r5560+rg.tar.bz2
 wafbuild
 
 unset COMMONPROGRAMFILES
