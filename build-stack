@@ -339,7 +339,7 @@ defmod serd serd 0.21.1-r488 http://robin.linuxaudio.org/ladsvn/ bz2 serd-0.21.1
 defmod sord sord 0.13.0-r323 http://robin.linuxaudio.org/ladsvn/ bz2 sord-0.13.0
 defmod sratom sratom 0.4.7-r5560 http://robin.linuxaudio.org/ladsvn/ bz2 sratom-0.4.7
 defmod lilv lilv 0.21.1-r5560 http://robin.linuxaudio.org/ladsvn/ bz2 lilv-0.21.1
-defmod suil suil 0.8.3-r5560+rg http://robin.linuxaudio.org/ladsvn/ bz2 suil-0.8.3
+defmod suil suil 0.8.3-r5590+rg http://robin.linuxaudio.org/ladsvn/ bz2 suil-0.8.3
 defmod curl 7.38.0 http://curl.haxx.se/download/ bz2
 defmod taglib 1.9.1 http://taglib.github.io/releases/ gz
 defmod vamp vamp-plugin-sdk 2.5 http://code.soundsoftware.ac.uk/attachments/download/690/ gz

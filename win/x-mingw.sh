@@ -377,7 +377,7 @@ wafbuild
 
 #src suil-0.8.2 tar.bz2 http://download.drobilla.net/suil-0.8.2.tar.bz2
 #svnco http://svn.drobilla.net/lad/trunk/suil/ suil-svn
-src suil-0.8.3 tar.bz2 http://robin.linuxaudio.org/ladsvn/suil-0.8.3-r5560+rg.tar.bz2 -r5560+rg
+src suil-0.8.3 tar.bz2 http://robin.linuxaudio.org/ladsvn/suil-0.8.3-r5590+rg.tar.bz2 -r5590+rg
 wafbuild
 
 unset COMMONPROGRAMFILES
