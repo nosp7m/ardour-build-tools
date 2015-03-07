@@ -363,21 +363,21 @@ wafbuild
 
 #src sord-0.12.2 tar.bz2 http://download.drobilla.net/sord-0.12.2.tar.bz2
 #svnco http://svn.drobilla.net/sord/trunk/ sord-svn -r321
-src sord-0.13.0 tar.bz2 http://robin.linuxaudio.org/ladsvn/sord-0.13.0-r323.tar.bz2 -r323
+src sord-0.13.0 tar.bz2 http://robin.linuxaudio.org/ladsvn/sord-0.13.0-r326.tar.bz2 -r326
 wafbuild --no-utils
 
 #src sratom-0.4.6 tar.bz2 http://download.drobilla.net/sratom-0.4.6.tar.bz2
 #svnco http://svn.drobilla.net/lad/trunk/sratom/ sratom-svn -r5523
-src sratom-0.4.7 tar.bz2 http://robin.linuxaudio.org/ladsvn/sratom-0.4.7-r5560.tar.bz2 -r5560
+src sratom-0.4.7 tar.bz2 http://robin.linuxaudio.org/ladsvn/sratom-0.4.7-r5620.tar.bz2 -r5620
 wafbuild
 
 #src lilv-0.20.0 tar.bz2 http://download.drobilla.net/lilv-0.20.0.tar.bz2
-src lilv-0.21.1 tar.bz2 http://robin.linuxaudio.org/ladsvn/lilv-0.21.1-r5560.tar.bz2 -r5560
+src lilv-0.21.3 tar.bz2 http://robin.linuxaudio.org/ladsvn/lilv-0.21.3-r5620.tar.bz2 -r5620
 wafbuild
 
 #src suil-0.8.2 tar.bz2 http://download.drobilla.net/suil-0.8.2.tar.bz2
 #svnco http://svn.drobilla.net/lad/trunk/suil/ suil-svn
-src suil-0.8.3 tar.bz2 http://robin.linuxaudio.org/ladsvn/suil-0.8.3-r5590+rg.tar.bz2 -r5590+rg
+src suil-0.8.3 tar.bz2 http://robin.linuxaudio.org/ladsvn/suil-0.8.3-r5620.tar.bz2 -r5620
 wafbuild
 
 unset COMMONPROGRAMFILES
