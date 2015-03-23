@@ -344,6 +344,7 @@ defmod curl 7.38.0 http://curl.haxx.se/download/ bz2
 defmod taglib 1.9.1 http://taglib.github.io/releases/ gz
 defmod vamp vamp-plugin-sdk 2.5 http://code.soundsoftware.ac.uk/attachments/download/690/ gz
 defmod rubberband 1.8.1 http://code.breakfastquay.com/attachments/download/34/ bz2
+#defmod cppunit 1.13.2 http://dev-www.libreoffice.org/src/ gz
 
 if ! uname -a | grep --silent arwin ; then
     defmod util_linux util-linux 2.21 http://www.kernel.org/pub/linux/utils/util-linux/v2.21/ xz
@@ -1036,6 +1037,8 @@ tar xf $MOD_rubberband_local_tarball && (\
   ) || die rubberband build failed
 fi
 rm -f $PREFIX/include/ladspa.h
+
+#basic_builder cppunit
 
 if [ x$OSX != x ] ; then
 #
