@@ -546,6 +546,11 @@ if test ! -f ${SRCCACHE}jack_headers.tar.gz; then
 	curl -o ${SRCCACHE}jack_headers.tar.gz http://robin.linuxaudio.org/jack_headers.tar.gz
 fi
 
+
+if test -z "$OSX" -a ! -d ${SRCCACHE}/ardour.git.reference; then
+	git clone --mirror git://git.ardour.org/ardour/ardour.git ${SRCCACHE}/ardour.git.reference
+fi
+
 rm ${SRCCACHE}.lock
 
 if [ x$patch != x ] ; then
