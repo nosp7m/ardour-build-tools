@@ -454,6 +454,18 @@ if uname -a | grep --silent arwin ; then
             export VERSIONER_PYTHON_PREFER_32_BIT=yes
             ;;
 
+
+        ppc)
+            GLOBAL_CFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1050 -mmacosx-version-min=10.5 -arch ppc $GLOBAL_CFLAGS"
+            GLOBAL_CXXFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1050 -mmacosx-version-min=10.5 -arch ppc $GLOBAL_CXXFLAGS"
+            GLOBAL_CONF="$GLOBAL_CONF --target=ppc-apple-darwin --host=ppc-apple-darwin"
+            GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS -arch ppc"
+            CMAKE_FLAGS="-DCMAKE_OSX_ARCHITECTURES=ppc"
+            PANGO_CONF="--without-x --with-included-modules=yes"
+            export ARCHFLAGS="-arch ppc"
+            export VERSIONER_PYTHON_PREFER_32_BIT=yes
+            ;;
+
         "") ;;
 
         *) echo "Unknown OS X target ($OSX_TARGET). Use \"tiger\", \"lion\" or \"mountainlion\"" ; exit 1 ;;
@@ -602,6 +614,14 @@ if [ "$OSX_TARGET" == "i386" ]; then
 	  && make $MAKEFLAGS \
 	  && make install \
 	) || die "zlib build failed"
+elif [ "$OSX_TARGET" == "ppc" ]; then
+	tar xf $MOD_zlib_local_tarball && (
+	  cd $MOD_zlib_unpacked \
+	  && CFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1050 -mmacosx-version-min=10.5" LDFLAGS="-headerpad_max_install_names" \
+	    ./configure --archs="-arch ppc" ${GLOBAL_PREFIX} \
+	  && make $MAKEFLAGS \
+	  && make install \
+	) || die "zlib build failed"
 else
 	basic_builder zlib
 fi
@@ -646,6 +666,11 @@ if [ x$explicit_intl != x ] ; then
         GLOBAL_CONF="$GLOBAL_CONF --with-included-gettext --with-libiconv-prefix=$PREFIX --enable-shared --host=i386 --build=i386" \
         basic_builder gettext
         ) || die
+    elif [ "$OSX_TARGET" == "ppc" ]; then
+        (
+        GLOBAL_CONF="$GLOBAL_CONF --with-included-gettext --with-libiconv-prefix=$PREFIX --enable-shared --host=ppc --build=ppc" \
+        basic_builder gettext
+        ) || die
     else
         (
         GLOBAL_CONF="$GLOBAL_CONF --with-included-gettext --with-libiconv-prefix=$PREFIX --enable-shared" \
@@ -656,11 +681,18 @@ else
     basic_builder gettext
 fi
 
+if [ x$explicit_intl != x -a x$OSX != x ] ; then
+	# fix-up circular dependency.
+	install_name_tool -change /usr/lib/libiconv.2.dylib $PREFIX/lib/libiconv.2.dylib $PREFIX/lib/libxslt.1.dylib
+	install_name_tool -change /usr/lib/libiconv.2.dylib $PREFIX/lib/libiconv.2.dylib $PREFIX/lib/libexslt.0.dylib
+	install_name_tool -change /usr/lib/libiconv.2.dylib $PREFIX/lib/libiconv.2.dylib $PREFIX/lib/libxml2.2.dylib
+fi
+
 basic_builder intltool
 basic_builder jpeg
 basic_builder libpng
 
-if [ "$OSX_TARGET" == "i386" ]; then
+if [ "$OSX_TARGET" == "i386" -o "$OSX_TARGET" == "ppc" ]; then
 	tar xf $MOD_libffi_local_tarball && (
 	  set -e
 	  cd $MOD_libffi_unpacked
@@ -917,6 +949,16 @@ if [ x$OSX != x ] ; then
             && sed -i.bak 's/compiler_flags=$/compiler_flags="-arch i386"/' libtool \
             && make && make install \
            ) || die "flac build failed"
+    elif [ "$OSX_TARGET" == "ppc" ]; then
+        tar xf $MOD_flac_local_tarball \
+        && (set -e && cd $MOD_flac_unpacked \
+            && CXXFLAGS="$GLOBAL_CXXFLAGS" \
+               CPPFLAGS="$GLOBAL_CPPFLAGS -I${PREFIX}/include/" \
+               CFLAGS="$GLOBAL_CFLAGS" \
+               LDFLAGS="$GLOBAL_LDFLAGS" ./configure $GLOBAL_CONF --disable-cpplibs --disable-asm-optimizations --enable-sse --disable-debug \
+            && sed -i.bak 's/compiler_flags=$/compiler_flags="-arch ppc"/' libtool \
+            && make && make install \
+           ) || die "flac build failed"
     else
     (
          GLOBAL_CONF="$GLOBAL_CONF --disable-cpplibs --disable-asm-optimizations --enable-sse --disable-debug" \
@@ -1018,6 +1060,7 @@ if test "$(id -u)" = "0" -a -n "`which dpkg`" ; then
 	export PKG_CONFIG_PATH=$PREFIX/lib/pkgconfig
 fi
 
+# TODO use libz from build-stack
 (tar xf $MOD_taglib_local_tarball && cd $MOD_taglib_unpacked && cmake -DCMAKE_INSTALL_PREFIX=$PREFIX -DCMAKE_RELEASE_TYPE=Release $CMAKE_FLAGS . && make && make install) || die "Building taglib failed"
 
 # VAMP and rubberband do not come with a portable build system, so we provide one using waf
