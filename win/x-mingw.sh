@@ -339,6 +339,19 @@ ed Makefile.in << EOF
 %s/demos / /
 wq
 EOF
+patch -p1 << EOF
+--- a/gdk/win32/gdkkeys-win32.c	2015-04-29 16:33:41.545406159 +0200
++++ b/gdk/win32/gdkkeys-win32.c	2015-04-29 17:42:43.570929918 +0200
+@@ -145,6 +145,8 @@
+       *ksymp = GDK_Meta_R; break;
+     case VK_APPS:
+       *ksymp = GDK_Menu; break;
++    case VK_DECIMAL:
++      *ksymp = GDK_KP_Decimal; break;
+     case VK_MULTIPLY:
+       *ksymp = GDK_KP_Multiply; break;
+     case VK_ADD:
+EOF
 autoconfconf --disable-rebuilds # --disable-modules
 if test "$WARCH" = "w64"; then
 make -n || true
