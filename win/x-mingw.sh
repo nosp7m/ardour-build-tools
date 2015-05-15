@@ -298,7 +298,7 @@ src pixman-0.32.6 tar.gz http://cgit.freedesktop.org/pixman/snapshot/pixman-0.32
 ./autogen.sh
 autoconfbuild
 
-src cairo-1.14.0 tar.xz http://cairographics.org/releases/cairo-1.14.0.tar.xz
+src cairo-1.14.2 tar.xz http://cairographics.org/releases/cairo-1.14.2.tar.xz
 ax_cv_c_float_words_bigendian=no \
 autoconfbuild
 
