@@ -1047,7 +1047,12 @@ fi
 
 #build suil with QT4 support, but don't keep QT around.
 if test "$(id -u)" = "0" -a -n "`which apt-get`" ; then
-	apt-get -y install -t squeeze libqt4-dev
+	if test "$DIST" != "wheezy"; then
+		apt-get -y install libqt4-dev
+	else
+		# use oldstable libs for libstdc++ compat
+		apt-get -y install -t squeeze libqt4-dev
+	fi
 	export PKG_CONFIG_PATH=$PREFIX/lib/pkgconfig/:/usr/lib/i386-linux-gnu/pkgconfig:/usr/lib/x86_64-linux-gnu/pkgconfig:/usr/lib/pkgconfig:/usr/share/pkgconfig/
 fi
 
