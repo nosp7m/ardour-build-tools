@@ -1060,7 +1060,11 @@ waf_builder suil
 
 if test "$(id -u)" = "0" -a -n "`which dpkg`" ; then
 	dpkg -P libqt4-dev
-	apt-get -y remove -t squeeze libqtcore4
+	if test "$DIST" != "wheezy"; then
+		apt-get -y remove libqtcore4
+	else
+		apt-get -y remove -t squeeze libqtcore4
+	fi
 	apt-get -y autoremove
 	export PKG_CONFIG_PATH=$PREFIX/lib/pkgconfig
 fi
