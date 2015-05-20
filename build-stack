@@ -382,7 +382,7 @@ fi
 mkdir -p $PREFIX
 export MAKEFLAGS=-j$parallel
 export PATH=$HOME/bin:$PREFIX/bin:$PATH
-export PKG_CONFIG_PATH=$PREFIX/lib/pkgconfig
+export PKG_CONFIG_PATH=$PREFIX/lib/pkgconfig:${PKG_CONFIG_PATH:+:PKG_CONFIG_PATH}
 
 # Check Perl
 PERLVERSION=`perl -e 'printf "%vd\n", $^V;'`
@@ -503,7 +503,7 @@ else
 
     export LD_LIBRARY_PATH=$PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
     GLOBAL_LDFLAGS=
-    CAIRO_CONF=
+    CAIRO_CONF="--enable-xlib-xcb"
     PANGO_CONF=
     GTK_BACKEND=x11
     AVOID_ICONV="--with-libiconv=no"
