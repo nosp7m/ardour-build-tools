@@ -319,7 +319,6 @@ defmod pangomm 2.34.0 http://ftp.acc.umu.se/pub/gnome/sources/pangomm/2.34/ xz
 defmod atkmm 2.22.7 http://ftp.gnome.org/pub/GNOME/sources/atkmm/2.22/ xz
 defmod gtkmm 2.24.4 http://ftp.acc.umu.se/pub/GNOME/sources/gtkmm/2.24/ xz
 defmod libart_lgpl 2.3.21 http://ftp.gnome.org/pub/gnome/sources/libart_lgpl/2.3/ bz2
-defmod libgnomecanvasmm 2.26.0 http://ftp.acc.umu.se/pub/GNOME/sources/libgnomecanvasmm/2.26/ bz2
 defmod liblo 0.28 http://downloads.sourceforge.net/liblo/ gz
 defmod raptor2 2.0.14 http://download.librdf.org/source/ gz
 defmod rasqal 0.9.32 http://download.librdf.org/source/ gz
@@ -353,7 +352,6 @@ fi
 # modified source : fetch tarballs from ardour.org
 
 defmod libsigcpp libsigc++ 2.2.10 http://ardour.org/files/deps/ bz2
-defmod libgnomecanvas 2.30.3 http://ardour.org/files/deps/ gz
 defmod libsndfile 1.0.25 http://ardour.org/files/deps/ gz
 
 current_gtk_version='2.24.23'
@@ -904,8 +902,6 @@ basic_builder pangomm
 basic_builder atkmm
 basic_builder gtkmm
 basic_builder libart_lgpl
-basic_builder libgnomecanvas
-basic_builder libgnomecanvasmm
 (
 GLOBAL_CONF="$GLOBAL_CONF --with-www=none"
 basic_builder raptor2
