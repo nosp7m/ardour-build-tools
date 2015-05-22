@@ -1062,8 +1062,7 @@ if test "$(id -u)" = "0" -a -n "`which dpkg`" ; then
 	export PKG_CONFIG_PATH=$PREFIX/lib/pkgconfig
 fi
 
-# TODO use libz from build-stack
-(tar xf $MOD_taglib_local_tarball && cd $MOD_taglib_unpacked && cmake -DCMAKE_INSTALL_PREFIX=$PREFIX -DCMAKE_RELEASE_TYPE=Release $CMAKE_FLAGS . && make && make install) || die "Building taglib failed"
+(tar xf $MOD_taglib_local_tarball && cd $MOD_taglib_unpacked && cmake -DCMAKE_INSTALL_PREFIX=$PREFIX -DCMAKE_RELEASE_TYPE=Release -DCMAKE_C_FLAGS="$GLOBAL_CFLAGS -I${PREFIX}/include/" -DCMAKE_CXX_FLAGS="$GLOBAL_CXXFLAGS -I${PREFIX}/include/" -DCMAKE_LINKER_FLAGS="$GLOBAL_LDFLAGS -L ${PREFIX}/lib/" -DZLIB_ROOT="$PREFIX"  $CMAKE_FLAGS . && make && make install) || die "Building taglib failed"
 
 # VAMP and rubberband do not come with a portable build system, so we provide one using waf
 if ! built vamp ; then
