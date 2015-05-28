@@ -816,7 +816,7 @@ if [ x$OSX = x ] ; then
     tar xf $MOD_cairo_local_tarball \
     && (
         cd $MOD_cairo_unpacked \
-        && patch -p4 < $cairo_gradient_patch \
+        && patch -p0 < $cairo_gradient_patch \
         && CPPFLAGS="$GLOBAL_CPPFLAGS -I${PREFIX}/include" \
            CFLAGS="$GLOBAL_CFLAGS -I${PREFIX}/include" \
            LDFLAGS="$GLOBAL_LDFLAGS -L${PREFIX}/lib" \
