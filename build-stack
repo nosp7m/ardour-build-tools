@@ -380,7 +380,13 @@ fi
 mkdir -p $PREFIX
 export MAKEFLAGS=-j$parallel
 export PATH=$HOME/bin:$PREFIX/bin:$PATH
-export PKG_CONFIG_PATH=$PREFIX/lib/pkgconfig:${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}
+
+if uname -a | grep --silent arwin ; then
+	export PKG_CONFIG_PATH=$PREFIX/lib/pkgconfig
+else
+	# on linux we pull in XCB support..
+	export PKG_CONFIG_PATH=$PREFIX/lib/pkgconfig:${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}
+fi
 
 # Check Perl
 PERLVERSION=`perl -e 'printf "%vd\n", $^V;'`
