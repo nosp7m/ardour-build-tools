@@ -556,16 +556,14 @@ for m in $MODS ; do
     eval "fetch_as \$MOD_${m}_local_tarball \$MOD_${m}_url || die \"downloading $m failed\""
 done
 
-if test ! -f ${SRCCACHE}jack_headers.tar.gz; then
-	# used for --weakjack
-	# better get snapshot https://github.com/jackaudio/headers and create pkg-config
-	curl -o ${SRCCACHE}jack_headers.tar.gz http://robin.linuxaudio.org/jack_headers.tar.gz
+if ! -d ${SRCCACHE}/jack_headers.git.reference; then
+	git clone --mirror git://github.com/jackaudio/headers.git ${SRCCACHE}/jack_headers.git.reference
 fi
-
 
 if test -z "$OSX" -a ! -d ${SRCCACHE}/ardour.git.reference; then
 	git clone --mirror git://git.ardour.org/ardour/ardour.git ${SRCCACHE}/ardour.git.reference
 fi
+
 
 rm ${SRCCACHE}.lock
 
@@ -1117,10 +1115,32 @@ fi
 
 if [ x$OSX != x -o x$weakjack != x ] ; then
 	(
-		cd $PREFIX \
-		&& tar xzf ${SRCCACHE}jack_headers.tar.gz \
-		&& ./update_pc_prefix.sh \
-		&& rm -f update_pc_prefix.sh
+	  set -e
+		cd $PREFIX
+		git clone \
+			--reference ${SRCCACHE}/jack_headers.git.reference \
+			git://github.com/jackaudio/headers.git \
+			jack_headers
+		cd jack_headers;
+		git reset --hard 23c29914806edefb496af098e937cc09e472bbbe
+		cd $PREFIX
+		rm -rf include/jack/
+		mkdir -p include/jack/
+		cp jack_headers/*.h include/jack
+		rm -rf jack_headers
+		mkdir -p lib/pkgconfig/
+		cat > lib/pkgconfig/jack.pc << EOF
+prefix=$PREFIX
+exec_prefix=\${prefix}
+libdir=\${exec_prefix}/lib
+includedir=\${prefix}/include
+
+Name: jack
+Description: JACK API headers
+Version: 2.0.0
+Libs:
+Cflags: -I\${includedir}
+EOF
 	) || die "failed to deploy jack headers"
 fi
 

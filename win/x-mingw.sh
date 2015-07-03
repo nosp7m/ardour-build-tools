@@ -198,16 +198,37 @@ echo "======= $(pwd) ======="
 if test -z "$NOSTACK"; then
 ################################################################################
 
-### jack headers, .def, .lib, .dll and pkg-config file from jackd 1.9.10
-### this is a re-zip of file extracted from official jack releases:
-### https://dl.dropboxusercontent.com/u/28869550/Jack_v1.9.10_32_setup.exe
-### https://dl.dropboxusercontent.com/u/28869550/Jack_v1.9.10_64_setup.exe
+if ! -d ${SRCDIR}/jack_headers.git.reference; then
+	git clone --mirror git://github.com/jackaudio/headers.git ${SRCDIR}/jack_headers.git.reference
+fi
 
-download jack_win3264.tar.xz http://robin.linuxaudio.org/jack_win3264.tar.xz
-cd "$PREFIX"
-tar xf ${SRCDIR}/jack_win3264.tar.xz
-"$PREFIX"/update_pc_prefix.sh ${WARCH}
+cd $PREFIX
+git clone \
+	--reference ${SRCDIR}/jack_headers.git.reference \
+	git://github.com/jackaudio/headers.git \
+	jack_headers
+cd jack_headers;
+git reset --hard 23c29914806edefb496af098e937cc09e472bbbe
+cd $PREFIX
+rm -rf include/jack/
+mkdir -p include/jack/
+cp jack_headers/*.h include/jack
+rm -rf jack_headers
+mkdir -p lib/pkgconfig/
+cat > lib/pkgconfig/jack.pc << EOF
+prefix=$PREFIX
+exec_prefix=\${prefix}
+libdir=\${exec_prefix}/lib
+includedir=\${prefix}/include
 
+Name: jack
+Description: JACK API headers
+Version: 2.0.0
+Libs:
+Cflags: -I\${includedir}
+EOF
+	) || die "failed to deploy jack headers"
+fi
 
 download pthreads-w32-2-9-1-release.tar.gz ftp://sourceware.org/pub/pthreads-win32/pthreads-w32-2-9-1-release.tar.gz
 cd ${BUILDD}
