@@ -227,8 +227,6 @@ Version: 2.0.0
 Libs:
 Cflags: -I\${includedir}
 EOF
-	) || die "failed to deploy jack headers"
-fi
 
 download pthreads-w32-2-9-1-release.tar.gz ftp://sourceware.org/pub/pthreads-win32/pthreads-w32-2-9-1-release.tar.gz
 cd ${BUILDD}
