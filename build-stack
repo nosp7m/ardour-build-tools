@@ -559,7 +559,7 @@ for m in $MODS ; do
     eval "fetch_as \$MOD_${m}_local_tarball \$MOD_${m}_url || die \"downloading $m failed\""
 done
 
-if ! -d ${SRCCACHE}/jack_headers.git.reference; then
+if ! test -d ${SRCCACHE}/jack_headers.git.reference; then
 	git clone --mirror git://github.com/jackaudio/headers.git ${SRCCACHE}/jack_headers.git.reference
 fi
 
