@@ -741,7 +741,16 @@ GLOBAL_CONF="$GLOBAL_CONF --with-internal-glib" \
 basic_builder pkgconfig
 ) || die
 
-if [ x$explicit_intl != x ] ; then
+
+if [ "$OSX_TARGET" == "ppc" ]; then
+    # OSX 10.5 compat (no memalign)
+    (
+    GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS -lintl" \
+    ac_cv_func_posix_memalign=false \
+    glib_cv_compliant_posix_memalign=false \
+    basic_builder glib
+    ) || die
+elif [ x$explicit_intl != x ] ; then
     # still need LDFLAGS in order to find libintl
     (
     GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS -lintl" \
@@ -775,6 +784,15 @@ EOFF
 fi
 
 basic_builder atk
+
+if [ "$OSX_TARGET" == "ppc" ]; then
+    cat > $PREFIX/bin/python << EOF
+#!/bin/bash
+exec arch -ppc /usr/bin/python2.6 "\$@"
+EOF
+    chmod +x $PREFIX/bin/python
+fi
+
 basic_builder itstool
 (
 MAKEFLAGS= \
@@ -783,16 +801,20 @@ basic_builder gnomecommon
 
 tar xf $MOD_gtkosxdocbook_local_tarball && (cd $MOD_gtkosxdocbook_unpacked && JHBUILD_PREFIX=$PREFIX make install) || die "gtkdocbook build failed"
 
-# gnome-doc-utils is not parallel-build safe so turn off make -j2, also patch for possible non-standard python location
-tar xf $MOD_gnomedocutils_local_tarball && \
-  (cd $MOD_gnomedocutils_unpacked && sed -i.bak 's%/usr/bin/python%/usr/bin/env python%' xml2po/xml2po/xml2po.py.in) && \
-  (cd $MOD_gnomedocutils_unpacked && CFLAGS=$GLOBAL_CFLAGS LDFLAGS="$GLOBAL_LDFLAGS" ./configure $GLOBAL_CONF --disable-scrollkeeper && MAKEFLAGS= make && MAKEFLAGS= make install) || die "gnome-doc-utils build failed"
+rm -f $PREFIX/bin/python
 
-
-(
-GLOBAL_CONF="$GLOBAL_CONF --disable-scrollkeeper --with-xml-catalog=$PREFIX/etc/xml/catalog" \
-basic_builder gtkdoc
-) || die
+if [ "$OSX_TARGET" != "ppc" ]; then
+    # only needed for gtk tar ball.
+    # gnome-doc-utils is not parallel-build safe so turn off make -j2, also patch for possible non-standard python location
+    tar xf $MOD_gnomedocutils_local_tarball && \
+      (cd $MOD_gnomedocutils_unpacked && sed -i.bak 's%/usr/bin/python%/usr/bin/env python%' xml2po/xml2po/xml2po.py.in) && \
+      (cd $MOD_gnomedocutils_unpacked && CFLAGS=$GLOBAL_CFLAGS LDFLAGS="$GLOBAL_LDFLAGS" ./configure $GLOBAL_CONF --disable-scrollkeeper && MAKEFLAGS= make && MAKEFLAGS= make install) || die "gnome-doc-utils build failed"
+    
+    (
+    GLOBAL_CONF="$GLOBAL_CONF --disable-scrollkeeper --with-xml-catalog=$PREFIX/etc/xml/catalog" \
+    basic_builder gtkdoc
+    ) || die
+fi
 
 tar xf $MOD_pixman_local_tarball && (cd $MOD_pixman_unpacked && CFLAGS=$GLOBAL_CFLAGS LDFLAGS="$GLOBAL_LDFLAGS" sh ./autogen.sh --prefix=$PREFIX && make && make install) || die "pixman build failed"
 
@@ -847,17 +869,20 @@ GLOBAL_CONF="$GLOBAL_CONF --with-included-loaders=yes"
 basic_builder gdkpixbuf
 ) || die
 
-if [ x$explicit_intl != x ] ; then
-    # gobject-introspection uses #include <libintl.h> and there's no way to force the "scanner" to look outside the system tree
-    # g-ir-scanner will also go looking for <libintl.h> which means we need to inject -I$PREFIX/include into it
-    #
-    tar xf $MOD_gobjectintrospection_local_tarball && (cd $MOD_gobjectintrospection_unpacked &&  \
-     CFLAGS="$GLOBAL_CFLAGS" ./configure $GLOBAL_CONF CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS -L$PREFIX/lib -lintl" GIR_CFLAGS="-D_POSIX_C_SOURCE" && make INTROSPECTION_SCANNER_ARGS="-I$PREFIX/include -D_POSIX_C_SOURCE -DBYTE_ORDER=LITTLE_ENDIAN" CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" && make install) || die "gobject-introspection build failed"
+if [ "$OSX_TARGET" != "ppc" ]; then
+    # only needed for gtk tar ball.
+    # if used w/ ppc python we lack /Users/ppc/gtk/inst/bin/python-config
 
-else
-    basic_builder gobjectintrospection
+    if [ x$explicit_intl != x ] ; then
+        # gobject-introspection uses #include <libintl.h> and there's no way to force the "scanner" to look outside the system tree
+        # g-ir-scanner will also go looking for <libintl.h> which means we need to inject -I$PREFIX/include into it
+        #
+        tar xf $MOD_gobjectintrospection_local_tarball && (cd $MOD_gobjectintrospection_unpacked &&  \
+         CFLAGS="$GLOBAL_CFLAGS" ./configure $GLOBAL_CONF CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS -L$PREFIX/lib -lintl" GIR_CFLAGS="-D_POSIX_C_SOURCE" && make INTROSPECTION_SCANNER_ARGS="-I$PREFIX/include -D_POSIX_C_SOURCE -DBYTE_ORDER=LITTLE_ENDIAN" CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" && make install) || die "gobject-introspection build failed"
+    else
+        basic_builder gobjectintrospection
+    fi
 fi
-
 
 # now gtk itself
 # --enable-gtk-doc is required so that make dist will work, which we need to be able to run for GPL compliance
@@ -1029,7 +1054,25 @@ unset MACOSX_DEPLOYMENT_TARGET
 waf_builder lv2 --no-plugins --copy-headers
 ) || die
 
-waf_builder serd
+
+(
+tar xf $MOD_serd_local_tarball && cd $MOD_serd_unpacked || exit
+patch -p1 << EOF
+--- a/src/serd_internal.h	2015-07-18 19:55:20.000000000 +0200
++++ b/src/serd_internal.h	2015-07-18 19:54:03.000000000 +0200
+@@ -57,7 +57,7 @@
+ static inline void*
+ serd_bufalloc(size_t size)
+ {
+-#ifdef HAVE_POSIX_MEMALIGN
++#if defined HAVE_POSIX_MEMALIGN && !defined __ppc__
+ 	void* ptr;
+ 	const int ret = posix_memalign(&ptr, SERD_PAGE_SIZE, size);
+ 	return ret ? NULL : ptr;
+EOF
+waf_buildonly serd
+) || die
+
 waf_builder sord
 waf_builder sratom
 
