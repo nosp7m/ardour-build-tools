@@ -167,6 +167,23 @@ function basic_builder() {
         ) || die $m build failed"
 }
 
+function waf_buildonly() {
+    # note: for OSX and waf > 1.8 we need to explicily ask for gcc,g++ (waf defaults to clang on OSX)
+    # on for OSX > 10.8, gcc is a symlink to clang, OSX < 10.8 ship an ancient clang
+    m=$1
+    shift
+    (set -e \
+	&&  CC=gcc CXX=g++ \
+	CXXFLAGS="$GLOBAL_CFLAGS" \
+	CFLAGS="$GLOBAL_CFLAGS" \
+	LINKFLAGS="$GLOBAL_LDFLAGS" \
+	./waf configure $GLOBAL_PREFIX $@ \
+	&& ./waf build \
+	&& ./waf install \
+	&& fix_install_name $PREFIX/lib/lib${m}-0.dylib \
+    ) || die $m build failed
+}
+
 function waf_builder() {
     m=$1
 
@@ -174,22 +191,8 @@ function waf_builder() {
         return;
     fi
 
-    shift
-
-    # note: for OSX and waf > 1.8 we need to explicily ask for gcc,g++ (waf defaults to clang on OSX)
-    # on for OSX > 10.8, gcc is a symlink to clang, OSX < 10.8 ship an ancient clang
-    eval "tar xf \$MOD_${m}_local_tarball \
-        && (set -e \
-            && cd \$MOD_${m}_unpacked \
-            &&  CC=gcc CXX=g++ \
-                CXXFLAGS=\"$GLOBAL_CFLAGS\" \
-                CFLAGS=\"$GLOBAL_CFLAGS\" \
-                LINKFLAGS=\"$GLOBAL_LDFLAGS\" \
-                ./waf configure $GLOBAL_PREFIX $@ \
-            && ./waf build \
-            && ./waf install \
-            && fix_install_name $PREFIX/lib/lib${m}-0.dylib \
-        ) || die $m build failed"
+    eval "tar xf \$MOD_${m}_local_tarball && cd \$MOD_${m}_unpacked"
+    waf_buildonly $@
 }
 
 
