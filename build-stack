@@ -168,8 +168,10 @@ function basic_builder() {
 
     echo "=== $m"
     # get busy ...
+    (
     eval "tar xf \$MOD_${m}_local_tarball && cd \$MOD_${m}_unpacked"
     basic_buildonly $m
+    )
 }
 
 function waf_buildonly() {
