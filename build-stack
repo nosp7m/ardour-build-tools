@@ -800,9 +800,10 @@ fi
 basic_builder atk
 
 if [ "$OSX_TARGET" == "ppc" ]; then
+    PYEXE=`which python$PYVERS`
     cat > $PREFIX/bin/python << EOF
 #!/bin/bash
-exec arch -ppc /usr/bin/python2.6 "\$@"
+exec arch -ppc $PYEXE "\$@"
 EOF
     chmod +x $PREFIX/bin/python
 fi
@@ -1042,6 +1043,7 @@ tar xf $MOD_aubio_local_tarball &&
      && CPPFLAGS="$GLOBAL_CPPFLAGS -I${PREFIX}/include/" \
         CFLAGS="$GLOBAL_CFLAGS -I$PREFIX" \
         LDFLAGS="$GLOBAL_LDFLAGS -lm" ./configure $GLOBAL_CONF \
+        ac_cv_path_SWIG=no \
      && make && MAKEFLAGS=-j1 make install\
     ) || die "aubio build failed"
 
