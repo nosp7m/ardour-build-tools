@@ -198,8 +198,10 @@ function waf_builder() {
         return;
     fi
 
+    (
     eval "tar xf \$MOD_${m}_local_tarball && cd \$MOD_${m}_unpacked"
     waf_buildonly $@
+    )
 }
 
 
