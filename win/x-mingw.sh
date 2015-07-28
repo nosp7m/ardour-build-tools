@@ -385,7 +385,7 @@ src sratom-0.4.7 tar.bz2 http://robin.linuxaudio.org/ladsvn/sratom-0.4.7-r5693.t
 wafbuild
 
 #src lilv-0.20.0 tar.bz2 http://download.drobilla.net/lilv-0.20.0.tar.bz2
-src lilv-0.21.3 tar.bz2 http://robin.linuxaudio.org/ladsvn/lilv-0.21.3-r5693+rg.tar.bz2 -r5693+rg
+src lilv-0.21.3 tar.bz2 http://robin.linuxaudio.org/ladsvn/lilv-0.21.3-r5700+rg.tar.bz2 -r5700+rg
 wafbuild
 
 #src suil-0.8.2 tar.bz2 http://download.drobilla.net/suil-0.8.2.tar.bz2
