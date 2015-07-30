@@ -299,8 +299,13 @@ src pixman-0.32.6 tar.gz http://cgit.freedesktop.org/pixman/snapshot/pixman-0.32
 autoconfbuild
 
 src cairo-1.14.2 tar.xz http://cairographics.org/releases/cairo-1.14.2.tar.xz
+ed Makefile.in << EOF
+%s/ test perf//
+wq
+EOF
 ax_cv_c_float_words_bigendian=no \
-autoconfbuild
+autoconfbuild --disable-gtk-doc-html --enable-gobject=no --disable-valgrind \
+	--enable-interpreter=no --enable-script=no
 
 src libffi-3.1 tar.gz ftp://sourceware.org/pub/libffi/libffi-3.1.tar.gz
 autoconfbuild
