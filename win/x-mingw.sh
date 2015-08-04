@@ -565,6 +565,7 @@ wq
 EOF
 make $MAKEFLAGS && make install
 mv $PREFIX/bin/libportaudio-2.dll $PREFIX/bin/libportaudio-2.xp
+make clean
 # build for vista or newer (with WASAPI)
 	ed configure << EOF
 %s/mingw-include//
