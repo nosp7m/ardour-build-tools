@@ -54,7 +54,6 @@
 ### influential environment variables
 
 : ${XARCH=i686} # or x86_64
-: ${ASIO=yes}   # [yes|no] build with ASIO/waves backend
 
 : ${MAKEFLAGS=-j4}
 : ${STACKCFLAGS="-O2 -g"}
@@ -549,28 +548,72 @@ wq
 EOF
 
 rm -f ${PREFIX}/include/pa_asio.h ${PREFIX}/include/portaudio.h ${PREFIX}/include/asio.h
-if test "$ASIO" != "no"; then
-	if test ! -d ${SRCDIR}/soundfind.git.reference; then
-		git clone --mirror git://github.com/aardvarkk/soundfind.git ${SRCDIR}/soundfind.git.reference
-	fi
-	cd ${BUILDD}
-	git clone --reference ${SRCDIR}/soundfind.git.reference --depth 1 git://github.com/aardvarkk/soundfind.git || true
+if test ! -d ${SRCDIR}/soundfind.git.reference; then
+	git clone --mirror git://github.com/aardvarkk/soundfind.git ${SRCDIR}/soundfind.git.reference
+fi
+cd ${BUILDD}
+git clone --reference ${SRCDIR}/soundfind.git.reference --depth 1 git://github.com/aardvarkk/soundfind.git || true
 
-	download pa_waves2.diff http://robin.linuxaudio.org/tmp/pa_waves2.diff
-	src portaudio tgz http://portaudio.com/archives/pa_stable_v19_20140130.tgz
-	patch -p1 < ${SRCDIR}/pa_waves2.diff
-	autoconfconf --with-asiodir=${BUILDD}/soundfind/ASIOSDK2/ --with-winapi=asio,wmme --without-jack
-	ed Makefile << EOF
+download pa_waves2.diff http://robin.linuxaudio.org/tmp/pa_waves2.diff
+src portaudio tgz http://portaudio.com/archives/pa_stable_v19_20140130.tgz
+patch -p1 < ${SRCDIR}/pa_waves2.diff
+# build for winXP (no WASAPI)
+autoconfconf --with-asiodir=${BUILDD}/soundfind/ASIOSDK2/ --with-winapi=asio,wmme --without-jack
+ed Makefile << EOF
 %s/-luuid//g
 wq
 EOF
-	make $MAKEFLAGS && make install
-	cp include/pa_asio.h ${PREFIX}/include/
-	cp ${BUILDD}/soundfind/ASIOSDK2/common/asio.h ${PREFIX}/include/
+make $MAKEFLAGS && make install
+mv $PREFIX/bin/libportaudio-2.dll $PREFIX/bin/libportaudio-2.xp
+# build for vista or newer (with WASAPI)
+	ed configure << EOF
+%s/mingw-include//
+%s/_WIN32_WINNT=0x0501/_WIN32_WINNT=0x0600/
+%s/WINVER=0x0501/WINVER=0x0600/
+wq
+EOF
+autoconfconf --with-asiodir=${BUILDD}/soundfind/ASIOSDK2/ --with-winapi=asio,wmme,wasapi --without-jack
+ed Makefile << EOF
+%s/-luuid//g
+wq
+EOF
+if test "$DIST" = "stretch"; then
+	# mingw-w64 > 4.0 has functiondiscoverykeys_devpkey.h
+	ed src/hostapi/wasapi/pa_win_wasapi.c << EOF
+/#undef INITGUID
+.+1i
+#else
+  #include <avrt.h>
+  #define COBJMACROS
+  #include <audioclient.h>
+  #include <endpointvolume.h>
+  #define INITGUID
+  #include <mmdeviceapi.h>
+  #include <functiondiscoverykeys_devpkey.h>
+  #include <functiondiscoverykeys.h>
+.
+wq
+EOF
 else
-	src portaudio tgz http://portaudio.com/archives/pa_stable_v19_20140130.tgz
-	autoconfbuild
+	ed src/hostapi/wasapi/pa_win_wasapi.c << EOF
+/#undef INITGUID
+.+1i
+#else
+  #include <avrt.h>
+  #define COBJMACROS
+  #include <audioclient.h>
+  #include <endpointvolume.h>
+  #define INITGUID
+  #include <mmdeviceapi.h>
+  #include <mingw-include/FunctionDiscoveryKeys_devpkey.h>
+  #include <functiondiscoverykeys.h>
+.
+wq
+EOF
 fi
+make $MAKEFLAGS && make install
+cp include/pa_asio.h ${PREFIX}/include/
+cp ${BUILDD}/soundfind/ASIOSDK2/common/asio.h ${PREFIX}/include/
 
 ################################################################################
 echo "*** STACK COMPLETE"
