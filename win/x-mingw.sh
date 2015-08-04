@@ -320,6 +320,13 @@ apt-get -y install python gettext libglib2.0-dev # /usr/bin/msgfmt , genmarshall
 ################################################################################
 
 src glib-2.42.0 tar.xz  http://ftp.gnome.org/pub/gnome/sources/glib/2.42/glib-2.42.0.tar.xz
+ed glib/valgrind.h << EOF
+/#include <stdarg.h>
+.i
+#include <stdint.h>
+.
+wq
+EOF
 LIBS="-lpthread" \
 autoconfbuild --with-pcre=internal --disable-silent-rules --with-libiconv=no
 
