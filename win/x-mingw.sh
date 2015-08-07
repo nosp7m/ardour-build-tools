@@ -505,6 +505,10 @@ echo "using gcc : 4.7 : ${XPREFIX}-g++ :
 	--user-config=user-config.jam \
 	$MAKEFLAGS install
 
+
+# silence mingw compiler warnings
+sed -i 's/^#pragma intrinsic.*$//' ${PREFIX}/include/boost/thread/win32/thread_primitives.hpp
+
 ################################################################################
 download ladspa.h http://www.ladspa.org/ladspa_sdk/ladspa.h.txt
 cp ${SRCDIR}/ladspa.h $PREFIX/include/ladspa.h
