@@ -31,20 +31,21 @@
 ###
 ### Further Notes #############################################################
 ###
-### Instead of cowbuilder --login, cowbuilder --execute /var/tmp/x-mingw.sh
+### Instead of cowbuilder --login (interactive build)
+##
+## sudo cowbuilder \
+##     --bindmounts /var/tmp \
+##     --basepath /var/cache/pbuilder/jessie-amd64/base.cow \
+##     --execute /var/tmp/x-mingw.sh
+##
 ### does it all by itself, a ~/.pbuilderrc or /etc/pbuilderrc
 ### can be used to set bindmounts and basepath.
 ###
 ### ccache helps a lot to speed up recompiles. see also
 ### https://wiki.ubuntu.com/PbuilderHowto#Integration_with_ccache
 ###
-### Optionally add /home to bindmounts (retain the build-stack there)
+### Optionally add /home/ardour to bindmounts (retain the build-stack there)
 ### and set the NOSTACK environment variable before calling this script.
-###
-### TODO: Eventually the packaging part of this script should be migrated to
-### the ardour source-tree and this script itself be two parts: stack & build.
-### However the character: sh -c "`curl one-script-from-scratch-to-exe`"
-### should be retained.
 ###
 ### tested and known to work build-chroots: debian/wheezy, debian/jessie and
 ### ubuntu/trusty
