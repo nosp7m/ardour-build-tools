@@ -222,8 +222,9 @@ function fix_install_name () {
 ################################################################################
 
 
-kernel=`uname -a | cut -d' ' -f3`
-case $kernel in
+if uname -a | grep --silent arwin ; then
+    kernel=`uname -a | cut -d' ' -f3`
+    case $kernel in
         [0-7]\.*) osx_host=panther ;;
         8\.*)     osx_host=tiger ;;
         9\.*)     osx_host=leopard ;;
@@ -233,20 +234,21 @@ case $kernel in
         13\.*)    osx_host=mavericks ;;
         14\.*)    osx_host=yosemite ;;
         *) ;;
-esac
+    esac
 
 # Newer versions of OS X require us to specify which C++ stdlib we are using
-case $osx_host in
+    case $osx_host in
         mavericks|yosemite)
-                GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS --stdlib=libstdc++"
-                GLOBAL_CXXFLAGS="$GLOBAL_CXXFLAGS --stdlib=libstdc++ -Wno-error=unused-command-line-argument"
-                GLOBAL_CPPFLAGS="$GLOBAL_CPPFLAGS -Wno-error=unused-command-line-argument"
-                GLOBAL_CFLAGS="$GLOBAL_CFLAGS -Wno-error=unused-command-line-argument"
-        ;;
-esac
-
-# Set default target to host
-OSX_TARGET=$osx_host
+            GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS --stdlib=libstdc++"
+            GLOBAL_CXXFLAGS="$GLOBAL_CXXFLAGS --stdlib=libstdc++ -Wno-error=unused-command-line-argument"
+            GLOBAL_CPPFLAGS="$GLOBAL_CPPFLAGS -Wno-error=unused-command-line-argument"
+            GLOBAL_CFLAGS="$GLOBAL_CFLAGS -Wno-error=unused-command-line-argument"
+            ;;
+    esac
+    
+    # Set default target to host
+    OSX_TARGET=$osx_host
+fi
 
 # parse options
 while [ $# -gt 0 ] ; do
@@ -645,11 +647,16 @@ basic_builder automake
 basic_builder libtool
 basic_builder make
 basic_builder flex
-if test "$OSX_TARGET" != "ppc" -o $(sw_vers -productVersion 2>/dev/null | cut -d '.' -f 2) -gt 5; then
-    # use system-wide bison,
-    # OSX 10.5 gcc-4.0 does endless recursions on #include_next <math.h> provided by bison
+if ! uname -a | grep --silent arwin ; then
     basic_builder bison
-fi
+else
+    tendot_version=$((sw_vers -productVersion 2>/dev/null || echo 10.10) | cut -d '.' -f 2)
+    if test "$OSX_TARGET" != "ppc" -o $tendot_version -gt 5; then
+	# use system-wide bison,
+	# OSX 10.5 gcc-4.0 does endless recursions on #include_next <math.h> provided by bison
+	basic_builder bison
+    fi
+fi    
 basic_builder expat
 
 tar xf $MOD_cmake_local_tarball && (cd $MOD_cmake_unpacked && ./bootstrap $GLOBAL_PREFIX; make; make install) || die "cmake build failed"
