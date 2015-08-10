@@ -375,7 +375,7 @@ make && make install
 dpkg -P libglib2.0-dev libpcre3-dev || true
 ################################################################################
 
-src lv2-1.10.0 tar.bz2 http://lv2plug.in/spec/lv2-1.10.0.tar.bz2
+src lv2-1.12.0 tar.bz2 http://lv2plug.in/spec/lv2-1.12.0.tar.bz2
 wafbuild --no-plugins
 
 # work around http://dev.drobilla.net/ticket/998
