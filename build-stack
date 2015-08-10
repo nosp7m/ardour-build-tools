@@ -566,6 +566,8 @@ fi
 # poor man's flock
 touch ${SRCCACHE}.lock
 
+trap "rm -f ${SRCCACHE}.lock" EXIT
+
 for m in $MODS ; do
     eval "fetch_as \$MOD_${m}_local_tarball \$MOD_${m}_url || die \"downloading $m failed\""
 done
@@ -578,6 +580,7 @@ if test -z "$OSX" -a ! -d ${SRCCACHE}/ardour.git.reference; then
 	git clone --mirror git://git.ardour.org/ardour/ardour.git ${SRCCACHE}/ardour.git.reference
 fi
 
+trap - EXIT
 
 rm ${SRCCACHE}.lock
 
