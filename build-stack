@@ -366,7 +366,7 @@ fi
 # modified source : fetch tarballs from ardour.org
 
 defmod libsigcpp libsigc++ 2.2.10 http://ardour.org/files/deps/ bz2
-defmod libsndfile libsndfile-1.0.25-ardour02 http://ardour.org/files/deps/ gz libsndfile-1.0.25
+defmod libsndfile libsndfile 1.0.25-ardour02 http://ardour.org/files/deps/ gz libsndfile-1.0.25
 
 current_gtk_version='2.24.23'
 
