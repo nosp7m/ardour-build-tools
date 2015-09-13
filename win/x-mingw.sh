@@ -621,6 +621,9 @@ make $MAKEFLAGS && make install
 cp include/pa_asio.h ${PREFIX}/include/
 cp ${BUILDD}/soundfind/ASIOSDK2/common/asio.h ${PREFIX}/include/
 
+src cppunit-1.13.2 tar.gz http://dev-www.libreoffice.org/src/cppunit-1.13.2.tar.gz
+autoconfbuild
+
 ################################################################################
 echo "*** STACK COMPLETE"
 fi  # $NOSTACK
