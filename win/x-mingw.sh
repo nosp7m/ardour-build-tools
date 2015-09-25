@@ -383,26 +383,26 @@ export COMMONPROGRAMFILES="%COMMONPROGRAMFILES%"
 
 #src serd-0.20.0 tar.bz2 http://download.drobilla.net/serd-0.20.0.tar.bz2
 #svnco http://svn.drobilla.net/serd/trunk/ serd-svn -r485
-src serd-0.21.1 tar.bz2 http://robin.linuxaudio.org/ladsvn/serd-0.21.1-r489.tar.bz2 -r489
+src serd-0.21.1 tar.bz2 http://robin.linuxaudio.org/ladsvn/serd-0.21.1-r490.tar.bz2 -r490
 wafbuild
 
 #src sord-0.12.2 tar.bz2 http://download.drobilla.net/sord-0.12.2.tar.bz2
 #svnco http://svn.drobilla.net/sord/trunk/ sord-svn -r321
-src sord-0.13.0 tar.bz2 http://robin.linuxaudio.org/ladsvn/sord-0.13.0-r327+rg.tar.bz2 -r327+rg
+src sord-0.13.1 tar.bz2 http://robin.linuxaudio.org/ladsvn/sord-0.13.1-r329.tar.bz2 -r329
 wafbuild --no-utils
 
 #src sratom-0.4.6 tar.bz2 http://download.drobilla.net/sratom-0.4.6.tar.bz2
 #svnco http://svn.drobilla.net/lad/trunk/sratom/ sratom-svn -r5523
-src sratom-0.4.7 tar.bz2 http://robin.linuxaudio.org/ladsvn/sratom-0.4.7-r5693.tar.bz2 -r5693
+src sratom-0.4.7 tar.bz2 http://robin.linuxaudio.org/ladsvn/sratom-0.4.7-r5732.tar.bz2 -r5732
 wafbuild
 
 #src lilv-0.20.0 tar.bz2 http://download.drobilla.net/lilv-0.20.0.tar.bz2
-src lilv-0.21.3 tar.bz2 http://robin.linuxaudio.org/ladsvn/lilv-0.21.3-r5700+rg.tar.bz2 -r5700+rg
+src lilv-0.21.5 tar.bz2 http://robin.linuxaudio.org/ladsvn/lilv-0.21.5-r5732+rg.tar.bz2 -r5732+rg
 wafbuild
 
 #src suil-0.8.2 tar.bz2 http://download.drobilla.net/suil-0.8.2.tar.bz2
 #svnco http://svn.drobilla.net/lad/trunk/suil/ suil-svn
-src suil-0.8.3 tar.bz2 http://robin.linuxaudio.org/ladsvn/suil-0.8.3-r5693.tar.bz2 -r5693
+src suil-0.8.3 tar.bz2 http://robin.linuxaudio.org/ladsvn/suil-0.8.3-r5732+rg.tar.bz2 -r5732+rg
 
 wafbuild
 
@@ -448,7 +448,7 @@ EOF
 rm -rf build/
 mkdir build && cd build
 	cmake \
-		-DCMAKE_INSTALL_PREFIX=$PREFIX -DCMAKE_RELEASE_TYPE=Release \
+		-DCMAKE_INSTALL_PREFIX=$PREFIX -DCMAKE_BUILD_TYPE=Release \
 		-DCMAKE_SYSTEM_NAME=Windows -DZLIB_ROOT=$PREFIX \
 		..
 make $MAKEFLAGS && make install
