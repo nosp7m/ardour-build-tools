@@ -441,7 +441,7 @@ tar xf "${SRCDIR}/fftw-git-119aa4c4a.tar.gz"
 cd fftw3-119aa4c4a893f32dfd837a84fac9453b6dae6680
 touch INSTALL ChangeLog
 sed -i 's/tests mpi/mpi/' Makefile.am
-sed -i 's/tools m5/m4/' Makefile.am
+sed -i 's/tools m4/m4/' Makefile.am
 rm -rf autom4te.cache
 autoreconf --verbose --install --symlink --force
 rm -f config.cache
