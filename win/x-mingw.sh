@@ -99,7 +99,7 @@ apt-get -y install build-essential \
 	${DEBIANPKGS} \
 	git autoconf automake libtool pkg-config \
 	curl unzip ed yasm cmake ca-certificates \
-	nsis subversion
+	nsis subversion ocaml-nox
 
 #fixup mingw64 ccache for now
 if test -d /usr/lib/ccache -a -f /usr/bin/ccache; then
@@ -429,10 +429,23 @@ autoconfbuild
 src gtkmm-2.24.4 tar.xz http://ftp.acc.umu.se/pub/GNOME/sources/gtkmm/2.24/gtkmm-2.24.4.tar.xz
 autoconfbuild
 
-src fftw-3.3.4 tar.gz http://www.fftw.org/fftw-3.3.4.tar.gz
-autoconfbuild --enable-single --enable-float --enable-type-prefix --enable-sse --with-our-malloc --enable-avx --disable-mpi
+#src fftw-3.3.4 tar.gz http://www.fftw.org/fftw-3.3.4.tar.gz
+#autoconfbuild --enable-single --enable-float --enable-type-prefix --enable-sse --with-our-malloc --enable-avx --disable-mpi
+#make clean
+#autoconfbuild --enable-type-prefix --with-our-malloc --enable-avx --disable-mpi
+
+download fftw-git-119aa4c4a.tar.gz https://github.com/FFTW/fftw3/archive/119aa4c4a893f32dfd837a84fac9453b6dae6680.tar.gz
+cd ${BUILDD}
+rm -rf fftw3-119aa4c4a893f32dfd837a84fac9453b6dae6680
+tar xf "${SRCDIR}/fftw-git-119aa4c4a.tar.gz"
+cd fftw3-119aa4c4a893f32dfd837a84fac9453b6dae6680
+touch INSTALL ChangeLog
+rm -rf autom4te.cache
+autoreconf --verbose --install --symlink --force
+rm -f config.cache
+autoconfbuild --enable-single --enable-float --enable-type-prefix --enable-sse --with-our-malloc --enable-avx --disable-mpi --disable-doc --enable-threads --enable-maintainer-mode
 make clean
-autoconfbuild --enable-type-prefix --with-our-malloc --enable-avx --disable-mpi
+autoconfbuild --enable-type-prefix --with-our-malloc --enable-avx --disable-mpi --disable-doc --enable-threads --enable-maintainer-mode
 
 ################################################################################
 src taglib-1.9.1 tar.gz http://taglib.github.io/releases/taglib-1.9.1.tar.gz
