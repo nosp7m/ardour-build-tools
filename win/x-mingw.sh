@@ -443,9 +443,9 @@ touch INSTALL ChangeLog
 rm -rf autom4te.cache
 autoreconf --verbose --install --symlink --force
 rm -f config.cache
-autoconfbuild --enable-single --enable-float --enable-type-prefix --enable-sse --with-our-malloc --enable-avx --disable-mpi --disable-doc --enable-threads --enable-maintainer-mode --enable-shared
+autoconfbuild --enable-single --enable-float --enable-type-prefix --enable-sse --with-our-malloc --enable-avx --disable-mpi --disable-doc --enable-threads --enable-maintainer-mode --enable-shared --enable-static
 make clean
-autoconfbuild --enable-type-prefix --with-our-malloc --enable-avx --disable-mpi --disable-doc --enable-threads --enable-maintainer-mode --enable-shared
+autoconfbuild --enable-type-prefix --with-our-malloc --enable-avx --disable-mpi --disable-doc --enable-threads --enable-maintainer-mode --enable-shared --enable-static
 
 ################################################################################
 src taglib-1.9.1 tar.gz http://taglib.github.io/releases/taglib-1.9.1.tar.gz
