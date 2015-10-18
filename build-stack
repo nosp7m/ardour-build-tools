@@ -975,15 +975,15 @@ basic_builder curl
 if test "$OSX_TARGET" == "ppc" -a $(sw_vers -productVersion 2>/dev/null | cut -d '.' -f 2) -lt 6; then
     tar xf $MOD_fftw_local_tarball && \
       (set -e && cd $MOD_fftw_unpacked \
-        && patch << EOF
+        && patch configure << EOF
 14599c14599
-<         if test "$host_vendor" = "apple"; then
+<         if test "\$host_vendor" = "apple"; then
 ---
->         if test "$host_vendor" = "appleintel"; then
-15537a15538
+>         if test "\$host_vendor" = "appleintel"; then
+15538a15539
 > #define _SIZE_T 1
 EOF
-        && CXXFLAGS="$GLOBAL_CXXFLAGS" \
+           CXXFLAGS="$GLOBAL_CXXFLAGS" \
            CFLAGS="$GLOBAL_CFLAGS" \
            LDFLAGS="$GLOBAL_LDFLAGS" \
            ./configure $GLOBAL_CONF --enable-shared --enable-threads \
