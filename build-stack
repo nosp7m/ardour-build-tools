@@ -972,20 +972,45 @@ basic_builder curl
 #  ) || die "fftw3 build failed"
 
 
-tar xf $MOD_fftw_local_tarball && \
-  (set -e && cd $MOD_fftw_unpacked \
-    && CXXFLAGS="$GLOBAL_CXXFLAGS" \
-       CFLAGS="$GLOBAL_CFLAGS" \
-       LDFLAGS="$GLOBAL_LDFLAGS" \
-       ./configure $GLOBAL_CONF --enable-shared --enable-threads \
-    && make && make install \
-    && make clean \
-    && CXXFLAGS="$GLOBAL_CXXFLAGS" \
-       CFLAGS="$GLOBAL_CFLAGS" \
-       LDFLAGS="$GLOBAL_LDFLAGS" \
-       ./configure $GLOBAL_CONF --enable-shared --enable-single --enable-float --enable-threads \
-    && make && make install \
-) || die "fftw build failed"
+if test "$OSX_TARGET" == "ppc" -a $(sw_vers -productVersion 2>/dev/null | cut -d '.' -f 2) -lt 6; then
+    tar xf $MOD_fftw_local_tarball && \
+      (set -e && cd $MOD_fftw_unpacked \
+        && patch << EOF
+14599c14599
+<         if test "$host_vendor" = "apple"; then
+---
+>         if test "$host_vendor" = "appleintel"; then
+15537a15538
+> #define _SIZE_T 1
+EOF
+        && CXXFLAGS="$GLOBAL_CXXFLAGS" \
+           CFLAGS="$GLOBAL_CFLAGS" \
+           LDFLAGS="$GLOBAL_LDFLAGS" \
+           ./configure $GLOBAL_CONF --enable-shared --enable-threads \
+        && make && make install \
+        && make clean \
+        && CXXFLAGS="$GLOBAL_CXXFLAGS" \
+           CFLAGS="$GLOBAL_CFLAGS" \
+           LDFLAGS="$GLOBAL_LDFLAGS" \
+           ./configure $GLOBAL_CONF --enable-shared --enable-single --enable-float --enable-threads \
+        && make && make install \
+    ) || die "fftw build failed"
+else
+    tar xf $MOD_fftw_local_tarball && \
+      (set -e && cd $MOD_fftw_unpacked \
+        && CXXFLAGS="$GLOBAL_CXXFLAGS" \
+           CFLAGS="$GLOBAL_CFLAGS" \
+           LDFLAGS="$GLOBAL_LDFLAGS" \
+           ./configure $GLOBAL_CONF --enable-shared --enable-threads \
+        && make && make install \
+        && make clean \
+        && CXXFLAGS="$GLOBAL_CXXFLAGS" \
+           CFLAGS="$GLOBAL_CFLAGS" \
+           LDFLAGS="$GLOBAL_LDFLAGS" \
+           ./configure $GLOBAL_CONF --enable-shared --enable-single --enable-float --enable-threads \
+        && make && make install \
+    ) || die "fftw build failed"
+fi
 
 basic_builder libsigcpp
 basic_builder glibmm
