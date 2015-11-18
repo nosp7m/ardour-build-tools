@@ -16,7 +16,7 @@
 #
 # apt-get install git build-essential wget python python-dev libxml-parser-perl file \
 #                 libx11-dev libx11-xcb-dev libxext-dev libxrender-dev ocaml-nox \
-# later (ardour)  libasound-dev libjack-dev ladspa-sdk makeself chrpath
+# later (ardour)  libasound-dev libjack-dev ladspa-sdk makeself chrpath mawk
 
 clean=
 printversions=
@@ -526,6 +526,17 @@ else
     PANGO_CONF=
     GTK_BACKEND=x11
     AVOID_ICONV="--with-libiconv=no"
+
+		# gettext needs awk, but system-wide awk may not work with
+		# custom libreadline in $LD_LIBRARY_PATH
+		if test -n "`which mawk`"; then
+			export AWK=`which mawk`
+			mkdir -p $PREFIX/bin
+			ln -s `which mawk` $PREFIX/bin/awk
+		fi
+
+		# we need libxcb, xcb-shm etc from the OS.
+		PKG_CONFIG_PATH=$PREFIX/lib/pkgconfig/:/usr/lib/i386-linux-gnu/pkgconfig:/usr/lib/x86_64-linux-gnu/pkgconfig:/usr/lib/pkgconfig:/usr/share/pkgconfig/
 
     # normal linux platforms won't need this
     explicit_intl=
@@ -1178,7 +1189,6 @@ if test "$(id -u)" = "0" -a -n "`which apt-get`" ; then
 		# use oldstable libs for libstdc++ compat
 		apt-get -y install -t squeeze libqt4-dev
 	fi
-	export PKG_CONFIG_PATH=$PREFIX/lib/pkgconfig/:/usr/lib/i386-linux-gnu/pkgconfig:/usr/lib/x86_64-linux-gnu/pkgconfig:/usr/lib/pkgconfig:/usr/share/pkgconfig/
 fi
 
 waf_builder suil
@@ -1191,7 +1201,6 @@ if test "$(id -u)" = "0" -a -n "`which dpkg`" ; then
 		apt-get -y remove -t squeeze libqtcore4
 	fi
 	apt-get -y autoremove
-	export PKG_CONFIG_PATH=$PREFIX/lib/pkgconfig
 fi
 
 (tar xf $MOD_taglib_local_tarball && cd $MOD_taglib_unpacked && cmake -DCMAKE_INSTALL_PREFIX=$PREFIX -DCMAKE_RELEASE_TYPE=Release -DCMAKE_C_FLAGS="$GLOBAL_CFLAGS -I${PREFIX}/include/" -DCMAKE_CXX_FLAGS="$GLOBAL_CXXFLAGS -I${PREFIX}/include/" -DCMAKE_LINKER_FLAGS="$GLOBAL_LDFLAGS -L ${PREFIX}/lib/" -DZLIB_ROOT="$PREFIX"  $CMAKE_FLAGS . && make && make install) || die "Building taglib failed"
