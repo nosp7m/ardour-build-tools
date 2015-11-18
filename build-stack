@@ -282,7 +282,7 @@ done
 # the third form is required for libjpeg whose packaging and naming is totally inconsistent
 #    with normal practice
 #
-defmod 'xz' '5.0.7' "http://tukaani.org/xz/" 'bz2'
+defmod 'xz' '5.2.2' "http://tukaani.org/xz/" 'bz2'
 defmod 'tar' '1.27' "http://ftpmirror.gnu.org/tar/" 'bz2'
 defmod 'm4' '1.4.17' "http://ftpmirror.gnu.org/m4/" 'bz2'
 defmod 'autoconf' '2.69' "http://ftpmirror.gnu.org/autoconf/" 'xz'
