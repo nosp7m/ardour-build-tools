@@ -526,7 +526,8 @@ echo "using gcc : 4.7 : ${XPREFIX}-g++ :
 sed -i 's/^#pragma intrinsic.*$//' ${PREFIX}/include/boost/thread/win32/thread_primitives.hpp
 
 ################################################################################
-download ladspa.h http://www.ladspa.org/ladspa_sdk/ladspa.h.txt
+#download ladspa.h http://www.ladspa.org/ladspa_sdk/ladspa.h.txt
+download ladspa.h http://community.ardour.org/files/ladspa.h
 cp ${SRCDIR}/ladspa.h $PREFIX/include/ladspa.h
 ################################################################################
 
