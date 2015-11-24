@@ -359,6 +359,7 @@ defmod taglib 1.9.1 http://taglib.github.io/releases/ gz
 defmod vamp vamp-plugin-sdk 2.5 http://code.soundsoftware.ac.uk/attachments/download/690/ gz
 defmod rubberband 1.8.1 http://code.breakfastquay.com/attachments/download/34/ bz2
 defmod cppunit 1.13.2 http://dev-www.libreoffice.org/src/ gz
+defmod libsndfile libsndfile 1.0.26 http://www.mega-nerd.com/libsndfile/files/ gz
 
 if ! uname -a | grep --silent arwin ; then
     defmod util_linux util-linux 2.21 http://www.kernel.org/pub/linux/utils/util-linux/v2.21/ xz
@@ -367,7 +368,6 @@ fi
 # modified source : fetch tarballs from ardour.org
 
 defmod libsigcpp libsigc++ 2.2.10 http://ardour.org/files/deps/ bz2
-defmod libsndfile libsndfile 1.0.26 http://www.mega-nerd.com/libsndfile/files/ gz
 
 current_gtk_version='2.24.23'
 
@@ -1094,7 +1094,8 @@ basic_builder libvorbis
 if [ x$OSX != x ] ; then
     # sndfile-play incorrectly includes <Carbon.h> which no longer works on Lion
     tar xf $MOD_libsndfile_local_tarball \
-    && sed -i.bak 's/ examples regtest tests programs//' $MOD_libsndfile_unpacked/Makefile.in\
+    && sed -i.bak 's/ examples regtest tests programs//' $MOD_libsndfile_unpacked/Makefile.in \
+    && sed -i.bak 's/OSX_DARWIN_VERSION >= 1/1/' $MOD_libsndfile_unpacked/./src/macbinary3.c \
     && (set -e && cd $MOD_libsndfile_unpacked \
         && CFLAGS="$GLOBAL_CFLAGS -I/System/Library/Frameworks/Carbon.framework/Headers" \
            LDFLAGS="$GLOBAL_LDFLAGS -L$PREFIX/lib -lFLAC -lvorbis -logg" \
