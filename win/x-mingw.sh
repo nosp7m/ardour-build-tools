@@ -252,7 +252,7 @@ wq
 EOF
 autoconfbuild
 
-src libsndfile-1.0.25 tar.gz http://ardour.org/files/deps/libsndfile-1.0.25-ardour02.tar.gz -ardour02
+src libsndfile-1.0.26 tar.gz http://www.mega-nerd.com/libsndfile/files/libsndfile-1.0.26.tar.gz
 ed Makefile.in << EOF
 %s/ examples regtest tests programs//
 wq
