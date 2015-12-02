@@ -220,7 +220,7 @@ mkdir -p ${PREFIX}/lib
 mkdir -p ${PREFIX}/include
 cp -vf pthreadGC2.dll ${PREFIX}/bin/
 cp -vf libpthreadGC2.a ${PREFIX}/lib/libpthread.a
-cp -vf pthread.h sched.h ${PREFIX}/include
+cp -vf pthread.h sched.h semaphore.h ${PREFIX}/include
 
 src zlib-1.2.7 tar.gz ftp://ftp.simplesystems.org/pub/libpng/png/src/history/zlib/zlib-1.2.7.tar.gz
 make -fwin32/Makefile.gcc PREFIX=${XPREFIX}-
