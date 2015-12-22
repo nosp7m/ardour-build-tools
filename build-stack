@@ -20,6 +20,7 @@
 
 clean=
 printversions=
+overridepath=
 makespace=
 weakjack=
 parallel=2
@@ -263,6 +264,7 @@ while [ $# -gt 0 ] ; do
         --target) target_mods="$target_mods $1"; shift ;;
         --tarballs) GTK_DOC_MODE="--enable-gtk-doc"; shift ;;
         --dump*) printversions=1; shift ;;
+        --overridepath) overridepath=1; shift ;;
         -j*) parallel=`echo $1 | sed 's/-j//'` ; shift ;;
         --osx-target*) OSX_TARGET=`echo $1 | sed 's/--osx-target=//'` ; shift ;;
         *) echo "Unknown argument $1" ; exit 1 ;;
@@ -303,7 +305,7 @@ defmod 'expat' '2.1.0' 'http://prdownloads.sourceforge.net/expat/' 'gz'
 defmod 'libxml2' '2.9.2' 'ftp://xmlsoft.org/libxslt/' 'gz'
 defmod 'libxslt' '1.1.28' 'ftp://xmlsoft.org/libxslt/' 'gz'
 defmod 'tiff' '4.0.3' 'ftp://ftp.remotesensing.org/pub/libtiff/' 'gz'
-defmod 'libpng' '1.6.18' 'https://downloads.sourceforge.net/project/libpng/libpng16/1.6.18/' 'xz'
+defmod 'libpng' '1.6.19' 'https://downloads.sourceforge.net/project/libpng/libpng16/1.6.19/' 'xz'
 defmod 'jpeg' 'jpegsrc.v9a' '' 'http://www.ijg.org/files/' 'gz' 'jpeg-9a'
 defmod 'makemaker' 'ExtUtils-MakeMaker' '6.64' 'http://search.cpan.org/CPAN/authors/id/M/MS/MSCHWERN/' 'gz'
 defmod 'xmlparser' 'XML-Parser' '2.41' 'http://search.cpan.org/CPAN/authors/id/T/TO/TODDR/' 'gz'
@@ -313,7 +315,7 @@ defmod 'atk' '2.14.0' 'http://ftp.gnome.org/pub/GNOME/sources/atk/2.14/' 'xz'
 defmod 'gnomecommon' 'gnome-common' '2.34.0' 'http://ftp.acc.umu.se/pub/gnome/sources/gnome-common/2.34/' 'bz2'
 defmod 'gtkdoc' 'gtk-doc' '1.21' 'http://ftp.gnome.org/pub/GNOME/sources/gtk-doc/1.21/' 'xz'
 defmod 'gnomedocutils' 'gnome-doc-utils' '0.20.10' 'http://ftp.acc.umu.se/pub/gnome/sources/gnome-doc-utils/0.20/' 'xz'
-defmod 'pixman' '0.32.6' 'http://cgit.freedesktop.org/pixman/snapshot/' 'gz'
+defmod 'pixman' '0.33.6' 'http://cgit.freedesktop.org/pixman/snapshot/' 'gz'
 defmod 'libffi' '3.1' 'ftp://sourceware.org/pub/libffi/' 'gz'
 defmod 'freetype' '2.5.3' 'http://downloads.sourceforge.net/project/freetype/freetype2/2.5.3/' 'bz2'
 defmod 'fontconfig' '2.11.1' 'http://www.freedesktop.org/software/fontconfig/release/' 'bz2'
@@ -395,7 +397,12 @@ fi
 
 mkdir -p $PREFIX
 export MAKEFLAGS=-j$parallel
-export PATH=$HOME/bin:$PREFIX/bin:$PATH
+
+if test -n "$overridepath"; then
+	export PATH=$HOME/bin:$PREFIX/bin:/usr/local/git/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+else
+	export PATH=$HOME/bin:$PREFIX/bin:$PATH
+fi
 
 if uname -a | grep --silent arwin ; then
 	export PKG_CONFIG_PATH=$PREFIX/lib/pkgconfig
@@ -464,9 +471,6 @@ if uname -a | grep --silent arwin ; then
             ;;
 
         elcapitan)
-            GLOBAL_CFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1010 -mmacosx-version-min=10.10 $GLOBAL_CFLAGS"
-            GLOBAL_CXXFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1010 -mmacosx-version-min=10.10 $GLOBAL_CXXFLAGS"
-            GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS"
             ;;
 
         i386)
@@ -694,6 +698,7 @@ basic_builder libxslt
 # hackety-frakkin-hack ....
 # we need to force xsltproc to never rely on network access during this build, so we have to hack up
 # a script to do this
+if test -f $PREFIX/bin/xsltproc; then
 if ! file $PREFIX/bin/xsltproc | grep --silent "POSIX shell script"; then
         mv $PREFIX/bin/xsltproc $PREFIX/bin/xsltproc.bin
         cat <<EOF >$PREFIX/bin/xsltproc
@@ -701,6 +706,7 @@ if ! file $PREFIX/bin/xsltproc | grep --silent "POSIX shell script"; then
 exec xsltproc.bin --nonet "\$@"
 EOF
         chmod a+x $PREFIX/bin/xsltproc
+fi
 fi
 # now returning you to some semblance of sanity ...
 
