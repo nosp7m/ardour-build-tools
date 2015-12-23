@@ -305,7 +305,7 @@ defmod 'expat' '2.1.0' 'http://prdownloads.sourceforge.net/expat/' 'gz'
 defmod 'libxml2' '2.9.2' 'ftp://xmlsoft.org/libxslt/' 'gz'
 defmod 'libxslt' '1.1.28' 'ftp://xmlsoft.org/libxslt/' 'gz'
 defmod 'tiff' '4.0.3' 'ftp://ftp.remotesensing.org/pub/libtiff/' 'gz'
-defmod 'libpng' '1.6.19' 'https://downloads.sourceforge.net/project/libpng/libpng16/1.6.19/' 'xz'
+defmod 'libpng' '1.6.19' 'http://downloads.sourceforge.net/project/libpng/libpng16/1.6.19/' 'xz'
 defmod 'jpeg' 'jpegsrc.v9a' '' 'http://www.ijg.org/files/' 'gz' 'jpeg-9a'
 defmod 'makemaker' 'ExtUtils-MakeMaker' '6.64' 'http://search.cpan.org/CPAN/authors/id/M/MS/MSCHWERN/' 'gz'
 defmod 'xmlparser' 'XML-Parser' '2.41' 'http://search.cpan.org/CPAN/authors/id/T/TO/TODDR/' 'gz'
@@ -870,7 +870,22 @@ if [ "$OSX_TARGET" != "ppc" ]; then
     ) || die
 fi
 
-tar xf $MOD_pixman_local_tarball && (cd $MOD_pixman_unpacked && CFLAGS=$GLOBAL_CFLAGS LDFLAGS="$GLOBAL_LDFLAGS" sh ./autogen.sh --prefix=$PREFIX && make && make install) || die "pixman build failed"
+if [ "$OSX_TARGET" != "ppc" ]; then
+	tar xf $MOD_pixman_local_tarball && (
+	cd $MOD_pixman_unpacked \
+		sed -i.bak 's/vector unsigned int tmp/vector unsigned int tmp[4]/g' ./pixman/pixman-vmx.c \
+		&& CFLAGS=$GLOBAL_CFLAGS LDFLAGS="$GLOBAL_LDFLAGS" sh ./autogen.sh --prefix=$PREFIX \
+		&& make \
+		&& make install \
+		) || die "pixman build failed"
+else
+	tar xf $MOD_pixman_local_tarball && (
+	cd $MOD_pixman_unpacked \
+		&& CFLAGS=$GLOBAL_CFLAGS LDFLAGS="$GLOBAL_LDFLAGS" sh ./autogen.sh --prefix=$PREFIX \
+		&& make \
+		&& make install \
+		) || die "pixman build failed"
+fi
 
 if [ x$OSX = x ] ; then
     freetype_bytecode_patch=$this_script_dir/misc-patches/freetype-bytecode.patch
