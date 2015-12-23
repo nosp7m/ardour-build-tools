@@ -878,13 +878,15 @@ fi
 
 if [ "$OSX_TARGET" = "ppc" ]; then
 	tar xf $MOD_pixman_local_tarball && (
+	echo "=== pixman ppc"
 	cd $MOD_pixman_unpacked \
-		sed -i.bak 's/vector unsigned int tmp/vector unsigned int tmp[4]/g' ./pixman/pixman-vmx.c \
+		&& sed -i.bak 's/vector unsigned int tmp/unsigned int tmp[4]/g' pixman/pixman-vmx.c \
 		&& CFLAGS=$GLOBAL_CFLAGS LDFLAGS="$GLOBAL_LDFLAGS" sh ./autogen.sh --prefix=$PREFIX \
 		&& make \
 		&& make install \
 		) || die "pixman build failed"
 else
+	echo "=== pixman"
 	tar xf $MOD_pixman_local_tarball && (
 	cd $MOD_pixman_unpacked \
 		&& CFLAGS=$GLOBAL_CFLAGS LDFLAGS="$GLOBAL_LDFLAGS" sh ./autogen.sh --prefix=$PREFIX \
