@@ -246,6 +246,12 @@ if uname -a | grep --silent arwin ; then
             GLOBAL_CPPFLAGS="$GLOBAL_CPPFLAGS -Wno-error=unused-command-line-argument"
             GLOBAL_CFLAGS="$GLOBAL_CFLAGS -Wno-error=unused-command-line-argument"
             ;;
+        elcapitan)
+            GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS --stdlib=libc++"
+            GLOBAL_CXXFLAGS="$GLOBAL_CXXFLAGS --stdlib=libc++ -Wno-error=unused-command-line-argument"
+            GLOBAL_CPPFLAGS="$GLOBAL_CPPFLAGS -Wno-error=unused-command-line-argument"
+            GLOBAL_CFLAGS="$GLOBAL_CFLAGS -Wno-error=unused-command-line-argument"
+            ;;
     esac
     
     # Set default target to host
@@ -870,7 +876,7 @@ if [ "$OSX_TARGET" != "ppc" ]; then
     ) || die
 fi
 
-if [ "$OSX_TARGET" != "ppc" ]; then
+if [ "$OSX_TARGET" = "ppc" ]; then
 	tar xf $MOD_pixman_local_tarball && (
 	cd $MOD_pixman_unpacked \
 		sed -i.bak 's/vector unsigned int tmp/vector unsigned int tmp[4]/g' ./pixman/pixman-vmx.c \
