@@ -429,10 +429,10 @@ autoconfbuild
 src gtkmm-2.24.4 tar.xz http://ftp.acc.umu.se/pub/GNOME/sources/gtkmm/2.24/gtkmm-2.24.4.tar.xz
 autoconfbuild
 
-src fftw-3.3.5+git119aa4c tar.gz http://robin.linuxaudio.org/ladsvn/fftw-3.3.5+git119aa4c.tar.gz
-autoconfbuild --enable-single --enable-float --enable-sse --with-our-malloc --enable-avx --disable-mpi --enable-threads --with-combined-threads
+src fftw-2.3.5+git119aa4c tar.gz http://robin.linuxaudio.org/ladsvn/fftw-3.3.5+git119aa4c.tar.gz
+autoconfbuild --enable-single --enable-float --enable-sse --with-our-malloc --enable-avx --disable-mpi --enable-threads --with-combined-threads --disable-static --enable-shared
 make clean
-autoconfbuild --enable-type-prefix --with-our-malloc --enable-avx --disable-mpi --enable-threads --with-combined-threads
+autoconfbuild --enable-type-prefix --with-our-malloc --enable-avx --disable-mpi --enable-threads --with-combined-threads --disable-static --enable-shared
 
 #download fftw-git-119aa4c4a.tar.gz https://github.com/FFTW/fftw3/archive/119aa4c4a893f32dfd837a84fac9453b6dae6680.tar.gz
 #cd ${BUILDD}
