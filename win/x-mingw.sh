@@ -364,6 +364,41 @@ patch -p1 << EOF
        *ksymp = GDK_KP_Multiply; break;
      case VK_ADD:
 EOF
+
+# current-gtk-patches/gtk-treeview.patch
+patch -p1 << EOF
+--- a/gtk/gtktreeview.c	2016-06-29 21:43:47.387836880 +0200
++++ b/gtk/gtktreeview.c	2016-06-29 21:44:32.674038251 +0200
+@@ -2559,6 +2559,7 @@
+   gint horizontal_separator;
+   gboolean path_is_selectable;
+   gboolean rtl;
++  gboolean edits_allowed;
+ 
+   rtl = (gtk_widget_get_direction (widget) == GTK_TEXT_DIR_RTL);
+   gtk_tree_view_stop_editing (tree_view, FALSE);
+@@ -2698,9 +2699,17 @@
+ 
+       tree_view->priv->focus_column = column;
+ 
++      /* ARDOUR HACK */
++
++      if (g_object_get_data (G_OBJECT(tree_view), "mouse-edits-require-mod1")) {
++             edits_allowed = (event->state & GDK_MOD1_MASK);
++      } else {
++             /* regular GTK design: do edits if none of the default modifiers are active */
++             edits_allowed = !(event->state & gtk_accelerator_get_default_mod_mask ());
++      }
++
+       /* decide if we edit */
+-      if (event->type == GDK_BUTTON_PRESS && event->button == 1 &&
+-	  !(event->state & gtk_accelerator_get_default_mod_mask ()))
++      if (event->type == GDK_BUTTON_PRESS && event->button == 1 && edits_allowed)
+ 	{
+ 	  GtkTreePath *anchor;
+ 	  GtkTreeIter iter;
+EOF
+
 autoconfconf --disable-rebuilds # --disable-modules
 if test "$WARCH" = "w64"; then
 make -n || true
