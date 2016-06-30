@@ -418,7 +418,7 @@ export COMMONPROGRAMFILES="%COMMONPROGRAMFILES%"
 
 #src serd-0.20.0 tar.bz2 http://download.drobilla.net/serd-0.20.0.tar.bz2
 #svnco http://svn.drobilla.net/serd/trunk/ serd-svn -r485
-src serd-0.22.3 tar.bz2 http://ardour.org/files/dep/serd-0.22.3-g8f7cac4.tar.bz2 -g8f7cac4
+src serd-0.22.3 tar.bz2 http://ardour.org/files/deps/serd-0.22.3-g8f7cac4.tar.bz2 -g8f7cac4
 wafbuild
 
 #src sord-0.12.2 tar.bz2 http://download.drobilla.net/sord-0.12.2.tar.bz2
