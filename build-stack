@@ -358,7 +358,7 @@ defmod setuptools 6.1 http://pypi.python.org/packages/source/s/setuptools/ gz
 defmod isodate 0.5.0 http://pypi.python.org/packages/source/i/isodate/ gz
 defmod pcre 8.36 http://downloads.sourceforge.net/project/pcre/pcre/8.36/ bz2
 defmod lv2 1.12.0 http://lv2plug.in/spec/ bz2
-defmod serd serd 0.22.3-g8f7cac4 http://ardour.org/files/deps/ bz2 serd-0.22.3
+defmod serd serd 0.22.3-gc7715b8 http://ardour.org/files/deps/ bz2 serd-0.22.3
 defmod sord sord 0.15.1-g2843ab1 http://ardour.org/files/deps/ bz2 sord-0.15.1
 defmod sratom sratom 0.4.9-gf205d62 http://ardour.org/files/deps/ bz2 sratom-0.4.9
 defmod lilv lilv 0.22.1-g4a1e47e http://ardour.org/files/deps/ bz2 lilv-0.22.1
