@@ -423,16 +423,16 @@ wafbuild
 
 #src sord-0.12.2 tar.bz2 http://download.drobilla.net/sord-0.12.2.tar.bz2
 #svnco http://svn.drobilla.net/sord/trunk/ sord-svn -r321
-src sord-0.15.1 tar.bz2 http://ardour.org/files/deps/sord-0.15.1-g2843ab1.tar.bz2 -g2843ab1
+src sord-0.15.1 tar.bz2 http://ardour.org/files/deps/sord-0.15.1-gdc58934.tar.bz2 -gdc58934
 wafbuild --no-utils
 
 #src sratom-0.4.6 tar.bz2 http://download.drobilla.net/sratom-0.4.6.tar.bz2
 #svnco http://svn.drobilla.net/lad/trunk/sratom/ sratom-svn -r5523
-src sratom-0.4.9 tar.bz2 http://ardour.org/files/deps/sratom-0.4.9-gf205d62.tar.bz2 -gf205d62
+src sratom-0.4.9 tar.bz2 http://ardour.org/files/deps/sratom-0.4.9-g9b5d979.tar.bz2 -g9b5d979
 wafbuild
 
 #src lilv-0.20.0 tar.bz2 http://download.drobilla.net/lilv-0.20.0.tar.bz2
-src lilv-0.22.1 tar.bz2 http://ardour.org/files/deps/lilv-0.22.1-g4a1e47e.tar.bz2 -g4a1e47e
+src lilv-0.22.1 tar.bz2 http://ardour.org/files/deps/lilv-0.22.1-g23293be.tar.bz2 -g23293be
 wafbuild
 
 #src suil-0.8.2 tar.bz2 http://download.drobilla.net/suil-0.8.2.tar.bz2
