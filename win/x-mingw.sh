@@ -418,26 +418,26 @@ export COMMONPROGRAMFILES="%COMMONPROGRAMFILES%"
 
 #src serd-0.20.0 tar.bz2 http://download.drobilla.net/serd-0.20.0.tar.bz2
 #svnco http://svn.drobilla.net/serd/trunk/ serd-svn -r485
-src serd-0.22.3 tar.bz2 http://ardour.org/files/deps/serd-0.22.3-gc7715b8.tar.bz2 -gc7715b8
+src serd-0.23.0 tar.bz2 http://ardour.org/files/deps/serd-0.23.0-gafa1aa8.tar.bz2 -gafa1aa8
 wafbuild
 
 #src sord-0.12.2 tar.bz2 http://download.drobilla.net/sord-0.12.2.tar.bz2
 #svnco http://svn.drobilla.net/sord/trunk/ sord-svn -r321
-src sord-0.15.1 tar.bz2 http://ardour.org/files/deps/sord-0.15.1-gdc58934.tar.bz2 -gdc58934
+src sord-0.15.1 tar.bz2 http://ardour.org/files/deps/sord-0.15.1-gb1d631e.tar.bz2 -gb1d631e
 wafbuild --no-utils
 
 #src sratom-0.4.6 tar.bz2 http://download.drobilla.net/sratom-0.4.6.tar.bz2
 #svnco http://svn.drobilla.net/lad/trunk/sratom/ sratom-svn -r5523
-src sratom-0.4.9 tar.bz2 http://ardour.org/files/deps/sratom-0.4.9-g9b5d979.tar.bz2 -g9b5d979
+src sratom-0.4.10 tar.bz2 http://ardour.org/files/deps/sratom-0.4.10-gd75e983.tar.bz2 -gd75e983
 wafbuild
 
 #src lilv-0.20.0 tar.bz2 http://download.drobilla.net/lilv-0.20.0.tar.bz2
-src lilv-0.22.1 tar.bz2 http://ardour.org/files/deps/lilv-0.22.1-g23293be.tar.bz2 -g23293be
+src lilv-0.22.1 tar.bz2 http://ardour.org/files/deps/lilv-0.22.1-gd92e316.tar.bz2 -gd92e316
 wafbuild
 
 #src suil-0.8.2 tar.bz2 http://download.drobilla.net/suil-0.8.2.tar.bz2
 #svnco http://svn.drobilla.net/lad/trunk/suil/ suil-svn
-src suil-0.8.3 tar.bz2 http://ardour.org/files/deps/suil-0.8.3-g57a850c.tar.bz2 -g57a850c
+src suil-0.8.3 tar.bz2 http://ardour.org/files/deps/suil-0.8.3-g55e26b7.tar.bz2 -g55e26b7
 
 wafbuild
 
