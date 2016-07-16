@@ -1170,13 +1170,11 @@ tar xf $MOD_aubio_local_tarball &&
      && make && MAKEFLAGS=-j1 make install\
     ) || die "aubio build failed"
 
-if [ x$OSX != x ] ; then
-	# fails to download python dependencies during build since 2016-7-16 on OSX 10.6 (python 2.6.1)
-	# says it needs setuptool > version 18 -- we install 6.1 below :)
-	# what was this needed for anyway?
-tar xf $MOD_rdflib_local_tarball && \
-    (cd $MOD_rdflib_unpacked && unset MACOSX_DEPLOYMENT_TARGET && python ./setup.py build && python ./setup.py install --prefix=$PREFIX) || die "rdflib build failed"
-fi
+# fails to download python dependencies during build since 2016-7-16 on OSX 10.6 (python 2.6.1)
+# says it needs setuptool > version 18 -- we install 6.1 below :)
+# what was this needed for anyway?
+#tar xf $MOD_rdflib_local_tarball && \
+#    (cd $MOD_rdflib_unpacked && unset MACOSX_DEPLOYMENT_TARGET && python ./setup.py build && python ./setup.py install --prefix=$PREFIX) || die "rdflib build failed"
 tar xf $MOD_setuptools_local_tarball && \
     (cd $MOD_setuptools_unpacked && unset MACOSX_DEPLOYMENT_TARGET && python ./setup.py build && python ./setup.py install --prefix=$PREFIX) || die "setuptools build failed"
 tar xf $MOD_isodate_local_tarball && \
