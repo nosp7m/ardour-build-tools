@@ -444,7 +444,7 @@ wafbuild
 unset COMMONPROGRAMFILES
 
 src curl-7.38.0 tar.bz2 http://curl.haxx.se/download/curl-7.38.0.tar.bz2
-autoconfbuild
+autoconfbuild --with-winssl
 
 src libsigc++-2.4.0 tar.xz http://ftp.gnome.org/pub/GNOME/sources/libsigc++/2.4/libsigc++-2.4.0.tar.xz
 autoconfbuild
