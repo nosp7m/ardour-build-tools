@@ -1009,16 +1009,16 @@ else
 	tar xf $MOD_nss_local_tarball && \
 		(
 	if uname -m | grep --silent x86_64 ; then
-		NSS64=1
+		NSS64=USE_64=1
 	else
-		NSS64=0
+		NSS64=
 	fi
 	set -e
 	cd $MOD_nss_unpacked
 	cd nss
 	sed -i.bak "s%DSO_LDOPTS\t\t= %DSO_LDOPTS\t\t= -L$PREFIX/lib/ %" coreconf/Linux.mk
 	MAKEFLAGS=-j1 XCFLAGS="-I${PREFIX}/include/" \
-		make nss_build_all BUILD_OPT=1 USE_64=$NSS64 NSDISTMODE=copy
+		make nss_build_all BUILD_OPT=1 $NSS64 NSDISTMODE=copy
 	cp -L ../dist/*.OBJ/lib/*.so $PREFIX/lib/
 	cp -L ../dist/*.OBJ/lib/*.a $PREFIX/lib/
 	cp -r ../dist/*.OBJ/include $PREFIX/include/nss3
