@@ -261,6 +261,7 @@ fi
 # parse options
 while [ $# -gt 0 ] ; do
     case $1 in
+        --checkurls) CHECKURLS=1 ; shift ;;
         --clean*) clean=1 ; shift ;;
         --space*) makespace=1 ; shift ;;
         --weakjack*) weakjack=1 ; shift ;;
@@ -387,6 +388,19 @@ if uname -a | grep --silent arwin ; then
     defmod gtk gtk+ "$current_gtk_version-quartz-ardour$current_gtk_ardour_patch_level" http://ardour.org/files/deps/ bz2 "gtk+-$current_gtk_version"
 else
     defmod gtk gtk+ "$current_gtk_version-x11-ardour$current_gtk_ardour_patch_level" http://ardour.org/files/deps/ bz2 "gtk+-$current_gtk_version"
+fi
+
+################################################################################
+
+if test -n "$CHECKURLS"; then
+	echo "Testing download URLs.."
+	for m in $MODS ; do
+		echo -n "$m "
+		eval "curl --output /dev/null --silent --fail -r 0-1024 \$MOD_${m}_url || die \"downloading $m failed\""
+		echo
+	done
+	echo "Done."
+	exit
 fi
 
 ################################################################################
@@ -552,7 +566,7 @@ else
 		if test -n "`which mawk`"; then
 			export AWK=`which mawk`
 			mkdir -p $PREFIX/bin
-			ln -s `which mawk` $PREFIX/bin/awk
+			ln -s `which mawk` $PREFIX/bin/awk || true
 		fi
 
 		# we need libxcb, xcb-shm etc from the OS.
