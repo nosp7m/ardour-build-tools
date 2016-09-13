@@ -872,7 +872,7 @@ EOF
 fi
 
 (
-GLOBAL_CONF="$GLOBAL_CONF --disable-bsdtar --disable-bsdcat --disable-bsdcpio" \
+GLOBAL_CONF="$GLOBAL_CONF --disable-bsdtar --disable-bsdcat --disable-bsdcpio --without-openssl" \
 basic_builder libarchive
 ) || die
 

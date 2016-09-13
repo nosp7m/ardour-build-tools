@@ -296,8 +296,8 @@ wq
 EOF
 autoconfbuild --enable-libxml2
 
-download libarchive-3.2.1.tar.gz http://www.libarchive.org/downloads/libarchive-3.2.1.tar.gz
-autoconfbuild --disable-bsdtar --disable-bsdcat --disable-bsdcpio
+src libarchive-3.2.1 tar.gz http://www.libarchive.org/downloads/libarchive-3.2.1.tar.gz
+autoconfbuild --disable-bsdtar --disable-bsdcat --disable-bsdcpio --without-openssl
 
 src pixman-0.32.6 tar.gz http://cgit.freedesktop.org/pixman/snapshot/pixman-0.32.6.tar.gz
 ./autogen.sh
