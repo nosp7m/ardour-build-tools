@@ -208,6 +208,8 @@ cd "$PREFIX"
 tar xf ${SRCDIR}/jack_win3264.tar.xz
 "$PREFIX"/update_pc_prefix.sh ${WARCH}
 
+download xz-5.2.2.tar.bz2 http://tukaani.org/xz/xz-5.2.2.tar.bz2
+autoconfbuild
 
 download pthreads-w32-2-9-1-release.tar.gz ftp://sourceware.org/pub/pthreads-win32/pthreads-w32-2-9-1-release.tar.gz
 cd ${BUILDD}
@@ -293,6 +295,9 @@ ed Makefile.in << EOF
 wq
 EOF
 autoconfbuild --enable-libxml2
+
+download libarchive-3.2.1.tar.gz http://www.libarchive.org/downloads/libarchive-3.2.1.tar.gz
+autoconfbuild --disable-bsdtar --disable-bsdcat --disable-bsdcpio
 
 src pixman-0.32.6 tar.gz http://cgit.freedesktop.org/pixman/snapshot/pixman-0.32.6.tar.gz
 ./autogen.sh

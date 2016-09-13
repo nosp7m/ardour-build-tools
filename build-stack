@@ -294,6 +294,7 @@ done
 #
 defmod 'xz' '5.2.2' "http://tukaani.org/xz/" 'bz2'
 defmod 'tar' '1.27' "http://ftpmirror.gnu.org/tar/" 'bz2'
+defmod 'libarchive' '3.2.1' "http://www.libarchive.org/downloads/" 'gz'
 defmod 'm4' '1.4.17' "http://ftpmirror.gnu.org/m4/" 'bz2'
 defmod 'autoconf' '2.69' "http://ftpmirror.gnu.org/autoconf/" 'xz'
 defmod 'automake' '1.14.1' "http://ftpmirror.gnu.org/automake/" 'gz'
@@ -869,6 +870,11 @@ exec arch -ppc $PYEXE "\$@"
 EOF
     chmod +x $PREFIX/bin/python
 fi
+
+(
+GLOBAL_CONF="$GLOBAL_CONF --disable-bsdtar --disable-bsdcat --disable-bsdcpio" \
+basic_builder libarchive
+) || die
 
 basic_builder itstool
 (
