@@ -208,7 +208,7 @@ cd "$PREFIX"
 tar xf ${SRCDIR}/jack_win3264.tar.xz
 "$PREFIX"/update_pc_prefix.sh ${WARCH}
 
-download xz-5.2.2.tar.bz2 http://tukaani.org/xz/xz-5.2.2.tar.bz2
+src xz-5.2.2.tar.bz2 http://tukaani.org/xz/xz-5.2.2.tar.bz2
 autoconfbuild
 
 download pthreads-w32-2-9-1-release.tar.gz ftp://sourceware.org/pub/pthreads-win32/pthreads-w32-2-9-1-release.tar.gz
