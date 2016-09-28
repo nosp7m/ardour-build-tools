@@ -1262,7 +1262,10 @@ tar xf $MOD_LRDF_local_tarball && \
 
 basic_builder pcre
 
-basic_builder libusb
+(
+  MAKEFLAGS= \
+  basic_builder libusb
+)
 
 (
 unset MACOSX_DEPLOYMENT_TARGET
