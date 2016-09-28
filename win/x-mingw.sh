@@ -608,6 +608,12 @@ ed $PREFIX/lib/pkgconfig/aubio.pc << EOF
 wq
 EOF
 
+################################################################################
+src libusb-1.0.20 tar.bz2 http://downloads.sourceforge.net/project/libusb/libusb-1.0/libusb-1.0.20/libusb-1.0.20.tar.bz2
+autoconfbuild
+
+################################################################################
+# alternative: https://github.com/chriskohlhoff/asio
 rm -f ${PREFIX}/include/pa_asio.h ${PREFIX}/include/portaudio.h ${PREFIX}/include/asio.h
 if test ! -d ${SRCDIR}/soundfind.git.reference; then
 	git clone --mirror git://github.com/aardvarkk/soundfind.git ${SRCDIR}/soundfind.git.reference
