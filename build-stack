@@ -1263,7 +1263,6 @@ tar xf $MOD_LRDF_local_tarball && \
 basic_builder pcre
 
 if [ x$OSX != x ] ; then
-(
   MAKEFLAGS= \
   basic_builder libusb
 else
