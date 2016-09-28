@@ -1262,10 +1262,17 @@ tar xf $MOD_LRDF_local_tarball && \
 
 basic_builder pcre
 
+if [ x$OSX != x ] ; then
 (
   MAKEFLAGS= \
   basic_builder libusb
-)
+else
+(
+  MAKEFLAGS= \
+  GLOBAL_CONF="$GLOBAL_CONF --disable-udev" \
+  basic_builder libusb
+) || die
+fi
 
 (
 unset MACOSX_DEPLOYMENT_TARGET
