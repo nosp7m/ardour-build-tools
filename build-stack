@@ -384,7 +384,7 @@ fi
 defmod libsigcpp libsigc++ 2.2.10 http://ardour.org/files/deps/ bz2
 
 current_gtk_version='2.24.23'
-current_gtk_ardour_patch_level=3
+current_gtk_ardour_patch_level=4
 
 if uname -a | grep --silent arwin ; then
     defmod gtk gtk+ "$current_gtk_version-quartz-ardour$current_gtk_ardour_patch_level" http://ardour.org/files/deps/ bz2 "gtk+-$current_gtk_version"
