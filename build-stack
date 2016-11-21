@@ -366,7 +366,7 @@ defmod sratom sratom 0.4.10-gd75e983 http://ardour.org/files/deps/ bz2 sratom-0.
 defmod lilv lilv 0.22.1-gd92e316 http://ardour.org/files/deps/ bz2 lilv-0.22.1
 defmod suil suil 0.8.3-g55e26b7 http://ardour.org/files/deps/ bz2 suil-0.8.3
 defmod curl 7.38.0 http://curl.haxx.se/download/ bz2
-defmod taglib 1.9.1 http://taglib.github.io/releases/ gz
+defmod taglib 1.11.1 http://taglib.github.io/releases/ gz
 defmod vamp vamp-plugin-sdk 2.5 http://code.soundsoftware.ac.uk/attachments/download/690/ gz
 defmod rubberband 1.8.1 http://code.breakfastquay.com/attachments/download/34/ bz2
 defmod cppunit 1.13.2 http://dev-www.libreoffice.org/src/ gz
