@@ -500,6 +500,7 @@ set(CMAKE_RC_COMPILER ${XPREFIX}-windres)
 .
 wq
 EOF
+sed -i 's/\~ListPrivate/virtual ~ListPrivate/' taglib/toolkit/tlist.tcc
 rm -rf build/
 mkdir build && cd build
 	cmake \

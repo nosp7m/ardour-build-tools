@@ -1331,7 +1331,7 @@ if test "$(id -u)" = "0" -a -n "`which dpkg`" ; then
 fi
 
 # work around duplicate symbols on OSX with flat namespace. e.g. NI Maschine2 has a "StringPrivate" too.
-(tar xf $MOD_taglib_local_tarball && cd $MOD_taglib_unpacked && find . -type f -exec sed -i.bak 's/StringPrivate/MyPrivateString/g' {} \; && cmake -DCMAKE_INSTALL_PREFIX=$PREFIX -DCMAKE_RELEASE_TYPE=Release -DCMAKE_C_FLAGS="$GLOBAL_CFLAGS -I${PREFIX}/include/" -DCMAKE_CXX_FLAGS="$GLOBAL_CXXFLAGS -I${PREFIX}/include/" -DCMAKE_LINKER_FLAGS="$GLOBAL_LDFLAGS -L ${PREFIX}/lib/" -DZLIB_ROOT="$PREFIX"  $CMAKE_FLAGS . && make && make install) || die "Building taglib failed"
+(tar xf $MOD_taglib_local_tarball && cd $MOD_taglib_unpacked && sed -i.bak 's/\~ListPrivate/virtual ~ListPrivate/' taglib/toolkit/tlist.tcc && find . -type f -exec sed -i.bak 's/StringPrivate/MyPrivateString/g' {} \; && cmake -DCMAKE_INSTALL_PREFIX=$PREFIX -DCMAKE_RELEASE_TYPE=Release -DCMAKE_C_FLAGS="$GLOBAL_CFLAGS -I${PREFIX}/include/" -DCMAKE_CXX_FLAGS="$GLOBAL_CXXFLAGS -I${PREFIX}/include/" -DCMAKE_LINKER_FLAGS="$GLOBAL_LDFLAGS -L ${PREFIX}/lib/" -DZLIB_ROOT="$PREFIX"  $CMAKE_FLAGS . && make && make install) || die "Building taglib failed"
 
 # VAMP and rubberband do not come with a portable build system, so we provide one using waf
 if ! built vamp ; then
