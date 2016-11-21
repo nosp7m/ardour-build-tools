@@ -490,7 +490,7 @@ autoconfbuild --enable-type-prefix --with-our-malloc --enable-avx --disable-mpi 
 #autoconfbuild --enable-type-prefix --with-our-malloc --enable-avx --disable-mpi --disable-doc --enable-threads --enable-maintainer-mode --enable-shared --with-combined-threads
 
 ################################################################################
-src taglib-1.11.1 tar.gz http://taglib.github.io/releases/taglib-1.11.1.tar.gz
+src taglib-1.9.1 tar.gz http://taglib.github.io/releases/taglib-1.9.1.tar.gz
 ed CMakeLists.txt << EOF
 0i
 set(CMAKE_SYSTEM_NAME Windows)
