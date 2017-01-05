@@ -359,7 +359,7 @@ gitmod LRDF 0.5.1-rg https://github.com/x42
 defmod setuptools 6.1 http://pypi.python.org/packages/source/s/setuptools/ gz
 defmod isodate 0.5.0 http://pypi.python.org/packages/source/i/isodate/ gz
 defmod pcre 8.36 http://downloads.sourceforge.net/project/pcre/pcre/8.36/ bz2
-defmod lv2 1.12.0 http://lv2plug.in/spec/ bz2
+defmod lv2 1.14.0 http://lv2plug.in/spec/ bz2
 defmod serd serd 0.24.0-gv0.24.0-2-g4c66006 http://ardour.org/files/deps/ bz2 serd-0.24.0
 defmod sord sord 0.16.0-gv0.16.0-3-gf522ced http://ardour.org/files/deps/ bz2 sord-0.16.0
 defmod sratom sratom 0.6.0-gv0.6.0 http://ardour.org/files/deps/ bz2 sratom-0.6.0
