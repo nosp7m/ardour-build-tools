@@ -360,11 +360,11 @@ defmod setuptools 6.1 http://pypi.python.org/packages/source/s/setuptools/ gz
 defmod isodate 0.5.0 http://pypi.python.org/packages/source/i/isodate/ gz
 defmod pcre 8.36 http://downloads.sourceforge.net/project/pcre/pcre/8.36/ bz2
 defmod lv2 1.12.0 http://lv2plug.in/spec/ bz2
-defmod serd serd 0.23.0-gafa1aa8 http://ardour.org/files/deps/ bz2 serd-0.23.0
-defmod sord sord 0.15.1-gb1d631e http://ardour.org/files/deps/ bz2 sord-0.15.1
-defmod sratom sratom 0.4.10-gd75e983 http://ardour.org/files/deps/ bz2 sratom-0.4.10
-defmod lilv lilv 0.22.1-gd92e316 http://ardour.org/files/deps/ bz2 lilv-0.22.1
-defmod suil suil 0.8.3-g55e26b7 http://ardour.org/files/deps/ bz2 suil-0.8.3
+defmod serd serd 0.24.0-gv0.24.0-2-g4c66006 http://ardour.org/files/deps/ bz2 serd-0.24.0
+defmod sord sord 0.16.0-gv0.16.0-3-gf522ced http://ardour.org/files/deps/ bz2 sord-0.16.0
+defmod sratom sratom 0.6.0-gv0.6.0 http://ardour.org/files/deps/ bz2 sratom-0.6.0
+defmod lilv lilv 0.24.2-gv0.24.2 http://ardour.org/files/deps/ bz2 lilv-0.24.2
+defmod suil suil 0.8.5-gv0.8.4-2-g96d838c http://ardour.org/files/deps/ bz2 suil-0.8.5
 defmod curl 7.38.0 http://curl.haxx.se/download/ bz2
 defmod taglib 1.9.1 http://taglib.github.io/releases/ gz
 defmod vamp vamp-plugin-sdk 2.5 http://code.soundsoftware.ac.uk/attachments/download/690/ gz
