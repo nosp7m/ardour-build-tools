@@ -121,6 +121,12 @@ export PKG_CONFIG_PATH=${PREFIX}/lib/pkgconfig
 export PREFIX
 export SRCDIR
 
+
+### WORK-AROUND -- wrongly cached file(s) -- 2017-01-06
+rm -f ${SRCDIR}/lv2-1.14.0.tar.bz2 # downloaded 1.12 as 1.14  due to typo
+###
+
+
 #Note: at some point using mingw's version of pkg-config may become
 # relevant. right now. It's the opposite: default *mingw*-pkg-config is
 # broken On Ubuntu 14.04.
@@ -416,8 +422,8 @@ make && make install
 dpkg -P libglib2.0-dev libpcre3-dev || true
 ################################################################################
 
-src lv2-1.14.0 tar.bz2 http://lv2plug.in/spec/lv2-1.12.0.tar.bz2
-wafbuild --no-plugins
+src lv2-1.14.0 tar.bz2 http://lv2plug.in/spec/lv2-1.14.0.tar.bz2
+wafbuild --no-plugins --copy-headers --lv2dir=$PREFIX/lib/lv2
 
 # work around http://dev.drobilla.net/ticket/998
 export COMMONPROGRAMFILES="%COMMONPROGRAMFILES%"

@@ -1279,7 +1279,7 @@ fi
 
 (
 unset MACOSX_DEPLOYMENT_TARGET
-waf_builder lv2 --no-plugins --copy-headers
+waf_builder lv2 --no-plugins --copy-headers --lv2dir=$PREFIX/lib/lv2
 ) || die
 
 
