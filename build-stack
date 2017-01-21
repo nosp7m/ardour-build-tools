@@ -379,9 +379,7 @@ if ! uname -a | grep --silent arwin ; then
     defmod nsspem nss-pem-1.0.2 '' http://ardour.org/files/deps/ xz
 fi
 
-# modified source : fetch tarballs from ardour.org
-
-defmod libsigcpp libsigc++ 2.2.10 http://ardour.org/files/deps/ bz2
+defmod libsigcpp libsigc++ 2.10.0 http://ftp.gnome.org/pub/GNOME/sources/libsigc++/2.10/ xz
 
 current_gtk_version='2.24.23'
 current_gtk_ardour_patch_level=5
