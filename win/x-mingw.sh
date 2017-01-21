@@ -456,10 +456,10 @@ autoconfbuild --with-winssl
 src libsigc++-2.4.1 tar.xz http://ftp.gnome.org/pub/GNOME/sources/libsigc++/2.10/libsigc++-2.4.1.tar.xz
 autoconfbuild
 
-src glibmm-2.48.0 tar.xz http://ftp.gnome.org/pub/GNOME/sources/glibmm/2.48/glibmm-2.48.0.tar.xz
+src glibmm-2.42.0 tar.xz http://ftp.gnome.org/pub/GNOME/sources/glibmm/2.42/glibmm-2.42.0.tar.xz
 autoconfbuild
 
-src cairomm-1.11.2 tar.gz http://cairographics.org/releases/cairomm-1.11.2.tar.gz
+src cairomm-1.12.2 tar.gz http://cairographics.org/releases/cairomm-1.12.2.tar.gz
 autoconfbuild
 
 src pangomm-2.40.1 tar.xz http://ftp.acc.umu.se/pub/gnome/sources/pangomm/2.40/pangomm-2.40.1.tar.xz
