@@ -326,7 +326,7 @@ apt-get -y install python gettext libglib2.0-dev # /usr/bin/msgfmt , genmarshall
 #NB. we could apt-get install wine instead and run the exe files in $PREFIX/bin
 ################################################################################
 
-src glib-2.42.0 tar.xz  http://ftp.gnome.org/pub/gnome/sources/glib/2.42/glib-2.42.0.tar.xz
+src glib-2.48.0 tar.xz  http://ftp.gnome.org/pub/gnome/sources/glib/2.48/glib-2.48.0.tar.xz
 ed glib/valgrind.h << EOF
 /#include <stdarg.h>
 .i
