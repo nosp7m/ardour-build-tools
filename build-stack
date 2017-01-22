@@ -340,8 +340,8 @@ defmod boost boost_1_49_0 '' http://sourceforge.net/projects/boost/files/boost/1
 #gitmod fftw3 119aa4c4a893f32dfd837a84fac9453b6dae6680 https://github.com/FFTW
 defmod fftw 3.3.5+git119aa4c http://robin.linuxaudio.org/ladsvn/ gz
 defmod glibmm 2.42.0 http://ftp.gnome.org/pub/GNOME/sources/glibmm/2.42/ xz
-defmod cairomm 1.12.2 http://cairographics.org/releases/ gz
-defmod pangomm 2.40.1 http://ftp.acc.umu.se/pub/gnome/sources/pangomm/2.40/ xz
+defmod cairomm 1.11.2 http://cairographics.org/releases/ gz
+defmod pangomm 2.34.0 http://ftp.acc.umu.se/pub/gnome/sources/pangomm/2.34/ xz
 defmod atkmm 2.22.7 http://ftp.gnome.org/pub/GNOME/sources/atkmm/2.22/ xz
 defmod gtkmm 2.24.4 http://ftp.acc.umu.se/pub/GNOME/sources/gtkmm/2.24/ xz
 defmod libart_lgpl 2.3.21 http://ftp.gnome.org/pub/gnome/sources/libart_lgpl/2.3/ bz2
