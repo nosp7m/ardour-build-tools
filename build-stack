@@ -1369,17 +1369,16 @@ if [ x$OSX != x ] ; then
 cat <<EOFA | patch -d $PREFIX -p1
 --- ../include/sigc++-2.0/sigc++/functors/functor_trait.h~
 +++ ../include/sigc++-2.0/sigc++/functors/functor_trait.h
-@@ -23,8 +23,9 @@
- #ifndef _SIGC_FUNCTORS_MACROS_FUNCTOR_TRAITHM4_
- #define _SIGC_FUNCTORS_MACROS_FUNCTOR_TRAITHM4_
+@@ -4,6 +4,10 @@
+ #define _SIGC_FUNCTORS_FUNCTOR_TRAIT_H_
  #include <sigc++/type_traits.h>
--
--
+ 
 +#ifdef nil
 +#undef nil
 +#endif
++
  namespace sigc {
-
+ 
  /** nil struct type.
 EOFA
 fi
