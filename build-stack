@@ -1323,7 +1323,7 @@ if test "$(id -u)" = "0" -a -n "`which apt-get`" ; then
 	fi
 fi
 
-if test -n "$WITH_SUILQT5" then
+if test -n "$WITH_SUILQT5"; then
 	CXXFLAGS="-std=c++11" waf_builder suil
 else
 	waf_builder suil
