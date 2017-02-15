@@ -1313,7 +1313,9 @@ fi
 #build suil with QT4 support, but don't keep QT around.
 if test "$(id -u)" = "0" -a -n "`which apt-get`" ; then
 	if test "$DIST" != "wheezy"; then
-		apt-get -y install libqt4-dev
+		# we currently use stretch for gcc5
+		apt-get update # recent qt5, not cached
+		apt-get -y install libqt4-dev qtbase5-dev
 	else
 		# use oldstable libs for libstdc++ compat
 		apt-get -y install -t squeeze libqt4-dev
@@ -1325,7 +1327,7 @@ waf_builder suil
 if test "$(id -u)" = "0" -a -n "`which dpkg`" ; then
 	dpkg -P libqt4-dev
 	if test "$DIST" != "wheezy"; then
-		apt-get -y remove libqtcore4
+		apt-get -y remove libqtcore4 qtbase5-dev
 	else
 		apt-get -y remove -t squeeze libqtcore4
 	fi
