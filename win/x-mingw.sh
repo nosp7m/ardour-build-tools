@@ -255,7 +255,7 @@ wq
 EOF
 autoconfbuild
 
-src libsndfile-1.0.26 tar.gz http://www.mega-nerd.com/libsndfile/files/libsndfile-1.0.27.tar.gz
+src libsndfile-1.0.27 tar.gz http://www.mega-nerd.com/libsndfile/files/libsndfile-1.0.27.tar.gz
 sed -i 's/12292/24584/' src/common.h
 ed Makefile.in << EOF
 %s/ examples regtest tests programs//
