@@ -364,7 +364,7 @@ defmod serd serd 0.24.0-gv0.24.0-2-g4c66006 http://ardour.org/files/deps/ bz2 se
 defmod sord sord 0.16.0-gv0.16.0-3-gf522ced http://ardour.org/files/deps/ bz2 sord-0.16.0
 defmod sratom sratom 0.6.0-gv0.6.0 http://ardour.org/files/deps/ bz2 sratom-0.6.0
 defmod lilv lilv 0.24.2-gv0.24.2 http://ardour.org/files/deps/ bz2 lilv-0.24.2
-defmod suil suil 0.8.5-gv0.8.4-2-g96d838c http://ardour.org/files/deps/ bz2 suil-0.8.5
+defmod suil suil 0.8.5-gv0.8.4-3-g6123337 http://ardour.org/files/deps/ bz2 suil-0.8.5
 defmod curl 7.38.0 http://curl.haxx.se/download/ bz2
 defmod taglib 1.9.1 http://taglib.github.io/releases/ gz
 defmod vamp vamp-plugin-sdk 2.5 http://code.soundsoftware.ac.uk/attachments/download/690/ gz
@@ -1315,7 +1315,7 @@ if test "$(id -u)" = "0" -a -n "`which apt-get`" ; then
 	if test "$DIST" != "wheezy"; then
 		# we currently use stretch for gcc5
 		apt-get update # recent qt5, not cached
-		apt-get -y install libqt4-dev qtbase5-dev
+		apt-get -y install libqt4-dev qtbase5-dev libqt5x11extras5-dev
 		WITH_SUILQT5=yes
 	else
 		# use oldstable libs for libstdc++ compat
@@ -1332,7 +1332,7 @@ fi
 if test "$(id -u)" = "0" -a -n "`which dpkg`" ; then
 	dpkg -P libqt4-dev
 	if test "$DIST" != "wheezy"; then
-		apt-get -y remove libqtcore4 qtbase5-dev
+		apt-get -y remove libqtcore4 qtbase5-dev libqt5x11extras5-dev
 	else
 		apt-get -y remove -t squeeze libqtcore4
 	fi
