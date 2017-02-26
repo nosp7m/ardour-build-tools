@@ -444,7 +444,7 @@ wafbuild
 
 #src suil-0.8.2 tar.bz2 http://download.drobilla.net/suil-0.8.2.tar.bz2
 #svnco http://svn.drobilla.net/lad/trunk/suil/ suil-svn
-src suil-0.8.5 tar.bz2 http://ardour.org/files/deps/suil-0.8.5-gv0.8.4-2-g96d838c.tar.bz2 -gv0.8.4-2-g96d838c
+src suil-0.8.5 tar.bz2 http://ardour.org/files/deps/suil-0.8.5-gv0.8.4-4-ga8223db.tar.bz2 -gv0.8.4-4-ga8223db
 
 wafbuild
 
