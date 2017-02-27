@@ -364,7 +364,7 @@ defmod serd serd 0.24.0-gv0.24.0-2-g4c66006 http://ardour.org/files/deps/ bz2 se
 defmod sord sord 0.16.0-gv0.16.0-3-gf522ced http://ardour.org/files/deps/ bz2 sord-0.16.0
 defmod sratom sratom 0.6.0-gv0.6.0 http://ardour.org/files/deps/ bz2 sratom-0.6.0
 defmod lilv lilv 0.24.2-gv0.24.2 http://ardour.org/files/deps/ bz2 lilv-0.24.2
-defmod suil suil 0.8.5-gv0.8.4-4-ga8223db http://ardour.org/files/deps/ bz2 suil-0.8.5
+defmod suil suil 0.8.5-gv0.8.4-5-g55e103e http://ardour.org/files/deps/ bz2 suil-0.8.5
 defmod curl 7.38.0 http://curl.haxx.se/download/ bz2
 defmod taglib 1.9.1 http://taglib.github.io/releases/ gz
 defmod vamp vamp-plugin-sdk 2.5 http://code.soundsoftware.ac.uk/attachments/download/690/ gz
