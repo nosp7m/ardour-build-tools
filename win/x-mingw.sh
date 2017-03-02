@@ -305,7 +305,7 @@ src pixman-0.34.0 tar.gz http://cgit.freedesktop.org/pixman/snapshot/pixman-0.34
 ./autogen.sh
 autoconfbuild
 
-src cairo-1.14.6 tar.xz http://cairographics.org/releases/cairo-1.14.6.tar.xz
+src cairo-1.14.2 tar.xz http://cairographics.org/releases/cairo-1.14.2.tar.xz
 ed Makefile.in << EOF
 %s/ test perf//
 wq
