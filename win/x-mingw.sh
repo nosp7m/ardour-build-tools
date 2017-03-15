@@ -305,7 +305,7 @@ src pixman-0.34.0 tar.gz http://cgit.freedesktop.org/pixman/snapshot/pixman-0.34
 ./autogen.sh
 autoconfbuild
 
-src cairo-1.14.2 tar.xz http://cairographics.org/releases/cairo-1.14.2.tar.xz
+src cairo-1.14.8 tar.xz http://cairographics.org/releases/cairo-1.14.8.tar.xz
 ed Makefile.in << EOF
 %s/ test perf//
 wq
@@ -344,7 +344,7 @@ dpkg -P gettext || true
 src harfbuzz-0.9.35 tar.bz2 http://www.freedesktop.org/software/harfbuzz/release/harfbuzz-0.9.35.tar.bz2
 autoconfbuild
 
-src pango-1.40.3 tar.xz http://ftp.gnome.org/pub/GNOME/sources/pango/1.40/pango-1.40.3.tar.xz
+src pango-1.40.4 tar.xz http://ftp.gnome.org/pub/GNOME/sources/pango/1.40/pango-1.40.4.tar.xz
 autoconfbuild --without-x --with-included-modules=yes
 
 src atk-2.14.0 tar.bz2 http://ftp.gnome.org/pub/GNOME/sources/atk/2.14/atk-2.14.0.tar.xz
