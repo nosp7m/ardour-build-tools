@@ -1,5 +1,14 @@
---- /tmp/gtk+-2.24.23/gdk/quartz/gdkevents-quartz.c	2013-10-16 11:31:40.000000000 -0400
-+++ gdkevents-quartz.c	2016-11-18 06:53:12.000000000 -0500
+--- a/gdk/gdk.h
++++ b/gdk/gdk.h
+@@ -237,5 +237,6 @@ guint    gdk_threads_add_timeout_seconds      (guint          interval,
+ 
+ G_END_DECLS
+ 
++#define ARDOUR_CANVAS_NSVIEW_TAG 0xa2d0c2c4
+ 
+ #endif /* __GDK_H__ */
+--- a/gdk/quartz/gdkevents-quartz.c.orig	2017-03-20 18:25:41.116619377 +0100
++++ b/gdk/quartz/gdkevents-quartz.c	2017-03-20 18:27:03.781179655 +0100
 @@ -43,6 +43,9 @@
       GDK_WINDOW_TYPE (window) != GDK_WINDOW_FOREIGN &&  \
       GDK_WINDOW_TYPE (window) != GDK_WINDOW_OFFSCREEN)
@@ -63,7 +72,7 @@
                {
                  /* For owner events, we need to use the toplevel under the
                   * pointer, not the window from the NSEvent, since that is
-@@ -823,13 +847,25 @@
+@@ -823,13 +847,29 @@
  		{
  			unsigned int subviews = [[toplevel_impl->view subviews] count];
  			unsigned int si;
@@ -71,7 +80,12 @@
 +
  			for (si = 0; si < subviews; ++si) {
  				NSView* sv = [[toplevel_impl->view subviews] objectAtIndex:si];
- 				NSRect r = [sv frame];
+-				NSRect r = [sv frame];
++				if ([sv tag] == ARDOUR_CANVAS_NSVIEW_TAG)
++				  {
++				     continue;
++				  }
++ 				NSRect r = [sv frame];
  				if (r.origin.x <= *x && r.origin.x + r.size.width >= *x &&
  				    r.origin.y <= *y && r.origin.y + r.size.height >= *y) {
  					/* event is within subview, forward back to Cocoa */
@@ -90,7 +104,7 @@
  					return NULL;
  				}
  			}
-@@ -838,12 +874,11 @@
+@@ -838,12 +878,11 @@
                  *x = x_tmp;
                  *y = y_tmp;
                }
