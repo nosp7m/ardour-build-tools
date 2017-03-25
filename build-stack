@@ -958,10 +958,22 @@ else
     ) || die
 fi
 
+if [ "$OSX_TARGET" != "ppc" ]; then
 (
-GLOBAL_CONF="$GLOBAL_CONF $PANGO_CONF --with-included-modules=yes"
-basic_builder pango
+	GLOBAL_CONF="$GLOBAL_CONF $PANGO_CONF --with-included-modules=yes"
+	basic_builder pango
 ) || die
+else
+	# CFStringIsSurrogateHighCharacter is 10.6 or later
+	tar xf $MOD_pango_local_tarball && \
+		(
+			set -e
+			cd $MOD_pango_unpacked
+			sed -i.bak 's/CFStringIsSurrogateHighCharacter/UCIsSurrogateHighCharacter/g' pango/pangocoretext-shape.c
+			GLOBAL_CONF="$GLOBAL_CONF $PANGO_CONF --with-included-modules=yes"
+			basic_buildonly pango
+		) || die
+fi
 
 (
 GLOBAL_CONF="$GLOBAL_CONF --with-included-loaders=yes"
