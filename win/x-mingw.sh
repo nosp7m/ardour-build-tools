@@ -248,7 +248,7 @@ autoconfbuild
 src libvorbis-1.3.4 tar.gz http://downloads.xiph.org/releases/vorbis/libvorbis-1.3.4.tar.gz
 autoconfbuild --disable-examples --with-ogg=${PREFIX}
 
-src flac-1.3.1 tar.xz http://downloads.xiph.org/releases/flac/flac-1.3.1.tar.xz
+src flac-1.3.2 tar.xz http://downloads.xiph.org/releases/flac/flac-1.3.2.tar.xz
 ed Makefile.in << EOF
 %s/examples / /
 wq
