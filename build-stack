@@ -1217,7 +1217,7 @@ if [ x$OSX != x ] ; then
     # sndfile-play incorrectly includes <Carbon.h> which no longer works on Lion
     tar xf $MOD_libsndfile_local_tarball \
     && sed -i.bak 's/ examples regtest tests programs//' $MOD_libsndfile_unpacked/Makefile.in \
-    && sed -i.bak 's/12292/24584/' $MOD_libsndfile_unpacked/src/common.h \
+    && sed -i.bak 's/ -Wvla//' $MOD_libsndfile_unpacked/configure \
     && (set -e && cd $MOD_libsndfile_unpacked \
         && CFLAGS="$GLOBAL_CFLAGS -I/System/Library/Frameworks/Carbon.framework/Headers" \
            LDFLAGS="$GLOBAL_LDFLAGS -L$PREFIX/lib -lFLAC -lvorbis -logg" \
@@ -1238,7 +1238,7 @@ if [ x$OSX != x ] ; then
 else
     #basic_builder libsndfile
     tar xf $MOD_libsndfile_local_tarball \
-    && sed -i.bak 's/12292/24584/' $MOD_libsndfile_unpacked/src/common.h \
+    && sed -i.bak 's/ -Wvla//' $MOD_libsndfile_unpacked/configure \
 		&& (set -e && cd $MOD_libsndfile_unpacked  && basic_buildonly sndfile ) || die "sndfile build failed"
 
     basic_builder libsamplerate
