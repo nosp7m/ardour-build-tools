@@ -232,7 +232,7 @@ make install -fwin32/Makefile.gcc SHARED_MODE=1 \
 	LIBRARY_PATH=${PREFIX}/lib \
 	BINARY_PATH=${PREFIX}/bin
 
-src tiff-4.0.3 tar.gz ftp://ftp.remotesensing.org/pub/libtiff/tiff-4.0.3.tar.gz
+src tiff-4.0.3 tar.gz http://download.osgeo.org/libtiff/tiff-4.0.3.tar.gz
 autoconfbuild
 
 download jpegsrc.v9a.tar.gz http://www.ijg.org/files/jpegsrc.v9a.tar.gz
