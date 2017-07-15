@@ -440,7 +440,7 @@ src lilv-0.24.3 tar.bz2 http://ardour.org/files/deps/lilv-0.24.3-gv0.24.2-8-ga20
 wafbuild
 
 #src suil-0.8.2 tar.bz2 http://download.drobilla.net/suil-0.8.2.tar.bz2
-src suil-0.8.7 tar.bz2 http://ardour.org/files/deps/suil-0.8.7-gv0.8.4-12-g040ab9c.tar.bz2 -gv0.8.4-12-g040ab9c
+src suil-0.8.7 tar.bz2 http://ardour.org/files/deps/suil-0.8.7-gv0.8.4-13-g2f1538b.tar.bz2 -gv0.8.4-13-g2f1538b
 wafbuild
 
 unset COMMONPROGRAMFILES
