@@ -1031,10 +1031,15 @@ sed -i.bak '8 i\
 fi
 
 if [ x$OSX != x ] ; then
-	(
-	GLOBAL_CONF="$GLOBAL_CONF --without-ssl --with-darwinssl"
-	basic_builder curl
-	)
+
+	tar xf $MOD_curl_local_tarball \
+		&& sed -i.bak '36i \
+#include <fcntl.h>\
+' $MOD_curl_unpacked/lib/vtls/darwinssl.c \
+		&& (set -e && cd $MOD_curl_unpacked && \
+		GLOBAL_CONF="$GLOBAL_CONF --without-ssl --with-darwinssl" basic_buildonly curl \
+		) || die "curl build failed"
+
 else
 	# NSS first
 	tar xf $MOD_nss_local_tarball && \
