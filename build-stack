@@ -1032,7 +1032,6 @@ fi
 
 if [ x$OSX != x && "$OSX_TARGET" = "elcapitan"] ; then
 	tar xf $MOD_curl_local_tarball \
-		&& sed -i.bak 's/__powerpc__/__POWERPC__/g' $MOD_curl_unpacked/include/curl/system.h \
 		&& sed -i.bak '36i \
 #include <fcntl.h>\
 ' $MOD_curl_unpacked/lib/vtls/darwinssl.c \
@@ -1092,6 +1091,7 @@ EOF
 	) || die
 
 	tar xf $MOD_curl_local_tarball \
+		&& sed -i.bak 's/__powerpc__/__POWERPC__/g' $MOD_curl_unpacked/include/curl/system.h \
 		&& sed -i.bak '36i \
 #include <fcntl.h>\
 ' $MOD_curl_unpacked/lib/vtls/darwinssl.c \
