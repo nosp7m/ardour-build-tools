@@ -1060,6 +1060,7 @@ elif [ x$OSX != x ] ; then
 	sed -i.bak "s#@executable_path#$PREFIX/lib/#" ../nspr/configure
 	MAKEFLAGS=-j1 XCFLAGS="-I${PREFIX}/include/" \
 		make nss_build_all BUILD_OPT=1 $NSS64 NSDISTMODE=copy NSS_DISABLE_GTESTS=1
+	chmod -R u+w ../dist/*.OBJ/
 	cp -L ../dist/*.OBJ/lib/*.dylib $PREFIX/lib/
 	cp -L ../dist/*.OBJ/lib/*.a $PREFIX/lib/
 	cp -r ../dist/*.OBJ/include $PREFIX/include/nss3
