@@ -1057,6 +1057,11 @@ elif [ x$OSX != x ] ; then
 	sed -i.bak "s#@executable_path#$PREFIX/lib/#" coreconf/Darwin.mk
 	sed -i.bak "s#@executable_path#$PREFIX/lib/#g" lib/freebl/config.mk
 	sed -i.bak "s#@executable_path#$PREFIX/lib/#" ../nspr/configure
+	sed -i.bak "s#@executable_path#$PREFIX/lib/#" ../nspr/pr/src/linking/prlink.c
+	sed -i.bak '799i \
+strstr(name, "@executable_path") != NULL ||
+' ../nspr/pr/src/linking/prlink.c
+
 	MAKEFLAGS=-j1 XCFLAGS="-I${PREFIX}/include/" \
 		make nss_build_all BUILD_OPT=1 $NSS64 NSDISTMODE=copy NSS_DISABLE_GTESTS=1
 	chmod -R u+w ../dist/*.OBJ/
@@ -1095,7 +1100,8 @@ EOF
 		&& sed -i.bak '36i \
 #include <fcntl.h>\
 ' $MOD_curl_unpacked/lib/vtls/darwinssl.c \
-		&& sed -i.bak 's/\.so/.dylib/' $MOD_curl_unpacked/lib/vtls/nss.c \
+		&& sed -i.bak 's#libnsspem.so#@executable_path/../lib/libnsspem.dylib#' $MOD_curl_unpacked/lib/vtls/nss.c \
+		&& sed -i.bak 's#libnssckbi.so#@executable_path/../lib/libnssckbi.dylib#' $MOD_curl_unpacked/lib/vtls/nss.c \
 		&& (set -e && cd $MOD_curl_unpacked && \
 		GLOBAL_CONF="$GLOBAL_CONF --without-ssl --with-nss" basic_buildonly curl \
 		) || die "curl build failed"
