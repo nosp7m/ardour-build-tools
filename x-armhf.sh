@@ -325,7 +325,7 @@ autoconfbuild --without-python --with-libxml-prefix=$PREFIX
 src libpng-1.6.29 tar.xz https://downloads.sourceforge.net/project/libpng/libpng16/1.6.29/libpng-1.6.29.tar.xz
 autoconfbuild
 
-src freetype-2.5.3 tar.gz http://download.savannah.gnu.org/releases/freetype/freetype-2.5.3.tar.gz
+src freetype-2.9 tar.gz http://download.savannah.gnu.org/releases/freetype/freetype-2.9.tar.gz
 autoconfbuild -with-harfbuzz=no
 
 src fontconfig-2.13.0 tar.bz2 http://www.freedesktop.org/software/fontconfig/release/fontconfig-2.13.0.tar.bz2
