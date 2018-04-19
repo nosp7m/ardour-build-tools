@@ -898,6 +898,11 @@ if [ "$OSX_TARGET" != "ppc" ]; then
     ) || die
 fi
 
+if [ x$OSX = x ] ; then
+    tar xf $MOD_util_linux_local_tarball  && \
+        (set -e && cd $MOD_util_linux_unpacked && ./configure --prefix=$PREFIX --enable-shared --disable-most-builds --without-ncurses --enable-libuuid && cd libuuid && make && make install) || die "uuid build failed"
+fi
+
 if [ "$OSX_TARGET" = "ppc" ]; then
 	tar xf $MOD_pixman_local_tarball && (
 	echo "=== pixman ppc"
@@ -1011,11 +1016,6 @@ fi
 (tar xf $MOD_gtkengines_local_tarball && cd $MOD_gtkengines_unpacked && CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" ./configure --prefix=$PREFIX/lib --libdir=$PREFIX/lib && make && make install) || die "GTK-engines build failed"
 
 ### phew, GTK is done, END OF PART ONE
-
-if [ x$OSX = x ] ; then
-    tar xf $MOD_util_linux_local_tarball  && \
-        (set -e && cd $MOD_util_linux_unpacked && ./configure --prefix=$PREFIX --enable-shared --disable-most-builds --without-ncurses --enable-libuuid && cd libuuid && make && make install) || die "uuid build failed"
-fi
 
 # use libtool from system: /usr/bin, OSX/PPC: prefer local compiler from $HOME/bin/gcc40
 tar xf $MOD_boost_local_tarball && \
