@@ -99,7 +99,7 @@ apt-get -y install build-essential \
 	${DEBIANPKGS} \
 	git autoconf automake libtool pkg-config \
 	curl unzip ed yasm cmake ca-certificates \
-	nsis subversion ocaml-nox
+	nsis subversion ocaml-nox gperf
 
 #fixup mingw64 ccache for now
 if test -d /usr/lib/ccache -a -f /usr/bin/ccache; then
