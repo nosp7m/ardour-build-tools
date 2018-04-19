@@ -328,7 +328,7 @@ autoconfbuild
 src freetype-2.5.3 tar.gz http://download.savannah.gnu.org/releases/freetype/freetype-2.5.3.tar.gz
 autoconfbuild -with-harfbuzz=no
 
-src fontconfig-2.11.1 tar.bz2 http://www.freedesktop.org/software/fontconfig/release/fontconfig-2.11.1.tar.bz2
+src fontconfig-2.13.0 tar.bz2 http://www.freedesktop.org/software/fontconfig/release/fontconfig-2.13.0.tar.bz2
 ed Makefile.in << EOF
 %s/conf.d test /conf.d /
 wq
