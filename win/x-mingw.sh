@@ -445,7 +445,7 @@ wafbuild
 
 unset COMMONPROGRAMFILES
 
-src curl-7.55.1 tar.bz2 https://curl.haxx.se/download/curl-7.55.1.tar.gz
+src curl-7.38.0 tar.bz2 http://curl.haxx.se/download/curl-7.38.0.tar.bz2
 autoconfbuild --with-winssl
 
 src libsigc++-2.4.1 tar.xz http://ftp.gnome.org/pub/GNOME/sources/libsigc++/2.4/libsigc++-2.4.1.tar.xz
@@ -687,27 +687,6 @@ cp ${BUILDD}/soundfind/ASIOSDK2/common/asio.h ${PREFIX}/include/
 
 src cppunit-1.13.2 tar.gz http://dev-www.libreoffice.org/src/cppunit-1.13.2.tar.gz
 autoconfbuild
-
-#
-src libwebsockets-2.2.0 tar.gz http://ardour.org/files/deps/libwebsockets-2.2.0.tar.gz
-rm -rf build/
-mkdir build && cd build
-cmake .. -DCMAKE_TOOLCHAIN_FILE=../cross-ming.cmake -DLWS_USE_BUNDLED_ZLIB=OFF -DZLIB_INCLUDE_DIR=$PREFIX/include/ -DZLIB_LIBRARY=$PREFIX/lib/libz.a -DLWS_WITH_SSL=OFF -DCMAKE_INSTALL_PREFIX=$PREFIX
-make $MAKEFLAGS && make install
-
-cat > $PREFIX/lib/pkgconfig/libwebsocket.pc << EOF
-prefix=$PREFIX
-exec_prefix=\${prefix}
-libdir=\${exec_prefix}/lib/
-includedir=\${prefix}/include
-
-Name: libwebsockets
-Description: Websockets server and client library
-Version: 2.0.3
-
-Libs: -L\${libdir} -lwebsockets
-Cflags: -I\${includedir}
-EOF
 
 ################################################################################
 echo "*** STACK COMPLETE"
