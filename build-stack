@@ -918,9 +918,10 @@ else
 fi
 
 if [ x$OSX = x ] ; then
-    freetype_bytecode_patch=$this_script_dir/misc-patches/freetype-bytecode.patch
+    # apply $this_script_dir/misc-patches/freetype-bytecode.patch via sed
     tar xf $MOD_freetype_local_tarball && (cd $MOD_freetype_unpacked \
-    && sed -i.bak '/#define TT_CONFIG_OPTION_BYTECODE_INTERPRETER/d' include/config/ftoption.h \
+    && sed -i.bak '/#define TT_CONFIG_OPTION_BYTECODE_INTERPRETER/d' include/freetype/config/ftoption.h \
+    && sed -i.bak '/#define TT_CONFIG_OPTION_BYTECODE_INTERPRETER/d' ./devel/ftoption.h \
     && CFLAGS=$GLOBAL_CFLAGS LDFLAGS="$GLOBAL_LDFLAGS" ./configure $GLOBAL_CONF && make && make install) || die "freetype build failed"
 else
     basic_builder freetype
