@@ -909,17 +909,10 @@ else
 			set -e
 			cd $MOD_uuid_unpacked
 			patch Makefile.in << EOF
---- Makefile.in.orig	2018-04-20 01:25:35.000000000 +0200
-+++ Makefile.in	2018-04-20 01:26:17.000000000 +0200
-@@ -112,7 +112,7 @@
- 	@$(LIBTOOL) --mode=compile $(CXX) $(CPPFLAGS) $(CXXFLAGS) -c $<
- 
- $(LIB_NAME): $(LIB_OBJS)
--	@$(LIBTOOL) --mode=link $(CC) -o $(LIB_NAME) $(LIB_OBJS) -rpath $(libdir) \
-+	@$(LIBTOOL) --mode=link $(CC) $(LDFLAGS) -o $(LIB_NAME) $(LIB_OBJS) -rpath $(libdir) \
- 	    -version-info `$(SHTOOL) version -l c -d libtool $(S)/uuid_vers.h`
- 
- $(DCE_NAME): $(DCE_OBJS)
+115c115
+< 	@\$(LIBTOOL) --mode=link \$(CC) -o \$(LIB_NAME) \$(LIB_OBJS) -rpath \$(libdir) \\
+---
+> 	@\$(LIBTOOL) --mode=link \$(CC) \$(LDFLAGS) -o \$(LIB_NAME) \$(LIB_OBJS) -rpath \$(libdir) \\
 EOF
 			basic_buildonly uuid
 		) || die "uuid build failed"
