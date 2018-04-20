@@ -1061,11 +1061,11 @@ elif [ x$OSX != x ] ; then
 	tar xf $MOD_nss_local_tarball && \
 	(
 	if [ "$OSX_TARGET" == "i386" ]; then
-		NSS64=
+		NSSOPT=
 	elif [ "$OSX_TARGET" == "ppc" ]; then
-		NSS64=
+		NSSOPT=CPU_ARCH=ppc
 	else
-		NSS64=USE_64=1
+		NSSOPT=USE_64=1
 	fi
 	set -e
 	cd $MOD_nss_unpacked
@@ -1079,7 +1079,7 @@ strstr(name, "@executable_path") != NULL ||
 ' ../nspr/pr/src/linking/prlink.c
 
 	MAKEFLAGS=-j1 XCFLAGS="-I${PREFIX}/include/" \
-		make nss_build_all BUILD_OPT=1 $NSS64 NSDISTMODE=copy NSS_DISABLE_GTESTS=1
+		make nss_build_all BUILD_OPT=1 $NSSOPT NSDISTMODE=copy NSS_DISABLE_GTESTS=1 NSPR_CONFIGURE_OPTS="$GLOBAL_CONF"
 	chmod -R u+w ../dist/*.OBJ/
 	cp -L ../dist/*.OBJ/lib/*.dylib $PREFIX/lib/
 	cp -L ../dist/*.OBJ/lib/*.a $PREFIX/lib/
