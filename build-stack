@@ -1046,7 +1046,7 @@ sed -i.bak '8 i\
 ' $PREFIX/include/boost/type_traits/detail/has_binary_operator.hpp
 fi
 
-if [ x$OSX != x && "$OSX_TARGET" = "elcapitan"] ; then
+if [ x$OSX != x -a "$OSX_TARGET" = "elcapitan" ] ; then
 	tar xf $MOD_curl_local_tarball \
 		&& sed -i.bak '36i \
 #include <fcntl.h>\
@@ -1106,7 +1106,7 @@ EOF
 	sed -i.bak 's/set_target_properties.*$//' src/CMakeLists.txt
 	mkdir build
 	cd build
-	cmake ../src
+	cmake ../src -DCMAKE_C_FLAGS="$GLOBAL_CFLAGS" -DCMAKE_SHARED_LINKER_FLAGS="$GLOBAL_LDFLAGS"
 	make -j1
 	cp libnsspem.dylib $PREFIX/lib
 	) || die
