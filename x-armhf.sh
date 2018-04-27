@@ -322,7 +322,7 @@ autoconfbuild
 src libxslt-1.1.28 tar.gz http://download.librdf.org/source/libxslt-1.1.28.tar.gz
 autoconfbuild --without-python --with-libxml-prefix=$PREFIX
 
-src libpng-1.6.29 tar.xz https://downloads.sourceforge.net/project/libpng/libpng16/1.6.29/libpng-1.6.29.tar.xz
+src libpng-1.6.34 tar.xz https://downloads.sourceforge.net/project/libpng/libpng16/1.6.34/libpng-1.6.34.tar.xz
 autoconfbuild
 
 src freetype-2.9 tar.gz http://download.savannah.gnu.org/releases/freetype/freetype-2.9.tar.gz
