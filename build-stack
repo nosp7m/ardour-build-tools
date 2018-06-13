@@ -338,7 +338,7 @@ defmod 'gtkengines' 'gtk-engines' '2.21.0' 'http://ardour.org/files/' 'gz'
 #defmod boost boost_1_56_0 '' http://sourceforge.net/projects/boost/files/boost/1.56.0/ bz2 boost_1_56_0 # C11 type_traits issue on OSX/Yosemite -> stay with 1.49
 defmod boost boost_1_49_0 '' http://sourceforge.net/projects/boost/files/boost/1.49.0/ bz2 boost_1_49_0
 #gitmod fftw3 119aa4c4a893f32dfd837a84fac9453b6dae6680 https://github.com/FFTW
-defmod fftw 3.3.5+git119aa4c http://robin.linuxaudio.org/ladsvn/ gz
+defmod fftw 3.3.8 http://fftw.org/  gz
 defmod glibmm 2.42.0 http://ftp.gnome.org/pub/GNOME/sources/glibmm/2.42/ xz
 defmod cairomm 1.11.2 http://cairographics.org/releases/ gz
 defmod pangomm 2.34.0 http://ftp.acc.umu.se/pub/gnome/sources/pangomm/2.34/ xz
@@ -1173,38 +1173,14 @@ EOF
 	) || die
 fi
 
-## fftw git snapshot (upcoming 3.3.5), needs ocaml (ocaml-nox) to generated sources in maintainer-mode
-## useful to generate dist-tar ball below
-#tar xf $MOD_fftw3_local_tarball && \
-#  (set -e && cd $MOD_fftw3_unpacked \
-#    && rm -rf autom4te.cache \
-#    && touch INSTALL ChangeLog \
-#    && autoreconf --verbose --install --symlink --force \
-#    && rm -f config.cache \
-#    && CXXFLAGS="$GLOBAL_CXXFLAGS" \
-#       CFLAGS="$GLOBAL_CFLAGS" \
-#       LDFLAGS="$GLOBAL_LDFLAGS" \
-#       ./configure $GLOBAL_CONF --enable-shared --enable-maintainer-mode --enable-threads --disable-doc \
-#    && make && make install \
-#    && make clean \
-#    && CXXFLAGS="$GLOBAL_CXXFLAGS" \
-#       CFLAGS="$GLOBAL_CFLAGS" \
-#       LDFLAGS="$GLOBAL_LDFLAGS" \
-#       ./configure $GLOBAL_CONF --enable-shared --enable-single --enable-float --enable-type-prefix --enable-maintainer-mode --enable-threads --disable-doc \
-#    && make && make install \
-#  ) || die "fftw3 build failed"
-
-
 if test "$OSX_TARGET" == "ppc" -a $(sw_vers -productVersion 2>/dev/null | cut -d '.' -f 2) -lt 6; then
     tar xf $MOD_fftw_local_tarball && \
       (set -e && cd $MOD_fftw_unpacked \
         && patch configure << EOF
-14599c14599
+15224c15224
 <         if test "\$host_vendor" = "apple"; then
 ---
 >         if test "\$host_vendor" = "appleintel"; then
-15538a15539
-> #define _SIZE_T 1
 EOF
            CXXFLAGS="$GLOBAL_CXXFLAGS" \
            CFLAGS="$GLOBAL_CFLAGS" \

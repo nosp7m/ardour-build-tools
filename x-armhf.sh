@@ -570,7 +570,7 @@ autoconfbuild
 src gtkmm-2.24.4 tar.xz http://ftp.acc.umu.se/pub/GNOME/sources/gtkmm/2.24/gtkmm-2.24.4.tar.xz
 autoconfbuild
 
-src fftw-3.3.5+git119aa4c tar.gz http://robin.linuxaudio.org/ladsvn/fftw-3.3.5+git119aa4c.tar.gz
+src fftw-3.3.8 tar.gz http://fftw.org/fftw-3.3.8.tar.gz
 autoconfbuild --enable-shared --enable-threads
 make clean
 autoconfbuild --enable-shared --enable-single --enable-float --enable-threads
