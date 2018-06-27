@@ -601,7 +601,8 @@ if test ! -d ${SRCDIR}/soundfind.git.reference; then
 	git clone --mirror git://github.com/aardvarkk/soundfind.git ${SRCDIR}/soundfind.git.reference
 fi
 cd ${BUILDD}
-git clone --reference ${SRCDIR}/soundfind.git.reference --depth 1 git://github.com/aardvarkk/soundfind.git || true
+#git clone --reference ${SRCDIR}/soundfind.git.reference --depth 1 git://github.com/aardvarkk/soundfind.git || true
+git clone ${SRCDIR}/soundfind.git.reference soundfind || true
 
 download pa_waves3.diff http://robin.linuxaudio.org/tmp/pa_waves3.diff
 #src portaudio tgz http://portaudio.com/archives/pa_stable_v19_20140130.tgz
