@@ -15,7 +15,8 @@
 # On a pristine minimal debian system the following packages are needed as prerequisites:
 #
 # apt-get install git build-essential wget python python-dev libxml-parser-perl file \
-#                 libx11-dev libx11-xcb-dev libxext-dev libxrender-dev ocaml-nox \
+#                 libx11-dev libx11-xcb-dev libxext-dev libxrender-dev ocaml-nox gperf
+# sys-dependent:  ## libxcb-render0-dev libxcb1-dev libxcb-shm0-dev
 # later (ardour)  libasound-dev libjack-dev ladspa-sdk makeself chrpath mawk
 
 clean=
@@ -305,14 +306,14 @@ defmod 'flex' '2.5.35' 'http://ardour.org/files/deps/' 'gz'
 defmod 'bison' '3.0' 'http://ftpmirror.gnu.org/bison/' 'xz'
 defmod 'glib' '2.42.0' 'http://ftp.gnome.org/pub/gnome/sources/glib/2.42/' 'xz'
 defmod 'pkgconfig' 'pkg-config' '0.28' 'http://pkgconfig.freedesktop.org/releases/' 'gz'
-defmod 'readline' '6.3' 'ftp://ftp.cwru.edu/pub/bash/' 'gz'
+defmod 'readline' '6.3' 'http://ftpmirror.gnu.org/readline/' 'gz'
 defmod 'zlib' '1.2.7' 'ftp://ftp.simplesystems.org/pub/libpng/png/src/history/zlib/' 'bz2'
 defmod 'libiconv' '1.14' 'http://ftpmirror.gnu.org/libiconv/' 'gz'
 defmod 'gettext' '0.19.3' 'http://ftpmirror.gnu.org/gettext/' 'gz'
 defmod 'expat' '2.1.0' 'http://prdownloads.sourceforge.net/expat/' 'gz'
 defmod 'libxml2' '2.9.2' 'ftp://xmlsoft.org/libxslt/' 'gz'
 defmod 'libxslt' '1.1.28' 'ftp://xmlsoft.org/libxslt/' 'gz'
-defmod 'tiff' '4.0.3' 'http://download.osgeo.org/libtiff/' 'gz'
+defmod 'tiff' '4.0.3' 'http://download.osgeo.org/libtiff/old/' 'gz'
 defmod 'libpng' '1.6.34' 'http://downloads.sourceforge.net/project/libpng/libpng16/1.6.34/' 'xz'
 defmod 'jpeg' 'jpegsrc.v9a' '' 'http://www.ijg.org/files/' 'gz' 'jpeg-9a'
 defmod 'makemaker' 'ExtUtils-MakeMaker' '6.64' 'http://search.cpan.org/CPAN/authors/id/M/MS/MSCHWERN/' 'gz'
@@ -558,7 +559,7 @@ else
 
     export LD_LIBRARY_PATH=$PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
     GLOBAL_LDFLAGS=
-    CAIRO_CONF="--enable-xlib --disable-gl --disable-xlib-xcb --enable-xcb-shm"
+    CAIRO_CONF="--enable-xlib --disable-gl --disable-xlib-xcb --enable-xcb --enable-xcb-shm"
     PANGO_CONF=
     GTK_BACKEND=x11
     AVOID_ICONV="--with-libiconv=no"

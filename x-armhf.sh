@@ -245,11 +245,11 @@ CHOST=${XPREFIX} ./configure --prefix=$PREFIX
 make
 make install
 
-src readline-6.3 tar.gz ftp://ftp.cwru.edu/pub/bash/readline-6.3.tar.gz
+src readline-6.3 tar.gz http://ftpmirror.gnu.org/readline/readline-6.3.tar.gz
 bash_cv_wcwidth_broken=yes \
 autoconfbuild
 
-src tiff-4.0.3 tar.gz http://download.osgeo.org/libtiff/tiff-4.0.3.tar.gz
+src tiff-4.0.3 tar.gz http://download.osgeo.org/libtiff/old/tiff-4.0.3.tar.gz
 autoconfbuild
 
 download jpegsrc.v9a.tar.gz http://www.ijg.org/files/jpegsrc.v9a.tar.gz
