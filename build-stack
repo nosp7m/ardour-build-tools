@@ -364,7 +364,7 @@ defmod lv2 1.14.0 http://lv2plug.in/spec/ bz2
 defmod serd serd 0.29.2-gv0.28.0-87-g4fa7785 http://ardour.org/files/deps/ bz2 serd-0.29.2
 defmod sord sord 0.16.1-gv0.16.0-30-ga44e6cc http://ardour.org/files/deps/ bz2 sord-0.16.1
 defmod sratom sratom 0.6.0-gv0.6.0-9-g86b3bad http://ardour.org/files/deps/ bz2 sratom-0.6.0
-defmod lilv lilv 0.24.3-gv0.24.2-33-g5e80e16 http://ardour.org/files/deps/ bz2 lilv-0.24.3
+defmod lilv lilv 0.24.3-gv0.24.2-35-gb481e05 http://ardour.org/files/deps/ bz2 lilv-0.24.3
 defmod suil suil 0.8.7-gv0.8.4-13-g2f1538b http://ardour.org/files/deps/ bz2 suil-0.8.7
 defmod curl 7.55.1 https://curl.haxx.se/download/ bz2
 defmod taglib 1.9.1 http://taglib.github.io/releases/ gz
