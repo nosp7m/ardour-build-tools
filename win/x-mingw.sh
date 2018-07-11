@@ -420,19 +420,19 @@ wafbuild --no-plugins --copy-headers --lv2dir=$PREFIX/lib/lv2
 export COMMONPROGRAMFILES="%COMMONPROGRAMFILES%"
 
 #src serd-0.20.0 tar.bz2 http://download.drobilla.net/serd-0.20.0.tar.bz2
-src serd-0.27.2 tar.bz2 http://ardour.org/files/deps/serd-0.27.2-gv0.26.0-33-g6b9074f.tar.bz2 -gv0.26.0-33-g6b9074f
+src serd-0.29.2 tar.bz2 http://ardour.org/files/deps/serd-0.29.2-gv0.28.0-87-g4fa7785.tar.bz2 -gv0.28.0-87-g4fa7785
 wafbuild
 
 #src sord-0.12.2 tar.bz2 http://download.drobilla.net/sord-0.12.2.tar.bz2
-src sord-0.16.1 tar.bz2 http://ardour.org/files/deps/sord-0.16.1-gv0.16.0-9-g24ab5bb.tar.bz2 -gv0.16.0-9-g24ab5bb
+src sord-0.16.1 tar.bz2 http://ardour.org/files/deps/sord-0.16.1-gv0.16.0-30-ga44e6cc.tar.bz2 -gv0.16.0-30-ga44e6cc
 wafbuild --no-utils
 
 #src sratom-0.4.6 tar.bz2 http://download.drobilla.net/sratom-0.4.6.tar.bz2
-src sratom-0.6.0 tar.bz2 http://ardour.org/files/deps/sratom-0.6.0-gv0.6.0-1-gb9717ab.tar.bz2 -gv0.6.0-1-gb9717ab
+src sratom-0.6.0 tar.bz2 http://ardour.org/files/deps/sratom-0.6.0-gv0.6.0-9-g86b3bad.tar.bz2 -gv0.6.0-9-g86b3bad
 wafbuild
 
 #src lilv-0.20.0 tar.bz2 http://download.drobilla.net/lilv-0.20.0.tar.bz2
-src lilv-0.24.3 tar.bz2 http://ardour.org/files/deps/lilv-0.24.3-gv0.24.2-8-ga208ffd.tar.bz2 -gv0.24.2-8-ga208ffd
+src lilv-0.24.3 tar.bz2 http://ardour.org/files/deps/lilv-0.24.3-gv0.24.2-33-g5e80e16.tar.bz2 -gv0.24.2-33-g5e80e16
 wafbuild
 
 #src suil-0.8.2 tar.bz2 http://download.drobilla.net/suil-0.8.2.tar.bz2
