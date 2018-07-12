@@ -132,7 +132,7 @@ apt-get -y install build-essential \
 	${DEBIANPKGS} \
 	git autoconf automake libtool pkg-config \
 	curl unzip ed yasm cmake ca-certificates \
-	subversion ocaml-nox
+	subversion ocaml-nox gperf
 
 apt-get -y install libc6-dev:$WARCH \
 	libx11-dev:$WARCH libxext-dev:$WARCH libxrender-dev:$WARCH libx11-xcb-dev:$WARCH \
@@ -328,9 +328,13 @@ autoconfbuild
 src freetype-2.9 tar.gz http://download.savannah.gnu.org/releases/freetype/freetype-2.9.tar.gz
 autoconfbuild -with-harfbuzz=no
 
+src util-linux-2.21 tar.xz http://www.kernel.org/pub/linux/utils/util-linux/v2.21/util-linux-2.21.tar.xz
+scanf_cv_alloc_modifier=as autoconfconf --enable-shared --disable-most-builds --without-ncurses --enable-libuuid
+cd libuuid && make && make install
+
 src fontconfig-2.13.0 tar.bz2 http://www.freedesktop.org/software/fontconfig/release/fontconfig-2.13.0.tar.bz2
 ed Makefile.in << EOF
-%s/conf.d test /conf.d /
+%s/po-conf test /po-conf /
 wq
 EOF
 autoconfbuild --enable-libxml2
