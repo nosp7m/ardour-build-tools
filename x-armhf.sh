@@ -319,7 +319,7 @@ autoconfbuild --with-threads=no --with-zlib=$PREFIX --without-python
 src gettext-0.19.3 tar.gz http://ftp.gnu.org/pub/gnu/gettext/gettext-0.19.3.tar.gz
 autoconfbuild
 
-src libxslt-1.1.28 tar.gz http://download.librdf.org/source/libxslt-1.1.28.tar.gz
+src libxslt-1.1.28 tar.gz ftp://xmlsoft.org/libxslt/libxslt-1.1.28.tar.gz
 autoconfbuild --without-python --with-libxml-prefix=$PREFIX
 
 src libpng-1.6.34 tar.xz https://downloads.sourceforge.net/project/libpng/libpng16/1.6.34/libpng-1.6.34.tar.xz
