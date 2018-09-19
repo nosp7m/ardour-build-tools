@@ -587,6 +587,17 @@ ed $PREFIX/lib/pkgconfig/aubio.pc << EOF
 wq
 EOF
 
+
+################################################################################
+
+src libwebsockets-3.0.99 tar.gz http://ardour.org/files/deps/libwebsockets-3.0.99.tar.gz
+rm -rf build/
+mkdir build && cd build
+cmake -DCMAKE_SYSTEM_NAME=Windows -DLWS_WITH_SSL=off -DCMAKE_C_COMPILER=`which ${XPREFIX}-gcc` -DCMAKE_RC_COMPILER=`which ${XPREFIX}-windres` \
+	-DCMAKE_INSTALL_PREFIX=$PREFIX -DCMAKE_BUILD_TYPE=Release \
+	..
+make $MAKEFLAGS && make install
+
 ################################################################################
 src libusb-1.0.20 tar.bz2 http://downloads.sourceforge.net/project/libusb/libusb-1.0/libusb-1.0.20/libusb-1.0.20.tar.bz2
 (
