@@ -1428,8 +1428,12 @@ fi
 tar xf $MOD_libwebsockets_local_tarball && (
 	set -e
 	cd $MOD_libwebsockets_unpacked
+	rm -rf build
 	mkdir build
 	cd build
+	if [ "$OSX_TARGET" == "ppc" ]; then
+		export CC=gcc-4.2
+	fi
 	cmake -DLWS_WITH_SSL=off -DCMAKE_C_FLAGS="$GLOBAL_CFLAGS" -DCMAKE_SHARED_LINKER_FLAGS="$GLOBAL_LDFLAGS"  \
 	-DCMAKE_INSTALL_PREFIX=$PREFIX -DCMAKE_BUILD_TYPE=Release \
 	..
