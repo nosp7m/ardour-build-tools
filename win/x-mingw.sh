@@ -518,15 +518,15 @@ EOF
 make $MAKEFLAGS && make install
 
 ################################################################################
-src boost_1_56_0 tar.bz2 http://sourceforge.net/projects/boost/files/boost/1.56.0/boost_1_56_0.tar.bz2
+src boost_1_68_0 tar.bz2 http://sourceforge.net/projects/boost/files/boost/1.68.0/boost_1_68_0.tar.bz2
 ./bootstrap.sh --prefix=$PREFIX
+
 echo "using gcc : 4.7 : ${XPREFIX}-g++ :
 <rc>${XPREFIX}-windres
 <archiver>${XPREFIX}-ar
 ;" > user-config.jam
-#	PTW32_INCLUDE=${PREFIX}/include \
-#	PTW32_LIB=${PREFIX}/lib  \
-	./b2 --prefix=$PREFIX \
+
+./b2 --prefix=$PREFIX \
 	toolset=gcc \
 	target-os=windows \
 	variant=release \
@@ -536,6 +536,7 @@ echo "using gcc : 4.7 : ${XPREFIX}-g++ :
 	runtime-link=shared \
 	--with-exception \
 	--with-regex \
+	--with-atomic \
 	--layout=tagged \
 	--user-config=user-config.jam \
 	$MAKEFLAGS install

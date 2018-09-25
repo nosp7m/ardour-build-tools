@@ -336,8 +336,7 @@ defmod 'intltool' '0.50.2' 'http://launchpad.net/intltool/trunk/0.50.2/+download
 defmod 'gtkosxdocbook' 'gtk-osx-docbook' '1.0' 'http://downloads.sourceforge.net/project/gtk-osx/GTK-OSX%20Build/' 'gz'
 defmod 'gobjectintrospection' 'gobject-introspection' '1.38.0' 'http://ftp.gnome.org/pub/GNOME/sources/gobject-introspection/1.38/' 'xz'
 defmod 'gtkengines' 'gtk-engines' '2.21.0' 'http://ardour.org/files/' 'gz'
-#defmod boost boost_1_56_0 '' http://sourceforge.net/projects/boost/files/boost/1.56.0/ bz2 boost_1_56_0 # C11 type_traits issue on OSX/Yosemite -> stay with 1.49
-defmod boost boost_1_49_0 '' http://sourceforge.net/projects/boost/files/boost/1.49.0/ bz2 boost_1_49_0
+defmod boost boost_1_68_0 '' http://sourceforge.net/projects/boost/files/boost/1.68.0/ bz2 boost_1_68_0
 #gitmod fftw3 119aa4c4a893f32dfd837a84fac9453b6dae6680 https://github.com/FFTW
 defmod fftw 3.3.8 http://fftw.org/  gz
 defmod glibmm 2.42.0 http://ftp.gnome.org/pub/GNOME/sources/glibmm/2.42/ xz
@@ -1034,9 +1033,14 @@ fi
 
 ### phew, GTK is done, END OF PART ONE
 
-# use libtool from system: /usr/bin, OSX/PPC: prefer local compiler from $HOME/bin/gcc40
+# use libtool from system: /usr/bin (apple's version support '-static')
 tar xf $MOD_boost_local_tarball && \
-  (set -e && cd $MOD_boost_unpacked && CXXFLAGS="$GLOBAL_CXXFLAGS" CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" ./bootstrap.sh --prefix=$PREFIX --with-libraries=exception && CXXFLAGS="$GLOBAL_CXXFLAGS" CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" PATH=$HOME/bin/gcc40:/usr/bin:$PATH ./b2 && PATH=$HOME/bin/gcc40:/usr/bin:$PATH ./b2 install) || die "boost build failed"
+	(
+		set -e
+		cd $MOD_boost_unpacked
+		./bootstrap.sh --prefix=$PREFIX --with-libraries=exception,atomic
+		PATH=/usr/bin:$PATH ./b2 cflags="$GLOBAL_CFLAGS" cxxflags="$GLOBAL_CXXFLAGS" install
+	) || die "boost build failed"
 
 #BOOST 0.49 issue on GNU/LINUX with new libc
 sed -i.bak 's/TIME_UTC/TIME_UTC_/' $PREFIX/include/boost/thread/xtime.hpp

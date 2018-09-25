@@ -627,10 +627,10 @@ make $MAKEFLAGS CFLAGS="-Wno-error"
 make install
 
 ################################################################################
-src boost_1_56_0 tar.bz2 http://sourceforge.net/projects/boost/files/boost/1.56.0/boost_1_56_0.tar.bz2
-./bootstrap.sh --prefix=$PREFIX --with-libraries=exception
+src boost_1_68_0 tar.bz2 http://sourceforge.net/projects/boost/files/boost/1.68.0/boost_1_68_0.tar.bz2
+./bootstrap.sh --prefix=$PREFIX --with-libraries=exception,atomic
 sed -i 's/using gcc.*$/using gcc : arm : arm-linux-gnueabihf-g++ ;/' project-config.jam
-	./b2 --prefix=$PREFIX \
+./b2 --prefix=$PREFIX \
 	toolset=gcc-arm \
 	variant=release \
 	threading=multi \
