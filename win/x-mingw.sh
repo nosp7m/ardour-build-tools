@@ -83,12 +83,14 @@ if test "$XARCH" = "x86_64" -o "$XARCH" = "amd64"; then
 	XPREFIX=x86_64-w64-mingw32
 	HPREFIX=x86_64
 	WARCH=w64
+	BOOST_ADDRESS_MODEL=64
 	DEBIANPKGS="mingw-w64"
 else
 	echo "Target: 32 Windows (i686)"
 	XPREFIX=i686-w64-mingw32
 	HPREFIX=i386
 	WARCH=w32
+	BOOST_ADDRESS_MODEL=32
 	DEBIANPKGS="gcc-mingw-w64-i686 g++-mingw-w64-i686 mingw-w64-tools mingw32"
 fi
 
@@ -521,6 +523,8 @@ make $MAKEFLAGS && make install
 src boost_1_68_0 tar.bz2 http://sourceforge.net/projects/boost/files/boost/1.68.0/boost_1_68_0.tar.bz2
 ./bootstrap.sh --prefix=$PREFIX
 
+
+
 echo "using gcc : 4.7 : ${XPREFIX}-g++ :
 <rc>${XPREFIX}-windres
 <archiver>${XPREFIX}-ar
@@ -529,6 +533,8 @@ echo "using gcc : 4.7 : ${XPREFIX}-g++ :
 ./b2 --prefix=$PREFIX \
 	toolset=gcc \
 	target-os=windows \
+	architecture=x86 \
+	address-model=$BOOST_ADDRESS_MODEL \
 	variant=release \
 	threading=multi \
 	threadapi=win32 \
