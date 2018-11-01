@@ -379,7 +379,7 @@ defmod nsspem nss-pem-1.0.2 '' http://ardour.org/files/deps/ xz
 if ! uname -a | grep --silent arwin ; then
     defmod util_linux util-linux 2.21 http://www.kernel.org/pub/linux/utils/util-linux/v2.21/ xz
 else
-    defmod uuid 1.6.2 ftp://ftp.ossp.org/pkg/lib/uuid/ gz
+    defmod uuid 1.6.2 http://www.mirrorservice.org/sites/ftp.ossp.org/pkg/lib/uuid/ gz
 fi
 
 defmod libsigcpp libsigc++ 2.4.1 http://ftp.gnome.org/pub/GNOME/sources/libsigc++/2.4/ xz
