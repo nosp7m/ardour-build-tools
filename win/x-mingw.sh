@@ -277,6 +277,17 @@ wq
 EOF
 autoconfbuild
 
+src termcap-1.3.1 tar.gz http://ftpmirror.gnu.org/termcap/termcap-1.3.1.tar.gz
+autoconfconf
+make install CC=${XPREFIX}-gcc AR=${XPREFIX}-ar RANLIB=${XPREFIX}-ranlib
+
+src readline-8.0-beta2 tar.gz http://ftpmirror.gnu.org/readline/readline-8.0-beta2.tar.gz
+ed rlconf.h << EOF
+%s/#define COLOR_SUPPORT//
+wq
+EOF
+autoconfbuild
+
 src expat-2.1.0 tar.gz http://prdownloads.sourceforge.net/expat/expat-2.1.0.tar.gz
 autoconfbuild
 
