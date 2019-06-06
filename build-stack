@@ -155,7 +155,7 @@ function basic_buildonly() {
 	CFLAGS="$GLOBAL_CFLAGS -I${PREFIX}/include/" \
 	LDFLAGS="$GLOBAL_LDFLAGS -L${PREFIX}/lib/" \
 	    ./configure $GLOBAL_CONF \
-	&& make \
+	&& make $MAKEFLAGS \
 	&& make install \
     ) || die $m build failed
 }
