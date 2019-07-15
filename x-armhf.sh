@@ -245,7 +245,12 @@ CHOST=${XPREFIX} ./configure --prefix=$PREFIX
 make
 make install
 
+src termcap-1.3.1 tar.gz http://ftpmirror.gnu.org/termcap/termcap-1.3.1.tar.gz
+MAKEFLAGS="CFLAGS=-fPIC CC=${XPREFIX}-gcc AR=${XPREFIX}-ar RANLIB=${XPREFIX}-ranlib" autoconfconf
+make install CC=${XPREFIX}-gcc AR=${XPREFIX}-ar RANLIB=${XPREFIX}-ranlib
+
 src readline-6.3 tar.gz http://ftpmirror.gnu.org/readline/readline-6.3.tar.gz
+MAKEFLAGS="SHLIB_LIBS=-ltermcap" \
 bash_cv_wcwidth_broken=yes \
 autoconfbuild
 
@@ -718,14 +723,14 @@ cd ${GMSYNTHSRC}
 if git diff-files --quiet --ignore-submodules -- && git diff-index --cached --quiet HEAD --ignore-submodules --; then
 	git pull || true
 fi
-cd ${ARDOURSRC}
-if git diff-files --quiet --ignore-submodules -- && git diff-index --cached --quiet HEAD --ignore-submodules --; then
-	git pull || true
-fi
 
+cd ${ARDOURSRC}
 if false; then # XXX -- TODO allow dedicated revisions
 	git reset --hard 5.12
 	git cherry-pick --no-commit 7036b2825
+else
+	git reset --hard
+	git pull || true
 fi
 
 ################################################################################
@@ -774,6 +779,7 @@ make clean all OPTIMIZATIONS="-O3 $OPTARM -ffast-math -fomit-frame-pointer -fno-
 cd ${ARDOURSRC}
 CFLAGS="$OPTARM" \
 CXXFLAGS="$OPTARM" \
+LDFLAGS="-L${PREFIX}/lib" \
 DEPSTACK_ROOT="$PREFIX" \
 ./waf configure \
   --strict \
@@ -863,6 +869,7 @@ while [ true ] ; do
 			base=`basename $dep`
 			if ! test -f $APPLIB/$base; then
 				cp $dep $APPLIB/
+				chmod 755 $APPLIB/$base
 				chrpath -r foo $APPLIB/$base &>/dev/null
 				missing=true
 			fi
@@ -917,6 +924,7 @@ rm ${BUNDLEDIR}/lib/*.a
 ################################################################################
 # replace/fix start scripts
 echo " === Re-creating scripts"
+
 rm -rf ${BUNDLEDIR}/bin
 mkdir ${BUNDLEDIR}/bin
 
@@ -945,6 +953,27 @@ EOF
 		fi
 		ln -s ../lib/utils/ardour-util.sh ${BUNDLEDIR}/bin/`basename $file`
 	done
+
+fi
+
+if test -x ${BUNDLEDIR}/lib/luasession; then
+cat >> ${BUNDLEDIR}/bin/ardour${major_version}-lua << EOF
+#!/bin/sh
+
+BIN_DIR=\$(dirname \$(readlink -f \$0))
+INSTALL_DIR=\$(dirname \$BIN_DIR)
+LIB_DIR=\$INSTALL_DIR/lib
+
+export LD_LIBRARY_PATH=\$LIB_DIR\${LD_LIBRARY_PATH:+:\$LD_LIBRARY_PATH}
+
+export ARDOUR_DATA_PATH=\$INSTALL_DIR/share
+export ARDOUR_CONFIG_PATH=\$INSTALL_DIR/etc
+export ARDOUR_DLL_PATH=\$INSTALL_DIR/lib
+export VAMP_PATH=\$INSTALL_DIR/lib/\${VAMP_PATH:+:\$VAMP_PATH}
+
+exec "\$LIB_DIR/luasession" "$@"
+EOF
+  chmod +x ${BUNDLEDIR}/bin/ardour${major_version}-lua
 fi
 
 cat >> ${BUNDLEDIR}/bin/ardour${major_version} << EOF
