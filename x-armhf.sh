@@ -744,6 +744,7 @@ fi
 # install optional dynamically linked libs on the target
 apt-get -y install python # for waf
 apt-get -y install libasound-dev:$WARCH libjack-jackd2-dev:$WARCH libudev-dev:$WARCH libdbus-1-dev:$WARCH
+apt-get -y install libpulse-dev:$WARCH
 
 ################################################################################
 ################################################################################
@@ -751,7 +752,7 @@ apt-get -y install libasound-dev:$WARCH libjack-jackd2-dev:$WARCH libudev-dev:$W
 
 APPNAME=Ardour
 EXENAME=ardour
-ARDOURCFG="--with-backends=jack,alsa,dummy --ptformat --libjack=weak"
+ARDOURCFG="--with-backends=jack,alsa,pulseaudio,dummy --ptformat --libjack=weak"
 ARDOURCFG="$ARDOURCFG --optimize"
 
 OPTNEON="-mfpu=neon-vfpv4 -mfloat-abi=hard -mvectorize-with-neon-quad"
