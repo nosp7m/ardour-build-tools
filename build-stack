@@ -296,12 +296,12 @@ done
 defmod 'xz' '5.2.2' "http://tukaani.org/xz/" 'bz2'
 defmod 'tar' '1.27' "http://ftpmirror.gnu.org/tar/" 'bz2'
 defmod 'libarchive' '3.2.1' "http://www.libarchive.org/downloads/" 'gz'
-defmod 'm4' '1.4.17' "http://ftpmirror.gnu.org/m4/" 'bz2'
+defmod 'm4' '1.4.18' "http://ftpmirror.gnu.org/m4/" 'bz2'
 defmod 'autoconf' '2.69' "http://ftpmirror.gnu.org/autoconf/" 'xz'
 defmod 'automake' '1.14.1' "http://ftpmirror.gnu.org/automake/" 'gz'
 defmod 'libtool' '2.4.2' 'http://ftpmirror.gnu.org/libtool/' 'gz'
 defmod 'cmake' '2.8.12.2' 'http://www.cmake.org/files/v2.8/' 'gz'
-defmod 'make' '4.1' 'http://ftpmirror.gnu.org/make/' 'bz2'
+defmod 'make' '4.2' 'http://ftpmirror.gnu.org/make/' 'bz2'
 defmod 'flex' '2.5.35' 'http://ardour.org/files/deps/' 'gz'
 defmod 'bison' '3.0' 'http://ftpmirror.gnu.org/bison/' 'xz'
 defmod 'glib' '2.42.0' 'http://ftp.gnome.org/pub/gnome/sources/glib/2.42/' 'xz'
@@ -374,7 +374,7 @@ defmod rubberband 1.8.1 http://code.breakfastquay.com/attachments/download/34/ b
 defmod cppunit 1.13.2 http://dev-www.libreoffice.org/src/ gz
 defmod libsndfile libsndfile 1.0.27 http://www.mega-nerd.com/libsndfile/files/ gz
 defmod libusb 1.0.20 http://downloads.sourceforge.net/project/libusb/libusb-1.0/libusb-1.0.20/ bz2
-defmod nss nss-3.25-with-nspr-4.12 '' https://ftp.mozilla.org/pub/security/nss/releases/NSS_3_25_RTM/src/ gz nss-3.25
+defmod nss nss-3.45-with-nspr-4.21 '' https://ftp.mozilla.org/pub/security/nss/releases/NSS_3_45_RTM/src/ gz nss-3.45
 defmod nsspem nss-pem-1.0.2 '' http://ardour.org/files/deps/ xz
 
 if ! uname -a | grep --silent arwin ; then
@@ -672,8 +672,19 @@ tar jxf $MOD_tar_local_tarball && (cd $MOD_tar_unpacked && LDFLAGS="-L$PREFIX/li
 # make sure we pick up the new version of tar that we just installed into $PREFIX
 hash tar
 
-basic_builder m4
-basic_builder make
+tar xf $MOD_m4_local_tarball && (
+	set -e
+	cd $MOD_m4_unpacked
+	patch -p1 < $this_script_dir/misc-patches/m4-glibc.patch
+	basic_buildonly m4
+) || die "m4 build failed"
+
+tar xf $MOD_make_local_tarball && (
+	set -e
+	cd $MOD_make_unpacked
+	patch -p1 < $this_script_dir/misc-patches/make-alloca.patch
+	basic_buildonly make
+) || die "m4 build failed"
 
 if [ "$OSX_TARGET" == "i386" ]; then
 	tar xf $MOD_zlib_local_tarball && (
@@ -701,7 +712,12 @@ basic_builder libtool
 basic_builder make
 basic_builder flex
 if ! uname -a | grep --silent arwin ; then
-    basic_builder bison
+	tar xf $MOD_bison_local_tarball && (
+		set -e
+		cd $MOD_bison_unpacked
+		sed -i.bak 's%defined _IO_ftrylockfile%defined _IO_ftrylockfile || defined _IO_EOF_SEEN%' lib/fseterr.c
+		basic_buildonly bison
+	) || die "bison build failed"
 else
     tendot_version=$((sw_vers -productVersion 2>/dev/null || echo 10.10) | cut -d '.' -f 2)
     if test "$OSX_TARGET" != "ppc" -o $tendot_version -gt 5; then
@@ -709,7 +725,8 @@ else
 	# OSX 10.5 gcc-4.0 does endless recursions on #include_next <math.h> provided by bison
 	basic_builder bison
     fi
-fi    
+fi
+
 basic_builder expat
 
 tar xf $MOD_cmake_local_tarball && (cd $MOD_cmake_unpacked && ./bootstrap $GLOBAL_PREFIX; make; make install) || die "cmake build failed"
@@ -1245,7 +1262,15 @@ else
 fi
 
 basic_builder libsigcpp
-basic_builder glibmm
+
+tar xf $MOD_glibmm_local_tarball && \
+	(
+		set -e
+		cd $MOD_glibmm_unpacked
+		sed -i.bak 's%return gobject_;%return \&gobject_;%' glib/glibmm/threads.h
+		basic_buildonly glibmm
+	) || die "glibmm build failed"
+
 basic_builder cairomm
 basic_builder pangomm
 basic_builder atkmm
