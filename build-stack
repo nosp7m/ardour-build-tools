@@ -841,6 +841,7 @@ elif [ x$explicit_intl != x ] ; then
     basic_builder glib
     ) || die
 else
+	(
     set -e
     tar xf $MOD_glib_local_tarball && cd $MOD_glib_unpacked
     patch -p1 << EOF
@@ -862,6 +863,7 @@ else
 +#pragma GCC diagnostic pop
 EOF
     basic_buildonly glib
+	) || die
 fi
 
 # Apply a patch until https://bugzilla.gnome.org/show_bug.cgi?id=700268 is fixed (for OS X)
