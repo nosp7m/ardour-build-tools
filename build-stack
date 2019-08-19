@@ -1110,9 +1110,14 @@ elif [ x$OSX != x ] ; then
 	# NSS first
 	tar xf $MOD_nss_local_tarball && \
 	(
+	set -e
+	cd $MOD_nss_unpacked
+	cd nss
+
 	if [ "$OSX_TARGET" == "i386" ]; then
 		NSSCONF="$GLOBAL_CONF"
-		NSSOPT=
+		NSSOPT=CPU_ARCH=i386
+		sed -i.bak "s#i386 x386 x86##" lib/freebl/Makefile
 	elif [ "$OSX_TARGET" == "ppc" ]; then
 		NSSCONF="$GLOBAL_CONF"
 		NSSOPT=CPU_ARCH=ppc
@@ -1120,9 +1125,6 @@ elif [ x$OSX != x ] ; then
 		NSSCONF="$GLOBAL_CONF -enable-64bit"
 		NSSOPT=USE_64=1
 	fi
-	set -e
-	cd $MOD_nss_unpacked
-	cd nss
 	sed -i.bak "s#XCFLAGS)#XCFLAGS) -std=gnu99#" ./coreconf/command.mk
 	sed -i.bak "s#@executable_path#$PREFIX/lib/#" coreconf/Darwin.mk
 	sed -i.bak "s#@executable_path#$PREFIX/lib/#g" lib/freebl/config.mk
