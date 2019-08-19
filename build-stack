@@ -1117,6 +1117,8 @@ elif [ x$OSX != x ] ; then
 	if [ "$OSX_TARGET" == "i386" ]; then
 		NSSCONF="$GLOBAL_CONF"
 		NSSOPT=CPU_ARCH=i386
+		# gcc4.1/2 doesn't support -mpclmul -maes, nor offer intrinsics
+		# skip gcm-x86.c
 		sed -i.bak "s#i386 x386 x86##" lib/freebl/Makefile
 	elif [ "$OSX_TARGET" == "ppc" ]; then
 		NSSCONF="$GLOBAL_CONF"
@@ -1124,6 +1126,8 @@ elif [ x$OSX != x ] ; then
 	else
 		NSSCONF="$GLOBAL_CONF -enable-64bit"
 		NSSOPT=USE_64=1
+		# see above
+		sed -i.bak "s# x86 x86_64##" lib/freebl/Makefile
 	fi
 	sed -i.bak "s#XCFLAGS)#XCFLAGS) -std=gnu99#" ./coreconf/command.mk
 	sed -i.bak "s#@executable_path#$PREFIX/lib/#" coreconf/Darwin.mk
