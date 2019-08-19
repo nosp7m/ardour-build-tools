@@ -1123,6 +1123,7 @@ elif [ x$OSX != x ] ; then
 	set -e
 	cd $MOD_nss_unpacked
 	cd nss
+	sed -i.bak "s#XCFLAGS)#XCFLAGS) -std=gnu99#" ./coreconf/command.mk
 	sed -i.bak "s#@executable_path#$PREFIX/lib/#" coreconf/Darwin.mk
 	sed -i.bak "s#@executable_path#$PREFIX/lib/#g" lib/freebl/config.mk
 	sed -i.bak "s#@executable_path#$PREFIX/lib/#" ../nspr/configure
