@@ -30,6 +30,7 @@ def build(bld):
     sdk_sources = '''
             src/vamp-sdk/PluginAdapter.cpp
             src/vamp-sdk/RealTime.cpp
+            src/vamp-sdk/FFT.cpp
     '''
 
     bld.shlib (source = host_sources,
