@@ -1175,9 +1175,6 @@ EOF
 
 	tar xf $MOD_curl_local_tarball \
 		&& sed -i.bak 's/__powerpc__/__POWERPC__/g' $MOD_curl_unpacked/include/curl/system.h \
-		&& sed -i.bak '36i \
-#include <fcntl.h>\
-' $MOD_curl_unpacked/lib/vtls/darwinssl.c \
 		&& sed -i.bak 's#libnsspem.so#@executable_path/../lib/libnsspem.dylib#' $MOD_curl_unpacked/lib/vtls/nss.c \
 		&& sed -i.bak 's#libnssckbi.so#@executable_path/../lib/libnssckbi.dylib#' $MOD_curl_unpacked/lib/vtls/nss.c \
 		&& (set -e && cd $MOD_curl_unpacked && \
