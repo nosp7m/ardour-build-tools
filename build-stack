@@ -978,7 +978,7 @@ if [ "$OSX_TARGET" = "ppc" ]; then
 	echo "=== pixman ppc"
 	cd $MOD_pixman_unpacked \
 		&& sed -i.bak 's/vector unsigned int tmp/unsigned int tmp[4]/g' pixman/pixman-vmx.c \
-		&& CFLAGS=$GLOBAL_CFLAGS LDFLAGS="$GLOBAL_LDFLAGS" sh ./autogen.sh --prefix=$PREFIX \
+		&& CFLAGS=$GLOBAL_CFLAGS LDFLAGS="$GLOBAL_LDFLAGS" sh ./configure --prefix=$PREFIX \
 		&& make \
 		&& make install \
 		) || die "pixman build failed"
