@@ -732,7 +732,7 @@ else
 
     if test "$OSX_TARGET" != "ppc" -o $OSX_VERSION -gt 9 ; then
 	if test $OSX_VERSION -ne 18; then
-	    MAKEFLAGS="CFLAGS=-O0" basic_builder bison
+	    basic_builder bison
 	fi
     fi
 fi
