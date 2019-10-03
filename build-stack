@@ -236,12 +236,8 @@ if uname -a | grep --silent arwin ; then
         13\.*)    osx_host=mavericks ;;
         14\.*)    osx_host=yosemite ;;
         15\.*)    osx_host=elcapitan ;;
-        16\.*)    osx_host=sierra ;;
-        17\.*)    osx_host=highsierra ;;
-        18\.*)    osx_host=mojave ;;
         *) ;;
     esac
-    OSX_VERSION=`echo $kernel | cut -d. -f 1`
 
 # Newer versions of OS X require us to specify which C++ stdlib we are using
     case $osx_host in
@@ -251,7 +247,7 @@ if uname -a | grep --silent arwin ; then
             GLOBAL_CPPFLAGS="$GLOBAL_CPPFLAGS -Wno-error=unused-command-line-argument"
             GLOBAL_CFLAGS="$GLOBAL_CFLAGS -Wno-error=unused-command-line-argument"
             ;;
-        elcapitan|sierra|highsierra|mojave)
+        elcapitan)
             GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS --stdlib=libc++"
             GLOBAL_CXXFLAGS="$GLOBAL_CXXFLAGS --stdlib=libc++ -Wno-error=unused-command-line-argument"
             GLOBAL_CPPFLAGS="$GLOBAL_CPPFLAGS -Wno-error=unused-command-line-argument"
@@ -329,7 +325,7 @@ defmod 'atk' '2.14.0' 'http://ftp.gnome.org/pub/GNOME/sources/atk/2.14/' 'xz'
 defmod 'gnomecommon' 'gnome-common' '2.34.0' 'http://ftp.acc.umu.se/pub/gnome/sources/gnome-common/2.34/' 'bz2'
 defmod 'gtkdoc' 'gtk-doc' '1.21' 'http://ftp.gnome.org/pub/GNOME/sources/gtk-doc/1.21/' 'xz'
 defmod 'gnomedocutils' 'gnome-doc-utils' '0.20.10' 'http://ftp.acc.umu.se/pub/gnome/sources/gnome-doc-utils/0.20/' 'xz'
-defmod 'pixman' '0.38.4' 'http://www.cairographics.org/releases/' 'gz'
+defmod 'pixman' '0.34.0' 'http://cgit.freedesktop.org/pixman/snapshot/' 'gz'
 defmod 'libffi' '3.1' 'ftp://sourceware.org/pub/libffi/' 'gz'
 defmod 'freetype' '2.9' 'http://downloads.sourceforge.net/project/freetype/freetype2/2.9/' 'bz2'
 defmod 'fontconfig' '2.13.0' 'http://www.freedesktop.org/software/fontconfig/release/' 'bz2'
@@ -361,7 +357,7 @@ defmod libsamplerate 0.1.8 http://www.mega-nerd.com/SRC/ gz
 defmod aubio 0.3.2 http://aubio.org/pub/ gz
 gitmod rdflib 4.1.2 https://github.com/RDFLib
 gitmod LRDF 0.5.1-rg https://github.com/x42
-#defmod setuptools 6.1 http://pypi.python.org/packages/source/s/setuptools/ gz
+defmod setuptools 6.1 http://pypi.python.org/packages/source/s/setuptools/ gz
 defmod isodate 0.5.0 http://pypi.python.org/packages/source/i/isodate/ gz
 defmod pcre 8.36 http://downloads.sourceforge.net/project/pcre/pcre/8.36/ bz2
 defmod lv2 1.14.0 http://lv2plug.in/spec/ bz2
@@ -370,7 +366,7 @@ defmod sord sord 0.16.1-gv0.16.0-30-ga44e6cc http://ardour.org/files/deps/ bz2 s
 defmod sratom sratom 0.6.0-gv0.6.0-9-g86b3bad http://ardour.org/files/deps/ bz2 sratom-0.6.0
 defmod lilv lilv 0.24.3-gv0.24.2-35-gb481e05 http://ardour.org/files/deps/ bz2 lilv-0.24.3
 defmod suil suil 0.8.7-gv0.8.4-13-g2f1538b http://ardour.org/files/deps/ bz2 suil-0.8.7
-defmod curl 7.66.0 https://curl.haxx.se/download/ xz
+defmod curl 7.55.1 https://curl.haxx.se/download/ bz2
 defmod taglib 1.9.1 http://taglib.github.io/releases/ gz
 defmod libwebsockets 3.0.99 http://ardour.org/files/deps/ gz
 defmod vamp vamp-plugin-sdk 2.5 http://code.soundsoftware.ac.uk/attachments/download/690/ gz
@@ -501,7 +497,7 @@ if uname -a | grep --silent arwin ; then
             GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS"
             ;;
 
-        elcapitan|sierra|highsierra|mojave)
+        elcapitan)
             ;;
 
         i386)
@@ -716,25 +712,19 @@ basic_builder libtool
 basic_builder make
 basic_builder flex
 if ! uname -a | grep --silent arwin ; then
-    tar xf $MOD_bison_local_tarball && (
-	set -e
-	cd $MOD_bison_unpacked
-	sed -i.bak 's%defined _IO_ftrylockfile%defined _IO_ftrylockfile || defined _IO_EOF_SEEN%' lib/fseterr.c
+	tar xf $MOD_bison_local_tarball && (
+		set -e
+		cd $MOD_bison_unpacked
+		sed -i.bak 's%defined _IO_ftrylockfile%defined _IO_ftrylockfile || defined _IO_EOF_SEEN%' lib/fseterr.c
 		basic_buildonly bison
 	) || die "bison build failed"
 else
-	# Use system-wide Bison for PPC, OS X <= Leopard and Mojave
-	# note that -a has precedence over -o for test(1)
-	# Reasons:
-	# 1. OSX 10.5 gcc-4.0 does endless recursions on #include_next <math.h> provided by bison
-	# 2. buildin Bison 3.0 on Mojave aborts (at least on a VM
-	# 4. system-wide Bison works for these systems
-
-	if test "$OSX_TARGET" != "ppc" -o $OSX_VERSION -gt 9 ; then
-		if test $OSX_VERSION -ne 18; then
-			basic_builder bison
-		fi
-	fi
+    tendot_version=$((sw_vers -productVersion 2>/dev/null || echo 10.10) | cut -d '.' -f 2)
+    if test "$OSX_TARGET" != "ppc" -o $tendot_version -gt 5; then
+	# use system-wide bison,
+	# OSX 10.5 gcc-4.0 does endless recursions on #include_next <math.h> provided by bison
+	basic_builder bison
+    fi
 fi
 
 basic_builder expat
@@ -764,7 +754,7 @@ fi
 fi
 # now returning you to some semblance of sanity ...
 
-MAKEFLAGS="CFLAGS=-fPIC"\ 
+MAKEFLAGS="CFLAGS=-fPIC" \
 basic_builder termcap
 
 MAKEFLAGS="SHLIB_LIBS=-ltermcap" \
@@ -978,30 +968,28 @@ if [ "$OSX_TARGET" = "ppc" ]; then
 	echo "=== pixman ppc"
 	cd $MOD_pixman_unpacked \
 		&& sed -i.bak 's/vector unsigned int tmp/unsigned int tmp[4]/g' pixman/pixman-vmx.c \
-		&& CFLAGS=$GLOBAL_CFLAGS LDFLAGS="$GLOBAL_LDFLAGS" sh ./configure --prefix=$PREFIX \
+		&& CFLAGS=$GLOBAL_CFLAGS LDFLAGS="$GLOBAL_LDFLAGS" sh ./autogen.sh --prefix=$PREFIX \
 		&& make \
 		&& make install \
 		) || die "pixman build failed"
 else
 	echo "=== pixman"
-	basic_builder pixman
+	tar xf $MOD_pixman_local_tarball && (
+	cd $MOD_pixman_unpacked \
+		&& CFLAGS=$GLOBAL_CFLAGS LDFLAGS="$GLOBAL_LDFLAGS" sh ./autogen.sh --prefix=$PREFIX \
+		&& make \
+		&& make install \
+		) || die "pixman build failed"
 fi
 
 if [ x$OSX = x ] ; then
-	echo "=== freetype"
-	tar xf $MOD_freetype_local_tarball && \
-		(
-			set -e
-			cd $MOD_freetype_unpacked
-			# see misc-patches/freetype-bytecode.patch (sed delete works for various FT versions)
-			sed -i.bak '/#define TT_CONFIG_OPTION_BYTECODE_INTERPRETER/d' include/freetype/config/ftoption.h
-			sed -i.bak '/#define TT_CONFIG_OPTION_BYTECODE_INTERPRETER/d' ./devel/ftoption.h
-			CFLAGS=$GLOBAL_CFLAGS LDFLAGS="$GLOBAL_LDFLAGS" ./configure $GLOBAL_CONF
-			make -j1
-			make install
-		) || die "freetype build failed"
+    # apply $this_script_dir/misc-patches/freetype-bytecode.patch via sed
+    tar xf $MOD_freetype_local_tarball && (cd $MOD_freetype_unpacked \
+    && sed -i.bak '/#define TT_CONFIG_OPTION_BYTECODE_INTERPRETER/d' include/freetype/config/ftoption.h \
+    && sed -i.bak '/#define TT_CONFIG_OPTION_BYTECODE_INTERPRETER/d' ./devel/ftoption.h \
+    && CFLAGS=$GLOBAL_CFLAGS LDFLAGS="$GLOBAL_LDFLAGS" ./configure $GLOBAL_CONF && make && make install) || die "freetype build failed"
 else
-    MAKEFLAGS="-j1" basic_builder freetype
+    basic_builder freetype
 fi
 
 (
@@ -1108,8 +1096,11 @@ sed -i.bak '8 i\
 ' $PREFIX/include/boost/type_traits/detail/has_binary_operator.hpp
 fi
 
-if [ x$OSX != x -a $OSX_VERSION -gt 14 ] ; then
+if [ x$OSX != x -a "$OSX_TARGET" = "elcapitan" ] ; then
 	tar xf $MOD_curl_local_tarball \
+		&& sed -i.bak '36i \
+#include <fcntl.h>\
+' $MOD_curl_unpacked/lib/vtls/darwinssl.c \
 		&& (set -e && cd $MOD_curl_unpacked && \
 		GLOBAL_CONF="$GLOBAL_CONF --without-ssl --with-darwinssl" basic_buildonly curl \
 		) || die "curl build failed"
@@ -1182,6 +1173,9 @@ EOF
 
 	tar xf $MOD_curl_local_tarball \
 		&& sed -i.bak 's/__powerpc__/__POWERPC__/g' $MOD_curl_unpacked/include/curl/system.h \
+		&& sed -i.bak '36i \
+#include <fcntl.h>\
+' $MOD_curl_unpacked/lib/vtls/darwinssl.c \
 		&& sed -i.bak 's#libnsspem.so#@executable_path/../lib/libnsspem.dylib#' $MOD_curl_unpacked/lib/vtls/nss.c \
 		&& sed -i.bak 's#libnssckbi.so#@executable_path/../lib/libnssckbi.dylib#' $MOD_curl_unpacked/lib/vtls/nss.c \
 		&& (set -e && cd $MOD_curl_unpacked && \
@@ -1310,7 +1304,6 @@ tar xf $MOD_liblo_local_tarball && \
 # Add --with-virtuoso=no to redland's configure options, to avoid: http://mail-index.netbsd.org/pkgsrc-bugs/2011/05/16/msg042991.html
 (
 GLOBAL_CONF="$GLOBAL_CONF --with-virtuoso=no" \
-MAKEFLAGS="-j1" \
 basic_builder redland
 ) || die
 
@@ -1400,10 +1393,10 @@ tar xf $MOD_aubio_local_tarball &&
 # what was this needed for anyway?
 #tar xf $MOD_rdflib_local_tarball && \
 #    (cd $MOD_rdflib_unpacked && unset MACOSX_DEPLOYMENT_TARGET && python ./setup.py build && python ./setup.py install --prefix=$PREFIX) || die "rdflib build failed"
-#tar xf $MOD_setuptools_local_tarball && \
-#    (cd $MOD_setuptools_unpacked && unset MACOSX_DEPLOYMENT_TARGET && python ./setup.py build && python ./setup.py install --prefix=$PREFIX) || die "setuptools build failed"
-#tar xf $MOD_isodate_local_tarball && \
-#    (cd $MOD_isodate_unpacked && unset MACOSX_DEPLOYMENT_TARGET && python ./setup.py build && python ./setup.py install --prefix=$PREFIX) || die "isodate build failed"
+tar xf $MOD_setuptools_local_tarball && \
+    (cd $MOD_setuptools_unpacked && unset MACOSX_DEPLOYMENT_TARGET && python ./setup.py build && python ./setup.py install --prefix=$PREFIX) || die "setuptools build failed"
+tar xf $MOD_isodate_local_tarball && \
+    (cd $MOD_isodate_unpacked && unset MACOSX_DEPLOYMENT_TARGET && python ./setup.py build && python ./setup.py install --prefix=$PREFIX) || die "isodate build failed"
 
 tar xf $MOD_LRDF_local_tarball && \
     (set -e && cd $MOD_LRDF_unpacked \
