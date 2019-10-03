@@ -996,7 +996,9 @@ if [ x$OSX = x ] ; then
 			# see misc-patches/freetype-bytecode.patch (sed delete works for various FT versions)
 			sed -i.bak '/#define TT_CONFIG_OPTION_BYTECODE_INTERPRETER/d' include/freetype/config/ftoption.h
 			sed -i.bak '/#define TT_CONFIG_OPTION_BYTECODE_INTERPRETER/d' ./devel/ftoption.h
-			MAKEFLAGS="-j1" basic_buildonly freetype
+			CFLAGS=$GLOBAL_CFLAGS LDFLAGS="$GLOBAL_LDFLAGS" ./configure $GLOBAL_CONF
+			make -j1
+			make install
 		) || die "freetype build failed"
 else
     MAKEFLAGS="-j1" basic_builder freetype
