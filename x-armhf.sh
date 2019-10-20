@@ -54,8 +54,12 @@ fi
 ###############################################################################
 set -e
 
-SUFFIX=
-if test "$XARCH" = "armhf"; then
+if test "$XARCH" = "arm64"; then
+  echo "Target: ARM 64 (arm64)"
+  XPREFIX=aarch64-linux-gnu
+  WARCH=arm64
+  DEBIANPKGS="g++-6-aarch64-linux-gnu"
+elif test "$XARCH" = "armhf"; then
 	echo "Target: ARM Hard Float (armhf)"
 	XPREFIX=arm-linux-gnueabihf
 	WARCH=armhf
@@ -67,7 +71,7 @@ else
 	DEBIANPKGS="g++-arm-linux-gnueabi"
 fi
 
-: ${BUILDROOT=${ROOT}/linux-$WARCH$SUFFIX}
+: ${BUILDROOT=${ROOT}/linux-$WARCH}
 : ${PREFIX=${BUILDROOT}/stack}
 : ${BUILDD=${BUILDROOT}/build}
 
@@ -207,7 +211,7 @@ MAKEFLAGS="SHLIB_LIBS=-ltermcap" \
 bash_cv_wcwidth_broken=yes \
 autoconfbuild
 
-src tiff-4.0.3 tar.gz http://download.osgeo.org/libtiff/old/tiff-4.0.3.tar.gz
+src tiff-4.0.10 tar.gz http://download.osgeo.org/libtiff/tiff-4.0.10.tar.gz
 autoconfbuild
 
 download jpegsrc.v9a.tar.gz http://www.ijg.org/files/jpegsrc.v9a.tar.gz
@@ -243,30 +247,18 @@ ed $PREFIX/lib/pkgconfig/sndfile.pc << EOF
 wq
 EOF
 
-src libsamplerate-0.1.8 tar.gz http://www.mega-nerd.com/SRC/libsamplerate-0.1.8.tar.gz
+src libsamplerate-0.1.9 tar.gz http://www.mega-nerd.com/SRC/libsamplerate-0.1.9.tar.gz
 ed Makefile.in << EOF
 %s/ examples tests//
 wq
 EOF
+AUTOMAKE_FLAGS="--gnu --add-missing --copy -f" ./autogen.sh --host=${XPREFIX} --build=x86_64-linux
 autoconfbuild
 
-src expat-2.1.0 tar.gz http://prdownloads.sourceforge.net/expat/expat-2.1.0.tar.gz
+src expat-2.2.9 tar.xz https://github.com/libexpat/libexpat/releases/download/R_2_2_9/expat-2.2.9.tar.xz
 autoconfbuild
 
-src libiconv-1.14 tar.gz ftp://ftp.gnu.org/gnu/libiconv/libiconv-1.14.tar.gz
-patch -p1 << EOF
---- a/srclib/stdio.in.h 2011-08-07 16:42:06.000000000 +0300
-+++ b/srclib/stdio.in.h 2013-01-10 15:53:03.000000000 +0200
-@@ -695,7 +695,9 @@
- /* It is very rare that the developer ever has full control of stdin,
-    so any use of gets warrants an unconditional warning.  Assume it is
-    always declared, since it is required by C89.  */
--_GL_WARN_ON_USE (gets, "gets is a security hole - use fgets instead");
-+#if defined(__GLIBC__) && !defined(__UCLIBC__) && !__GLIBC_PREREQ(2, 16)
-+ _GL_WARN_ON_USE (gets, "gets is a security hole - use fgets instead");
-+#endif
- #endif
-EOF
+src libiconv-1.16 tar.gz https://ftp.gnu.org/pub/gnu/libiconv/libiconv-1.16.tar.g
 gl_cv_cc_visibility=no \
 autoconfbuild --with-included-gettext --with-libiconv-prefix=$PREFIX
 
@@ -277,20 +269,22 @@ autoconfbuild --with-threads=no --with-zlib=$PREFIX --without-python
 src gettext-0.19.3 tar.gz http://ftp.gnu.org/pub/gnu/gettext/gettext-0.19.3.tar.gz
 autoconfbuild
 
-src libxslt-1.1.28 tar.gz ftp://xmlsoft.org/libxslt/libxslt-1.1.28.tar.gz
+src libxslt-1.1.33 tar.gz http://xmlsoft.org/sources/libxslt-1.1.33.tar.gz
 autoconfbuild --without-python --with-libxml-prefix=$PREFIX
 
-src libpng-1.6.34 tar.xz https://downloads.sourceforge.net/project/libpng/libpng16/1.6.34/libpng-1.6.34.tar.xz
+src libpng-1.6.37 tar.xz https://downloads.sourceforge.net/project/libpng/libpng16/1.6.37/libpng-1.6.37.tar.xz
 autoconfbuild
 
 src freetype-2.9 tar.gz http://download.savannah.gnu.org/releases/freetype/freetype-2.9.tar.gz
 autoconfbuild -with-harfbuzz=no
 
-src util-linux-2.21 tar.xz http://www.kernel.org/pub/linux/utils/util-linux/v2.21/util-linux-2.21.tar.xz
-scanf_cv_alloc_modifier=as autoconfconf --enable-shared --disable-most-builds --without-ncurses --enable-libuuid
-cd libuuid && make && make install
+src util-linux-2.34 tar.xz https://mirrors.edge.kernel.org/pub/linux/utils/util-linux/v2.34/util-linux-2.34.tar.xz
+scanf_cv_alloc_modifier=as autoconfconf --disable-all-programs \
+	--disable-libblkid --disable-libmount --disable-libsmartcols --disable-libfdisk \
+	--disable-tls --without-ncurses --enable-libuuid
+make && make install
 
-src fontconfig-2.13.0 tar.bz2 http://www.freedesktop.org/software/fontconfig/release/fontconfig-2.13.0.tar.bz2
+src fontconfig-2.13.1 tar.bz2 http://www.freedesktop.org/software/fontconfig/release/fontconfig-2.13.1.tar.bz2
 ed Makefile.in << EOF
 %s/po-conf test /po-conf /
 wq
@@ -300,11 +294,15 @@ autoconfbuild --enable-libxml2
 src libarchive-3.2.1 tar.gz http://www.libarchive.org/downloads/libarchive-3.2.1.tar.gz
 autoconfbuild --disable-bsdtar --disable-bsdcat --disable-bsdcpio --without-openssl
 
-src pixman-0.34.0 tar.gz http://cgit.freedesktop.org/pixman/snapshot/pixman-0.34.0.tar.gz
-./autogen.sh
+src pixman-0.38.4 tar.gz https://www.cairographics.org/releases/pixman-0.38.4.tar.gz
+ed Makefile.am << EOF
+%s/ demos test/ demos/
+ wq
+EOF
+autoreconf
 autoconfbuild
 
-src cairo-1.14.8 tar.xz http://cairographics.org/releases/cairo-1.14.8.tar.xz
+src cairo-1.14.10 tar.xz http://cairographics.org/releases/cairo-1.14.10.tar.xz
 ed Makefile.in << EOF
 %s/ test perf//
 wq
@@ -313,7 +311,7 @@ ax_cv_c_float_words_bigendian=no \
 autoconfbuild --disable-gtk-doc-html --enable-gobject=no --disable-valgrind \
 	--enable-interpreter=no --enable-script=no
 
-src libffi-3.1 tar.gz ftp://sourceware.org/pub/libffi/libffi-3.1.tar.gz
+src libffi-3.2.1 tar.gz ftp://sourceware.org/pub/libffi/libffi-3.2.1.tar.gz
 autoconfbuild
 
 src gettext-0.19.2 tar.gz http://ftpmirror.gnu.org/gettext/gettext-0.19.2.tar.gz
@@ -364,7 +362,7 @@ autoconfbuild --with-pcre=internal --disable-silent-rules --with-libiconv=yes
 dpkg -P gettext || true
 ################################################################################
 
-src harfbuzz-0.9.35 tar.bz2 http://www.freedesktop.org/software/harfbuzz/release/harfbuzz-0.9.35.tar.bz2
+src harfbuzz-2.6.2 tar.xz http://www.freedesktop.org/software/harfbuzz/release/harfbuzz-2.6.2.tar.xz
 autoconfbuild
 
 src pango-1.40.4 tar.xz http://ftp.gnome.org/pub/GNOME/sources/pango/1.40/pango-1.40.4.tar.xz
@@ -443,7 +441,7 @@ make install
 dpkg -P libglib2.0-dev || true
 ################################################################################
 
-src lv2-1.14.0 tar.bz2 http://lv2plug.in/spec/lv2-1.14.0.tar.bz2
+src lv2-1.16.0 tar.bz2 http://lv2plug.in/spec/lv2-1.16.0.tar.bz2
 wafbuild --no-plugins --copy-headers --lv2dir=$PREFIX/lib/lv2
 
 src serd-0.29.2 tar.bz2 http://ardour.org/files/deps/serd-0.29.2-gv0.28.0-87-g4fa7785.tar.bz2 -gv0.28.0-87-g4fa7785
@@ -471,6 +469,9 @@ src nss-3.25 tar.gz https://ftp.mozilla.org/pub/security/nss/releases/NSS_3_25_R
 	sed -i.bak "s/CCC\t\t\t=.*$/CCC=$XPREFIX-g++/" coreconf/Linux.mk
 	sed -i.bak "s/RANLIB\t\t\t=.*$/RANLIB=$XPREFIX-ranlib/" coreconf/Linux.mk
 	sed -i.bak 's/-m32$//;s/-Di386$//;s/x86$/arm/' coreconf/Linux.mk
+if test "$XARCH" = "arm64"; then
+	sed -i.bak 's/-DMP_ASSEMBLY_MULTIPLY -DMP_ASSEMBLY_SQUARE/-DNSS_USE_64/;s/-DSHA_NO_LONG_LONG//;s/mpi_arm.c//' lib/freebl/Makefile
+fi
 	sed -i.bak 's/cmd external_tests//' manifest.mn
 	CROSS_COMPILE=1 MAKEFLAGS=-j1 XCFLAGS="-I${PREFIX}/include/" \
 		make nss_build_all BUILD_OPT=1 NSDISTMODE=copy NSPR_CONFIGURE_OPTS="--target=${XPREFIX} --build=x86_64-linux" NATIVE_CC=gcc
@@ -587,7 +588,11 @@ make install
 ################################################################################
 src boost_1_68_0 tar.bz2 http://sourceforge.net/projects/boost/files/boost/1.68.0/boost_1_68_0.tar.bz2
 ./bootstrap.sh --prefix=$PREFIX --with-libraries=exception,atomic
-sed -i 's/using gcc.*$/using gcc : arm : arm-linux-gnueabihf-g++ ;/' project-config.jam
+if test "$XARCH" = "arm64"; then
+	sed -i 's/using gcc.*$/using gcc : arm : aarch64-linux-gnu-g++ ;/' project-config.jam
+else
+	sed -i 's/using gcc.*$/using gcc : arm : arm-linux-gnueabihf-g++ ;/' project-config.jam
+fi
 ./b2 --prefix=$PREFIX \
 	toolset=gcc-arm \
 	variant=release \
@@ -622,6 +627,7 @@ wq
 EOF
 
 src aubio-0.3.2 tar.gz http://aubio.org/pub/aubio-0.3.2 tar.gz
+./bootstrap
 ed Makefile.in << EOF
 %s/examples / /
 wq
@@ -760,7 +766,7 @@ APPDIR=${APPNAME}_${WARCH}-${release_version}
 if [ x$DEBUG = xT ]; then
 	APPDIR="${APPDIR}-dbg"
 fi
-APPDIR="${APPDIR}${SUFFIX}"
+APPDIR="${APPDIR}"
 
 BUNDLEDIR=$TMPDIR/$APPDIR
 APPLIB=${BUNDLEDIR}/lib/ardour${major_version}
@@ -802,7 +808,7 @@ while [ true ] ; do
 
 		if echo $file | grep -qs 'libsuil_.*qt[45]' ; then continue; fi
 
-		DEPLIB=`arm-linux-gnueabihf-objdump -x $file | grep NEEDED | awk '//{print $2;}'`
+		DEPLIB=`$XPREFIX-objdump -x $file | grep NEEDED | awk '//{print $2;}'`
 		for lib in $DEPLIB; do
 			echo -n "."
 			dep=$(find ${PREFIX}/lib $APPLIB -name "$lib" -print0 | xargs -0 -r -L 1 realpath | grep -v libwine.so)
