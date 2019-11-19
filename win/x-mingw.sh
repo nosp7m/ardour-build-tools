@@ -305,6 +305,9 @@ src freetype-2.9 tar.gz http://download.savannah.gnu.org/releases/freetype/freet
 autoconfbuild -with-harfbuzz=no
 
 src fontconfig-2.13.1 tar.bz2 http://www.freedesktop.org/software/fontconfig/release/fontconfig-2.13.1.tar.bz2
+ed Makefile.in << EOF
+%s/ test doc//
+wq
 autoconfbuild --enable-libxml2
 
 src libarchive-3.2.1 tar.gz http://www.libarchive.org/downloads/libarchive-3.2.1.tar.gz
