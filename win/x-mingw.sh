@@ -306,7 +306,7 @@ autoconfbuild -with-harfbuzz=no
 
 src fontconfig-2.13.1 tar.bz2 http://www.freedesktop.org/software/fontconfig/release/fontconfig-2.13.1.tar.bz2
 ed Makefile.in << EOF
-%s/ test doc//
+%s/po-conf test/po-conf/
 wq
 autoconfbuild --enable-libxml2
 
