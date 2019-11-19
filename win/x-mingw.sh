@@ -315,11 +315,6 @@ src libarchive-3.2.1 tar.gz http://www.libarchive.org/downloads/libarchive-3.2.1
 autoconfbuild --disable-bsdtar --disable-bsdcat --disable-bsdcpio --without-openssl
 
 src pixman-0.38.4 tar.gz https://www.cairographics.org/releases/pixman-0.38.4.tar.gz
-ed Makefile.am << EOF
-%s/ demos test/ demos/
- wq
-EOF
-autoreconf
 autoconfbuild
 
 src cairo-1.14.8 tar.xz http://cairographics.org/releases/cairo-1.14.8.tar.xz
