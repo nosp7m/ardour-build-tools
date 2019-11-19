@@ -285,10 +285,6 @@ scanf_cv_alloc_modifier=as autoconfconf --disable-all-programs \
 make && make install
 
 src fontconfig-2.13.1 tar.bz2 http://www.freedesktop.org/software/fontconfig/release/fontconfig-2.13.1.tar.bz2
-ed Makefile.in << EOF
-%s/po-conf test /po-conf /
-wq
-EOF
 autoconfbuild --enable-libxml2
 
 src libarchive-3.2.1 tar.gz http://www.libarchive.org/downloads/libarchive-3.2.1.tar.gz
@@ -314,7 +310,7 @@ autoconfbuild --disable-gtk-doc-html --enable-gobject=no --disable-valgrind \
 src libffi-3.2.1 tar.gz ftp://sourceware.org/pub/libffi/libffi-3.2.1.tar.gz
 autoconfbuild
 
-src gettext-0.19.2 tar.gz http://ftpmirror.gnu.org/gettext/gettext-0.19.2.tar.gz
+src gettext-0.19.3 tar.gz http://ftpmirror.gnu.org/gettext/gettext-0.19.3.tar.gz
 CFLAGS=" -O2" CXXFLAGS=" -O2" \
 autoconfbuild
 
@@ -453,7 +449,7 @@ wafbuild --no-utils
 src sratom-0.6.0 tar.bz2 http://ardour.org/files/deps/sratom-0.6.0-gv0.6.0-9-g86b3bad.tar.bz2 -gv0.6.0-9-g86b3bad
 wafbuild
 
-src lilv-0.24.3 tar.bz2 http://ardour.org/files/deps/lilv-0.24.3-gv0.24.2-35-gb481e05.tar.bz2 -gv0.24.2-35-gb481e05
+src lilv-0.24.3 tar.bz2 http://ardour.org/files/deps/lilv-0.24.3-gv0.24.2-39-g3201190.tar.bz2 -gv0.24.2-39-g3201190
 wafbuild
 
 src suil-0.8.7 tar.bz2 http://ardour.org/files/deps/suil-0.8.7-gv0.8.4-13-g2f1538b.tar.bz2 -gv0.8.4-13-g2f1538b
@@ -461,7 +457,7 @@ wafbuild
 
 # NSS...
 apt-get -y install libzip-dev
-src nss-3.25 tar.gz https://ftp.mozilla.org/pub/security/nss/releases/NSS_3_25_RTM/src/nss-3.25-with-nspr-4.12.tar.gz -with-nspr-4.12
+src nss-3.45 tar.gz https://ftp.mozilla.org/pub/security/nss/releases/NSS_3_45_RTM/src/nss-3.45-with-nspr-4.21.tar.gz -with-nspr-4.21
 (
 	cd nss
 	sed -i.bak "s%DSO_LDOPTS\t\t= %DSO_LDOPTS\t\t= -L$PREFIX/lib/ %" coreconf/Linux.mk
@@ -486,7 +482,7 @@ exec_prefix=\${prefix}
 libdir=\${exec_prefix}/lib
 includedir=\${prefix}/include
 Name: NSS
-Version: 3.25
+Version: 3.45
 Description: Network Security S
 Libs: -L\${libdir} -lssl3 -lsmime3 -lnss3 -lplds4 -lplc4 -lnspr4 -lnssutil3 -lpthread -ldl
 Cflags: -I\${includedir}/nss3 -I\${includedir}/nss3api -I\${includedir}/nss3private
@@ -511,7 +507,7 @@ EOF
 	cp libnsspem.so $PREFIX/lib
 )
 
-src curl-7.38.0 tar.bz2 http://curl.haxx.se/download/curl-7.38.0.tar.bz2
+src curl-7.66.0 tar.bz2 http://curl.haxx.se/download/curl-7.66.0.tar.bz2
 autoconfbuild --without-ssl --with-nss
 echo "Requires: nss" >> $PREFIX/lib/pkgconfig/libcurl.pc
 

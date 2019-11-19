@@ -319,7 +319,7 @@ defmod 'expat' '2.1.0' 'http://prdownloads.sourceforge.net/expat/' 'gz'
 defmod 'libxml2' '2.9.2' 'ftp://xmlsoft.org/libxslt/' 'gz'
 defmod 'libxslt' '1.1.28' 'ftp://xmlsoft.org/libxslt/' 'gz'
 defmod 'tiff' '4.0.3' 'http://download.osgeo.org/libtiff/old/' 'gz'
-defmod 'libpng' '1.6.34' 'http://downloads.sourceforge.net/project/libpng/libpng16/1.6.34/' 'xz'
+defmod 'libpng' '1.6.37' 'http://downloads.sourceforge.net/project/libpng/libpng16/1.6.37/' 'xz'
 defmod 'jpeg' 'jpegsrc.v9a' '' 'http://www.ijg.org/files/' 'gz' 'jpeg-9a'
 defmod 'makemaker' 'ExtUtils-MakeMaker' '6.64' 'http://search.cpan.org/CPAN/authors/id/M/MS/MSCHWERN/' 'gz'
 defmod 'xmlparser' 'XML-Parser' '2.41' 'http://search.cpan.org/CPAN/authors/id/T/TO/TODDR/' 'gz'
@@ -332,7 +332,7 @@ defmod 'gnomedocutils' 'gnome-doc-utils' '0.20.10' 'http://ftp.acc.umu.se/pub/gn
 defmod 'pixman' '0.38.4' 'http://www.cairographics.org/releases/' 'gz'
 defmod 'libffi' '3.1' 'ftp://sourceware.org/pub/libffi/' 'gz'
 defmod 'freetype' '2.9' 'http://downloads.sourceforge.net/project/freetype/freetype2/2.9/' 'bz2'
-defmod 'fontconfig' '2.13.0' 'http://www.freedesktop.org/software/fontconfig/release/' 'bz2'
+defmod 'fontconfig' '2.13.1' 'http://www.freedesktop.org/software/fontconfig/release/' 'bz2'
 defmod 'cairo' '1.14.8' 'http://cairographics.org/releases/' 'xz'
 defmod 'harfbuzz' '0.9.35' 'http://www.freedesktop.org/software/harfbuzz/release/' 'bz2'
 defmod 'pango' '1.40.4' 'http://ftp.gnome.org/pub/GNOME/sources/pango/1.40/' 'xz'
@@ -357,7 +357,7 @@ defmod redland 1.0.17 http://download.librdf.org/source/ gz
 defmod libogg 1.3.2 http://downloads.xiph.org/releases/ogg/ xz
 defmod flac 1.3.2 http://downloads.xiph.org/releases/flac/ xz
 defmod libvorbis 1.3.4 http://downloads.xiph.org/releases/vorbis/ xz
-defmod libsamplerate 0.1.8 http://www.mega-nerd.com/SRC/ gz
+defmod libsamplerate 0.1.9 http://www.mega-nerd.com/SRC/ gz
 defmod aubio 0.3.2 http://aubio.org/pub/ gz
 gitmod rdflib 4.1.2 https://github.com/RDFLib
 gitmod LRDF 0.5.1-rg https://github.com/x42
@@ -368,7 +368,7 @@ defmod lv2 1.14.0 http://lv2plug.in/spec/ bz2
 defmod serd serd 0.29.2-gv0.28.0-87-g4fa7785 http://ardour.org/files/deps/ bz2 serd-0.29.2
 defmod sord sord 0.16.1-gv0.16.0-30-ga44e6cc http://ardour.org/files/deps/ bz2 sord-0.16.1
 defmod sratom sratom 0.6.0-gv0.6.0-9-g86b3bad http://ardour.org/files/deps/ bz2 sratom-0.6.0
-defmod lilv lilv 0.24.3-gv0.24.2-35-gb481e05 http://ardour.org/files/deps/ bz2 lilv-0.24.3
+defmod lilv lilv 0.24.3-gv0.24.2-39-g3201190 http://ardour.org/files/deps/ bz2 lilv-0.24.3
 defmod suil suil 0.8.7-gv0.8.4-13-g2f1538b http://ardour.org/files/deps/ bz2 suil-0.8.7
 defmod curl 7.66.0 https://curl.haxx.se/download/ xz
 defmod taglib 1.9.1 http://taglib.github.io/releases/ gz

@@ -270,7 +270,7 @@ ed $PREFIX/lib/pkgconfig/sndfile.pc << EOF
 wq
 EOF
 
-src libsamplerate-0.1.8 tar.gz http://www.mega-nerd.com/SRC/libsamplerate-0.1.8.tar.gz
+src libsamplerate-0.1.9 tar.gz http://www.mega-nerd.com/SRC/libsamplerate-0.1.9.tar.gz
 ed Makefile.in << EOF
 %s/ examples tests//
 wq
@@ -298,19 +298,19 @@ src libxml2-2.9.2 tar.gz ftp://xmlsoft.org/libxslt/libxml2-2.9.2.tar.gz
 CFLAGS=" -O0" CXXFLAGS=" -O0" \
 autoconfbuild --with-threads=no --with-zlib=$PREFIX --without-python
 
-src libpng-1.6.34 tar.xz https://downloads.sourceforge.net/project/libpng/libpng16/1.6.34/libpng-1.6.34.tar.xz
+src libpng-1.6.37 tar.xz https://downloads.sourceforge.net/project/libpng/libpng16/1.6.37/libpng-1.6.37.tar.xz
 autoconfbuild
 
 src freetype-2.9 tar.gz http://download.savannah.gnu.org/releases/freetype/freetype-2.9.tar.gz
 autoconfbuild -with-harfbuzz=no
 
-src fontconfig-2.13.0 tar.bz2 http://www.freedesktop.org/software/fontconfig/release/fontconfig-2.13.0.tar.bz2
+src fontconfig-2.13.1 tar.bz2 http://www.freedesktop.org/software/fontconfig/release/fontconfig-2.13.1.tar.bz2
 autoconfbuild --enable-libxml2
 
 src libarchive-3.2.1 tar.gz http://www.libarchive.org/downloads/libarchive-3.2.1.tar.gz
 autoconfbuild --disable-bsdtar --disable-bsdcat --disable-bsdcpio --without-openssl
 
-src pixman-0.34.0 tar.gz http://cgit.freedesktop.org/pixman/snapshot/pixman-0.34.0.tar.gz
+src pixman-0.38.4 tar.gz https://www.cairographics.org/releases/pixman-0.38.4.tar.gz
 ./autogen.sh
 autoconfbuild
 
@@ -326,7 +326,7 @@ autoconfbuild --disable-gtk-doc-html --enable-gobject=no --disable-valgrind \
 src libffi-3.1 tar.gz ftp://sourceware.org/pub/libffi/libffi-3.1.tar.gz
 autoconfbuild
 
-src gettext-0.19.2 tar.gz http://ftpmirror.gnu.org/gettext/gettext-0.19.2.tar.gz
+src gettext-0.19.3 tar.gz http://ftpmirror.gnu.org/gettext/gettext-0.19.3.tar.gz
 CFLAGS=" -O2" CXXFLAGS=" -O2" \
 autoconfbuild
 
@@ -454,7 +454,7 @@ wafbuild
 
 unset COMMONPROGRAMFILES
 
-src curl-7.38.0 tar.bz2 http://curl.haxx.se/download/curl-7.38.0.tar.bz2
+src curl-7.66.0 tar.bz2 http://curl.haxx.se/download/curl-7.66.0.tar.bz2
 autoconfbuild --with-winssl
 
 src libsigc++-2.4.1 tar.xz http://ftp.gnome.org/pub/GNOME/sources/libsigc++/2.4/libsigc++-2.4.1.tar.xz
