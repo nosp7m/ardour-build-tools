@@ -285,6 +285,10 @@ scanf_cv_alloc_modifier=as autoconfconf --disable-all-programs \
 make && make install
 
 src fontconfig-2.13.1 tar.bz2 http://www.freedesktop.org/software/fontconfig/release/fontconfig-2.13.1.tar.bz2
+ed Makefile.in << EOF
+%s/po-conf test/po-conf/
+wq
+EOF
 autoconfbuild --enable-libxml2
 
 src libarchive-3.2.1 tar.gz http://www.libarchive.org/downloads/libarchive-3.2.1.tar.gz
