@@ -319,6 +319,7 @@ ed Makefile.am << EOF
 %s/ demos test/ demos/
  wq
 EOF
+autoreconf
 autoconfbuild
 
 src cairo-1.14.8 tar.xz http://cairographics.org/releases/cairo-1.14.8.tar.xz
