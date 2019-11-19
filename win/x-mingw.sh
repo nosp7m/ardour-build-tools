@@ -308,6 +308,7 @@ src fontconfig-2.13.1 tar.bz2 http://www.freedesktop.org/software/fontconfig/rel
 ed Makefile.in << EOF
 %s/po-conf test/po-conf/
 wq
+EOF
 autoconfbuild --enable-libxml2
 
 src libarchive-3.2.1 tar.gz http://www.libarchive.org/downloads/libarchive-3.2.1.tar.gz
