@@ -1379,7 +1379,9 @@ else
     && sed -i.bak 's/ -Wvla//' $MOD_libsndfile_unpacked/configure \
 		&& (set -e && cd $MOD_libsndfile_unpacked  && basic_buildonly sndfile ) || die "sndfile build failed"
 
-    basic_builder libsamplerate
+    tar xf $MOD_libsamplerate_local_tarball \
+    && sed -i.bak 's/ examples tests//' $MOD_libsamplerate_unpacked/Makefile.in \
+    && (set -e && cd $MOD_libsamplerate_unpacked \ && basic_buildonly libsamplerate ) || die "SRC build failed"
 fi
 
 tar xf $MOD_aubio_local_tarball &&
