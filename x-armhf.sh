@@ -1040,6 +1040,6 @@ cp ${ARDOURSRC}/tools/linux_packaging/README ${PACKAGEDIR}/
 #MAKESELFOPTS="--bzip2"
 MAKESELFOPTS="--xz --complevel 9"
 ## makeself [params] archive_dir file_name label startup_script [args]
-makeself ${MAKESELFOPTS} ${PACKAGEDIR}/ $TMPDIR/${APPDIR}.run ${APPNAME} install.sh
+makeself ${MAKESELFOPTS} ${PACKAGEDIR}/ $TMPDIR/${APPDIR}.run ${APPNAME} ./install.sh
 
 ls -l $TMPDIR/${APPDIR}.run
