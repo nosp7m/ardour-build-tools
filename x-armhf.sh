@@ -763,8 +763,10 @@ cd tools/linux_packaging/
 cd ../..
 
 APPDIR=${APPNAME}_${WARCH}-${release_version}
+APP_VER_NAME=${APPNAME}-${release_version}
 if [ x$DEBUG = xT ]; then
 	APPDIR="${APPDIR}-dbg"
+	APP_VER_NAME="${APP_VER_NAME}-dbg"
 	BUILDTYPE="dbg"
 fi
 
@@ -879,6 +881,8 @@ mv ${BUNDLEDIR}/lib/engines ${BUNDLEDIR}/lib/gtkengines
 mv ${BUNDLEDIR}/lib/vamp/* ${BUNDLEDIR}/lib/
 rmdir ${BUNDLEDIR}/lib/vamp/
 rm ${BUNDLEDIR}/lib/*.a
+
+find ${BUNDLEDIR}/lib/ -type l | xargs rm
 
 ################################################################################
 ################################################################################
@@ -1000,8 +1004,8 @@ fi
 # Add the uninstaller
 sed -e "s/%REPLACE_PGM%/${APPNAME}/" -e "s/%REPLACE_VENDOR%/Ardour/" -e "s/%REPLACE_MAJOR_VERSION%/${major_version}/" -e "s/%REPLACE_VERSION%/${release_version}/" -e "s/%REPLACE_TYPE%/${BUILDTYPE}/" \
 	< ${ARDOURSRC}/tools/linux_packaging/uninstall.sh.in \
-	> ${BUNDLEDIR}/bin/${APPDIR}.uninstall.sh
-chmod a+x ${BUNDLEDIR}/bin/${APPDIR}.uninstall.sh
+	> ${BUNDLEDIR}/bin/${APP_VER_NAME}.uninstall.sh
+chmod a+x ${BUNDLEDIR}/bin/${APP_VER_NAME}.uninstall.sh
 
 ################################################################################
 ################################################################################
@@ -1016,7 +1020,7 @@ PACKAGEDIR=`mktemp -d`
 trap "rm -rf ${PACKAGEDIR}" EXIT
 
 cp $TMPDIR/$APPDIR.tar ${PACKAGEDIR}/
-du -sb ${BUNDLEDIR}/  | awk '{print $1}' > $PACKAGEDIR/$APPDIR.size
+du -sb ${BUNDLEDIR}/  | awk '{print $1}' > ${PACKAGEDIR}/.${APPDIR}.size
 #( cd ${BUNDLEDIR}/ ; find . ) > /tmp/file_list.txt
 
 rm -rf ${BUNDLEDIR}
@@ -1025,7 +1029,7 @@ rm -rf ${BUNDLEDIR}
 ################################################################################
 
 # Add the stage2.run script
-sed -e "s/%REPLACE_MAJOR_VERSION%/${major_version}/;s/%REPLACE_PGM%/${APPNAME}/;s/%REPLACE_VENDOR%/${VENDOR}/;s/%REPLACE_EXE%/${EXENAME}/;s/%REPLACE_GCC5%/true/;s/%REPLACE_WINE%/false/" \
+sed -e "s/%REPLACE_MAJOR_VERSION%/${major_version}/;s/%REPLACE_PGM%/${APPNAME}/;s/%REPLACE_VENDOR%/Ardour/;s/%REPLACE_EXE%/${EXENAME}/;s/%REPLACE_GCC5%/true/;s/%REPLACE_WINE%/false/" \
 	< ${ARDOURSRC}/tools/linux_packaging/stage2.run.in \
 	> ${PACKAGEDIR}/.stage2.run
 chmod a+x ${PACKAGEDIR}/.stage2.run
