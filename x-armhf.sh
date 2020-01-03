@@ -752,7 +752,7 @@ DEPSTACK_ROOT="$PREFIX" \
 ./waf ${CONCURRENCY}
 
 echo " === build complete, creating translations"
-apt-get -qq -y install gettext makeself chrpath
+apt-get -qq -y install gettext makeself chrpath rsync
 ./waf i18n
 
 ################################################################################
@@ -765,8 +765,8 @@ cd ../..
 APPDIR=${APPNAME}_${WARCH}-${release_version}
 if [ x$DEBUG = xT ]; then
 	APPDIR="${APPDIR}-dbg"
+	BUILDTYPE="dbg"
 fi
-APPDIR="${APPDIR}"
 
 BUNDLEDIR=$TMPDIR/$APPDIR
 APPLIB=${BUNDLEDIR}/lib/ardour${major_version}
@@ -975,6 +975,35 @@ EOF
 chmod +x ${BUNDLEDIR}/bin/${EXENAME}${major_version}
 
 ################################################################################
+
+cp ${ARDOURSRC}/build/tools/sanity_check/sanityCheck $APPBIN
+
+################################################################################
+# TODO: video tools (harvid, xjadeo, ffmpeg)
+# on ARM?! -> if needed use distro provided ones
+
+################################################################################
+# x42-plugins -- only available for WARCH "arm64" "armhf"
+if test x$WITH_X42_LV2 != x ; then
+	mkdir -p $APPLIB/LV2
+	echo "Adding x42 Plugins"
+	for proj in x42-meters x42-midifilter x42-stereoroute x42-eq setBfree x42-avldrums x42-whirl x42-limiter x42-tuner; do
+		X42_VERSION=$(curl -s -S http://x42-plugins.com/x42/linux/${proj}.latest.txt)
+		rsync -a -q --partial \
+			rsync://x42-plugins.com/x42/linux/${proj}-lv2-linux-${WARCH}-${X42_VERSION}.zip \
+			"${SRCDIR}/${proj}-lv2-linux-${WARCH}-${X42_VERSION}.zip"
+		unzip -q -d "$APPLIB/LV2/" "${SRCDIR}/${proj}-lv2-linux-${WARCH}-${X42_VERSION}.zip"
+	done
+fi
+
+################################################################################
+# Add the uninstaller
+sed -e "s/%REPLACE_PGM%/${APPNAME}/" -e "s/%REPLACE_VENDOR%/Ardour/" -e "s/%REPLACE_MAJOR_VERSION%/${major_version}/" -e "s/%REPLACE_VERSION%/${release_version}/" -e "s/%REPLACE_TYPE%/${BUILDTYPE}/" \
+	< ${ARDOURSRC}/tools/linux_packaging/uninstall.sh.in \
+	> ${BUNDLEDIR}/bin/${APPDIR}.uninstall.sh
+chmod a+x ${BUNDLEDIR}/bin/${APPDIR}.uninstall.sh
+
+################################################################################
 ################################################################################
 
 echo " === Creating .tar"
@@ -982,4 +1011,29 @@ cd $TMPDIR
 rm -f $APPDIR.tar
 tar -cf $APPDIR.tar $APPDIR
 ls -l $TMPDIR/$APPDIR.tar
+
+PACKAGEDIR=`mktemp -d`
+trap "rm -rf ${PACKAGEDIR}" EXIT
+
+cp $TMPDIR/$APPDIR.tar ${PACKAGEDIR}/
+du -sb ${BUNDLEDIR}/  | awk '{print $1}' > $PACKAGEDIR/$APPDIR.size
+#( cd ${BUNDLEDIR}/ ; find . ) > /tmp/file_list.txt
+
 rm -rf ${BUNDLEDIR}
+
+################################################################################
+################################################################################
+
+# Add the stage2.run script
+sed -e "s/%REPLACE_MAJOR_VERSION%/${major_version}/;s/%REPLACE_PGM%/${APPNAME}/;s/%REPLACE_VENDOR%/${VENDOR}/;s/%REPLACE_EXE%/${EXENAME}/;s/%REPLACE_GCC5%/true/;s/%REPLACE_WINE%/false/" \
+	< ${ARDOURSRC}/tools/linux_packaging/stage2.run.in \
+	> ${PACKAGEDIR}/.stage2.run
+chmod a+x ${PACKAGEDIR}/.stage2.run
+
+cp ${ARDOURSRC}/tools/linux_packaging/install.sh ${PACKAGEDIR}/
+cp ${ARDOURSRC}/tools/linux_packaging/README ${PACKAGEDIR}/
+
+#MAKESELFOPTS="--bzip2"
+MAKESELFOPTS="--xz --complevel 9"
+## makeself [params] archive_dir file_name label startup_script [args]
+makeself ${MAKESELFOPTS} ${PACKAGEDIR}/ $TMPDIR/${APPDIR}.run ${APPNAME} install.sh
