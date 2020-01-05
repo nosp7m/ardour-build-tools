@@ -441,7 +441,8 @@ make install
 dpkg -P libglib2.0-dev || true
 ################################################################################
 
-src lv2-1.16.0 tar.bz2 http://lv2plug.in/spec/lv2-1.16.0.tar.bz2
+#src lv2-1.16.0 tar.bz2 http://lv2plug.in/spec/lv2-1.16.0.tar.bz2
+src lv2-1.17.0 tar.bz2 http://ardour.org/files/deps/lv2-1.17.0-gv1.16.0-73-g06d3f56.tar.bz2 -gv1.16.0-73-g06d3f56
 wafbuild --no-plugins --copy-headers --lv2dir=$PREFIX/lib/lv2
 
 src serd-0.30.3 tar.bz2 http://ardour.org/files/deps/serd-0.30.3-gv0.30.2-11-g2efb107.tar.bz2 -gv0.30.2-11-g2efb107

@@ -429,7 +429,8 @@ make && make install
 dpkg -P libglib2.0-dev libpcre3-dev || true
 ################################################################################
 
-src lv2-1.16.0 tar.bz2 http://lv2plug.in/spec/lv2-1.16.0.tar.bz2
+#src lv2-1.16.0 tar.bz2 http://lv2plug.in/spec/lv2-1.16.0.tar.bz2
+src lv2-1.17.0 tar.bz2 http://ardour.org/files/deps/lv2-1.17.0-gv1.16.0-73-g06d3f56.tar.bz2 -gv1.16.0-73-g06d3f56
 wafbuild --no-plugins --copy-headers --lv2dir=$PREFIX/lib/lv2
 
 # work around http://dev.drobilla.net/ticket/998
