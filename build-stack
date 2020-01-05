@@ -364,12 +364,12 @@ gitmod LRDF 0.5.1-rg https://github.com/x42
 #defmod setuptools 6.1 http://pypi.python.org/packages/source/s/setuptools/ gz
 #defmod isodate 0.5.0 http://pypi.python.org/packages/source/i/isodate/ gz
 defmod pcre 8.36 http://downloads.sourceforge.net/project/pcre/pcre/8.36/ bz2
-defmod lv2 1.14.0 http://lv2plug.in/spec/ bz2
-defmod serd serd 0.29.2-gv0.28.0-87-g4fa7785 http://ardour.org/files/deps/ bz2 serd-0.29.2
-defmod sord sord 0.16.1-gv0.16.0-30-ga44e6cc http://ardour.org/files/deps/ bz2 sord-0.16.1
-defmod sratom sratom 0.6.0-gv0.6.0-9-g86b3bad http://ardour.org/files/deps/ bz2 sratom-0.6.0
-defmod lilv lilv 0.24.3-gv0.24.2-39-g3201190 http://ardour.org/files/deps/ bz2 lilv-0.24.3
-defmod suil suil 0.8.7-gv0.8.4-13-g2f1538b http://ardour.org/files/deps/ bz2 suil-0.8.7
+defmod serd serd 0.30.3-gv0.30.2-11-g2efb107 http://ardour.org/files/deps/ bz2 serd-0.30.3
+defmod sord sord 0.16.4-gv0.16.4-1-g834610c http://ardour.org/files/deps/ bz2 sord-0.16.4
+defmod sratom sratom 0.6.4-gv0.6.4-1-g2a585c3 http://ardour.org/files/deps/ bz2 sratom-0.6.4
+defmod lilv lilv 0.24.7-gv0.24.6-2-gd1c9d1b http://ardour.org/files/deps/ bz2 lilv-0.24.7
+defmod suil suil 0.10.6-gv0.10.6-2-g5d45fda http://ardour.org/files/deps/ bz2 suil-0.10.6
+defmod lv2 1.16.0 http://lv2plug.in/spec/ bz2
 defmod curl 7.66.0 https://curl.haxx.se/download/ xz
 defmod taglib 1.9.1 http://taglib.github.io/releases/ gz
 defmod libwebsockets 3.0.99 http://ardour.org/files/deps/ gz
@@ -1462,34 +1462,7 @@ else
     ) || die
 fi
 
-#build suil with QT4 support, but don't keep QT around.
-if test "$(id -u)" = "0" -a -n "`which apt-get`" ; then
-	if test "$DIST" != "wheezy"; then
-		# we currently use stretch for gcc5
-		apt-get update # recent qt5, not cached
-		apt-get -y install libqt4-dev qtbase5-dev libqt5x11extras5-dev
-		WITH_SUILQT5=yes
-	else
-		# use oldstable libs for libstdc++ compat
-		apt-get -y install -t squeeze libqt4-dev
-	fi
-fi
-
-if test -n "$WITH_SUILQT5"; then
-	CXXFLAGS="-std=c++11" waf_builder suil
-else
-	waf_builder suil
-fi
-
-if test "$(id -u)" = "0" -a -n "`which dpkg`" ; then
-	dpkg -P libqt4-dev
-	if test "$DIST" != "wheezy"; then
-		apt-get -y remove libqtcore4 qtbase5-dev libqt5x11extras5-dev
-	else
-		apt-get -y remove -t squeeze libqtcore4
-	fi
-	apt-get -y autoremove
-fi
+waf_builder suil
 
 # work around duplicate symbols on OSX with flat namespace. e.g. NI Maschine2 has a "StringPrivate" too.
 (tar xf $MOD_taglib_local_tarball && cd $MOD_taglib_unpacked && sed -i.bak 's/\~ListPrivate/virtual ~ListPrivate/' taglib/toolkit/tlist.tcc && find . -type f -exec sed -i.bak 's/StringPrivate/MyPrivateString/g' {} \; && cmake -DCMAKE_INSTALL_PREFIX=$PREFIX -DCMAKE_RELEASE_TYPE=Release -DCMAKE_C_FLAGS="$GLOBAL_CFLAGS -I${PREFIX}/include/" -DCMAKE_CXX_FLAGS="$GLOBAL_CXXFLAGS -I${PREFIX}/include/" -DCMAKE_LINKER_FLAGS="$GLOBAL_LDFLAGS -L ${PREFIX}/lib/" -DZLIB_ROOT="$PREFIX"  $CMAKE_FLAGS . && make && make install) || die "Building taglib failed"
