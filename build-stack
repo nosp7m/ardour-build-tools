@@ -1434,7 +1434,7 @@ fi
 unset MACOSX_DEPLOYMENT_TARGET
 tar xf $MOD_lv2_local_tarball && cd $MOD_lv2_unpacked || exit
 patch -p1 < $this_script_dir/misc-patches/lv2-autowaf.diff
-waf_buildonly lv2 --no-plugins --copy-headers --lv2dir=$PREFIX/lib/lv2
+waf_buildonly lv2 --no-plugins --no-coverage --copy-headers --lv2dir=$PREFIX/lib/lv2
 ) || die
 
 (
@@ -1453,26 +1453,26 @@ patch -p1 << EOF
  	return ret ? NULL : ptr;
 EOF
 patch -p1 < $this_script_dir/misc-patches/lv2-autowaf.diff
-waf_buildonly serd
+waf_buildonly serd --no-coverage
 ) || die
 
 (
 tar xf $MOD_sord_local_tarball && cd $MOD_sord_unpacked || exit
 patch -p1 < $this_script_dir/misc-patches/lv2-autowaf.diff
-waf_buildonly sord
+waf_buildonly sord --no-coverage
 ) || die
 
 (
 tar xf $MOD_sratom_local_tarball && cd $MOD_sratom_unpacked || exit
 patch -p1 < $this_script_dir/misc-patches/lv2-autowaf.diff
-waf_buildonly sratom
+waf_buildonly sratom --no-coverage
 ) || die
 
 (
 tar xf $MOD_lilv_local_tarball && cd $MOD_lilv_unpacked || exit
 patch -p1 < $this_script_dir/misc-patches/lv2-autowaf.diff
 if [ x$OSX != x ] ; then
-    waf_buildonly lilv
+    waf_buildonly lilv --no-coverage
 else
     waf_buildonly lilv --default-lv2-path='~/.lv2:/usr/local/lib/lv2:/usr/local/lib64/lv2:/usr/lib/lv2:/usr/lib64/lv2'
 fi
