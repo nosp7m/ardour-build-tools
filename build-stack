@@ -1432,9 +1432,10 @@ fi
 
 (
 unset MACOSX_DEPLOYMENT_TARGET
-waf_builder lv2 --no-plugins --copy-headers --lv2dir=$PREFIX/lib/lv2
+tar xf $MOD_lv2_local_tarball && cd $MOD_lv2_unpacked || exit
+patch -p1 < $this_script_dir/misc-patches/lv2-autowaf.diff
+waf_buildonly lv2 --no-plugins --copy-headers --lv2dir=$PREFIX/lib/lv2
 ) || die
-
 
 (
 tar xf $MOD_serd_local_tarball && cd $MOD_serd_unpacked || exit
