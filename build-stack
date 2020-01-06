@@ -223,6 +223,8 @@ function fix_install_name () {
 # END OF FUNCTION DEFINITIONS
 ################################################################################
 
+OSX_VERSION=0
+SW_VERS=0
 
 if uname -a | grep --silent arwin ; then
     kernel=`uname -a | cut -d' ' -f3`
@@ -242,6 +244,7 @@ if uname -a | grep --silent arwin ; then
         *) ;;
     esac
     OSX_VERSION=`echo $kernel | cut -d. -f 1`
+    SW_VERS=$(sw_vers -productVersion 2>/dev/null | cut -d '.' -f 2)
 
 # Newer versions of OS X require us to specify which C++ stdlib we are using
     case $osx_host in
@@ -1099,7 +1102,7 @@ tar xf $MOD_boost_local_tarball && \
 #BOOST 0.49 issue on GNU/LINUX with new libc
 sed -i.bak 's/TIME_UTC/TIME_UTC_/' $PREFIX/include/boost/thread/xtime.hpp
 
-if test "$OSX_TARGET" == "ppc" -a $(sw_vers -productVersion 2>/dev/null | cut -d '.' -f 2) -lt 6; then
+if test "$OSX_TARGET" == "ppc" -a ${SW_VERS} -lt 6; then
 # OSX/carbon/?? defines "check"
 sed -i.bak '8 i\
 #undef check
@@ -1234,7 +1237,7 @@ EOF
 	) || die
 fi
 
-if test "$OSX_TARGET" == "ppc" -a $(sw_vers -productVersion 2>/dev/null | cut -d '.' -f 2) -lt 6; then
+if test "$OSX_TARGET" == "ppc" -a ${SW_VERS} -lt 6; then
     tar xf $MOD_fftw_local_tarball && \
       (set -e && cd $MOD_fftw_unpacked \
         && patch configure << EOF
