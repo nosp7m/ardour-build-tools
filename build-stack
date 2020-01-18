@@ -367,11 +367,11 @@ gitmod LRDF 0.5.1-rg https://github.com/x42
 #defmod setuptools 6.1 http://pypi.python.org/packages/source/s/setuptools/ gz
 #defmod isodate 0.5.0 http://pypi.python.org/packages/source/i/isodate/ gz
 defmod pcre 8.36 http://downloads.sourceforge.net/project/pcre/pcre/8.36/ bz2
-defmod serd serd 0.30.3-gv0.30.2-11-g2efb107 http://ardour.org/files/deps/ bz2 serd-0.30.3
+defmod serd serd 0.30.3-gv0.30.2-13-g2436c4c http://ardour.org/files/deps/ bz2 serd-0.30.3
 defmod sord sord 0.16.4-gv0.16.4-1-g834610c http://ardour.org/files/deps/ bz2 sord-0.16.4
 defmod sratom sratom 0.6.4-gv0.6.4-1-g2a585c3 http://ardour.org/files/deps/ bz2 sratom-0.6.4
-defmod lilv lilv 0.24.7-gv0.24.6-2-gd1c9d1b http://ardour.org/files/deps/ bz2 lilv-0.24.7
-defmod suil suil 0.10.6-gv0.10.6-2-g5d45fda http://ardour.org/files/deps/ bz2 suil-0.10.6
+defmod lilv lilv 0.24.7-gv0.24.6-11-g152589e http://ardour.org/files/deps/ bz2 lilv-0.24.7
+defmod suil suil 0.10.7-gv0.10.6-5-g1abd0bc http://ardour.org/files/deps/ bz2 suil-0.10.7
 defmod lv2 lv2 1.17.0-gv1.16.0-73-g06d3f56 http://ardour.org/files/deps/ bz2 lv2-1.17.0
 defmod curl 7.66.0 https://curl.haxx.se/download/ xz
 defmod taglib 1.9.1 http://taglib.github.io/releases/ gz
@@ -1481,7 +1481,6 @@ fi
 (
 tar xf $MOD_suil_local_tarball && cd $MOD_suil_unpacked || exit
 patch -p1 < $this_script_dir/misc-patches/lv2-autowaf.diff
-sed -i.bak 's/MAC_OS_X_VERSION_10_12/101200/g' src/cocoa_in_gtk2.mm
 waf_buildonly suil
 ) || die
 

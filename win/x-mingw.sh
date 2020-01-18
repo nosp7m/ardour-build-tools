@@ -436,7 +436,7 @@ wafbuild --no-plugins --copy-headers --lv2dir=$PREFIX/lib/lv2
 # work around http://dev.drobilla.net/ticket/998
 export COMMONPROGRAMFILES="%COMMONPROGRAMFILES%"
 
-src serd-0.30.3 tar.bz2 http://ardour.org/files/deps/serd-0.30.3-gv0.30.2-11-g2efb107.tar.bz2 -gv0.30.2-11-g2efb107
+src serd-0.30.3 tar.bz2 http://ardour.org/files/deps/serd-0.30.3-gv0.30.2-13-g2436c4c.tar.bz2 -gv0.30.2-13-g2436c4c
 wafbuild
 
 src sord-0.16.4 tar.bz2 http://ardour.org/files/deps/sord-0.16.4-gv0.16.4-1-g834610c.tar.bz2 -gv0.16.4-1-g834610c
@@ -445,10 +445,10 @@ wafbuild --no-utils
 src sratom-0.6.4 tar.bz2 http://ardour.org/files/deps/sratom-0.6.4-gv0.6.4-1-g2a585c3.tar.bz2 -gv0.6.4-1-g2a585c3
 wafbuild
 
-src lilv-0.24.7 tar.bz2 http://ardour.org/files/deps/lilv-0.24.7-gv0.24.6-2-gd1c9d1b.tar.bz2 -gv0.24.6-2-gd1c9d1b
+src lilv-0.24.7 tar.bz2 http://ardour.org/files/deps/lilv-0.24.7-gv0.24.6-11-g152589e.tar.bz2 -gv0.24.6-11-g152589e
 wafbuild --no-utils
 
-src suil-0.10.6 tar.bz2 http://ardour.org/files/deps/suil-0.10.6-gv0.10.6-2-g5d45fda.tar.bz2 -gv0.10.6-2-g5d45fda
+src suil-0.10.7 tar.bz2 http://ardour.org/files/deps/suil-0.10.7-gv0.10.6-5-g1abd0bc.tar.bz2 -gv0.10.6-5-g1abd0bc
 wafbuild
 
 unset COMMONPROGRAMFILES
