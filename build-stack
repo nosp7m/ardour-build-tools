@@ -241,6 +241,7 @@ if uname -a | grep --silent arwin ; then
         16\.*)    osx_host=sierra ;;
         17\.*)    osx_host=highsierra ;;
         18\.*)    osx_host=mojave ;;
+        19\.*)    osx_host=catalina ;;
         *) ;;
     esac
     OSX_VERSION=`echo $kernel | cut -d. -f 1`
@@ -254,7 +255,7 @@ if uname -a | grep --silent arwin ; then
             GLOBAL_CPPFLAGS="$GLOBAL_CPPFLAGS -Wno-error=unused-command-line-argument"
             GLOBAL_CFLAGS="$GLOBAL_CFLAGS -Wno-error=unused-command-line-argument"
             ;;
-        elcapitan|sierra|highsierra|mojave)
+        elcapitan|sierra|highsierra|mojave|catalina)
             GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS --stdlib=libc++"
             GLOBAL_CXXFLAGS="$GLOBAL_CXXFLAGS --stdlib=libc++ -Wno-error=unused-command-line-argument"
             GLOBAL_CPPFLAGS="$GLOBAL_CPPFLAGS -Wno-error=unused-command-line-argument"
@@ -504,7 +505,7 @@ if uname -a | grep --silent arwin ; then
             GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS"
             ;;
 
-        elcapitan|sierra|highsierra|mojave)
+        elcapitan|sierra|highsierra|mojave|catalina)
             ;;
 
         i386)
@@ -734,7 +735,7 @@ else
 	# 4. system-wide Bison works for these systems
 
 	if test "$OSX_TARGET" != "ppc" -o $OSX_VERSION -gt 9 ; then
-		if test $OSX_VERSION -ne 18; then
+		if test $OSX_VERSION -le 17; then
 			basic_builder bison
 		fi
 	fi
@@ -1066,9 +1067,15 @@ if [ "$OSX_TARGET" != "ppc" ]; then
     if [ x$explicit_intl != x ] ; then
         # gobject-introspection uses #include <libintl.h> and there's no way to force the "scanner" to look outside the system tree
         # g-ir-scanner will also go looking for <libintl.h> which means we need to inject -I$PREFIX/include into it
-        #
-        tar xf $MOD_gobjectintrospection_local_tarball && (cd $MOD_gobjectintrospection_unpacked &&  \
-         CFLAGS="$GLOBAL_CFLAGS" ./configure $GLOBAL_CONF CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS -L$PREFIX/lib -lintl" GIR_CFLAGS="-D_POSIX_C_SOURCE" && make INTROSPECTION_SCANNER_ARGS="-I$PREFIX/include -D_POSIX_C_SOURCE -DBYTE_ORDER=LITTLE_ENDIAN" CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" && make install) || die "gobject-introspection build failed"
+        # Also on Catalina, dlopen() of relative paths is not allowed (hardedned runtime)
+        tar xf $MOD_gobjectintrospection_local_tarball \
+	&& ( \
+	  cd $MOD_gobjectintrospection_unpacked \
+	  && CFLAGS="$GLOBAL_CFLAGS" ./configure $GLOBAL_CONF CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS -L$PREFIX/lib -lintl" GIR_CFLAGS="-D_POSIX_C_SOURCE" \
+	  && sed -i.bak 's/realpath = extract_libtool.*$/realpath = os.path.abspath(extract_libtool(self.path))/' giscanner/libtoolimporter.py \
+	  && make INTROSPECTION_SCANNER_ARGS="-I$PREFIX/include -D_POSIX_C_SOURCE -DBYTE_ORDER=LITTLE_ENDIAN" CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" \
+	  && make install \
+	) || die "gobject-introspection build failed"
     else
         basic_builder gobjectintrospection
     fi
