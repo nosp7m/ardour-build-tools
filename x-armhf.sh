@@ -74,6 +74,7 @@ fi
 : ${BUILDROOT=${ROOT}/linux-$WARCH}
 : ${PREFIX=${BUILDROOT}/stack}
 : ${BUILDD=${BUILDROOT}/build}
+: ${OUTDIR=${TMPDIR}/builds/A_Linux_$XARCH}/
 
 ###############################################################################
 if ! dpkg --print-foreign-architectures | grep -q $WARCH; then
@@ -659,7 +660,6 @@ echo "*** STACK COMPLETE"
 fi  # $NOSTACK
 ################################################################################
 
-
 ################################################################################
 # CHECK OUT ARDOUR & GMSYNTH
 
@@ -700,6 +700,17 @@ if test -n "$NOCOMPILE"; then
 	echo "ardour source in ${ARDOURSRC}"
 	exit
 fi
+
+################################################################################
+
+rm -rf $OUTDIR
+mkdir -p $OUTDIR
+
+git describe > ${OUTDIR}/version.txt
+git rev-parse HEAD > ${OUTDIR}/git_revision.txt
+date -u "+%F %T UTC" > ${OUTDIR}/build_start.tme
+
+################################################################################
 
 # install optional dynamically linked libs on the target
 apt-get -y install python # for waf
@@ -748,9 +759,11 @@ DEPSTACK_ROOT="$PREFIX" \
   --also-include=${PREFIX}/include \
   --dist-target=none \
 	--prefix=/ --configdir=/etc \
-  $ARDOURCFG
+  $ARDOURCFG \
+| tee ${OUTDIR}/build_log.txt
 
-./waf ${CONCURRENCY}
+./waf ${CONCURRENCY} \
+| tee -a ${OUTDIR}/build_log.txt
 
 echo " === build complete, creating translations"
 apt-get -qq -y install gettext makeself chrpath rsync
@@ -1041,6 +1054,13 @@ cp ${ARDOURSRC}/tools/linux_packaging/README ${PACKAGEDIR}/
 #MAKESELFOPTS="--bzip2"
 MAKESELFOPTS="--xz --complevel 9"
 ## makeself [params] archive_dir file_name label startup_script [args]
-makeself ${MAKESELFOPTS} ${PACKAGEDIR}/ $TMPDIR/${APPDIR}.run ${APPNAME} ./install.sh
+makeself ${MAKESELFOPTS} ${PACKAGEDIR}/ $OUTDIR/${APPDIR}.run ${APPNAME} ./install.sh
 
-ls -l $TMPDIR/${APPDIR}.run
+ls -l $OUTDIR/${APPDIR}.run
+
+for file in ${OUTDIR}/*.run; do
+	md5sum $file | cut -d ' ' -f 1 > ${file}.md5sum
+	sha1sum $file | cut -d ' ' -f 1 > ${file}.sha1sum
+done
+
+date -u "+%F %T UTC" > ${OUTDIR}/build_end.tme
