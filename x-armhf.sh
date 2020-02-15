@@ -705,6 +705,7 @@ fi
 
 rm -rf $OUTDIR
 mkdir -p $OUTDIR
+touch ${OUTDIR}/build_failed
 
 git describe > ${OUTDIR}/version.txt
 git rev-parse HEAD > ${OUTDIR}/git_revision.txt
@@ -1057,6 +1058,9 @@ MAKESELFOPTS="--xz --complevel 9"
 makeself ${MAKESELFOPTS} ${PACKAGEDIR}/ $OUTDIR/${APPDIR}.run ${APPNAME} ./install.sh
 
 ls -l $OUTDIR/${APPDIR}.run
+
+rm ${OUTDIR}/build_failed
+touch ${OUTDIR}/build_ok
 
 for file in ${OUTDIR}/*.run; do
 	md5sum $file | cut -d ' ' -f 1 > ${file}.md5sum
