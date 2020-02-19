@@ -1030,6 +1030,7 @@ cd $TMPDIR
 rm -f $APPDIR.tar
 tar -cf $APPDIR.tar $APPDIR
 ls -l $TMPDIR/$APPDIR.tar
+( cd ${APPDIR}; find . ) > ${OUTDIR}/file_list.txt
 
 PACKAGEDIR=`mktemp -d`
 trap "rm -rf ${PACKAGEDIR}" EXIT
