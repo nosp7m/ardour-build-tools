@@ -615,6 +615,37 @@ cmake -DCMAKE_SYSTEM_NAME=Windows -DLWS_WITH_SSL=off -DCMAKE_C_COMPILER=`which $
 	..
 make $MAKEFLAGS && make install
 
+## libwebsockets CMakeLists.txt only generates this for Unix systems
+
+cat > $PREFIX/lib/pkgconfig/libwebsockets.pc << EOF
+prefix=/home/ardour/win-stack-w64
+exec_prefix=\${prefix}
+libdir=\${exec_prefix}/lib
+includedir=\${prefix}/include
+
+Name: libwebsockets
+Description: Websockets server and client library
+Version: 3.0.99
+
+Libs: -L\${libdir} -lwebsockets
+Cflags: -I\${includedir}
+EOF
+
+cat > $PREFIX/lib/pkgconfig/libwebsockets_static.pc << EOF
+prefix=/home/ardour/win-stack-w64
+exec_prefix=\${prefix}
+libdir=\${exec_prefix}/lib
+includedir=\${prefix}/include
+
+Name: libwebsockets_static
+Description: Websockets server and client static library
+Version: 3.0.99
+
+Libs: -L\${libdir} -lwebsockets_static
+Libs.private:
+Cflags: -I\${includedir}"
+EOF
+
 ################################################################################
 src libusb-1.0.20 tar.bz2 http://downloads.sourceforge.net/project/libusb/libusb-1.0/libusb-1.0.20/libusb-1.0.20.tar.bz2
 (
