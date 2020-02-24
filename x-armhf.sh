@@ -29,7 +29,9 @@
 
 : ${XARCH=armhf} # or armel
 
-: ${MAKEFLAGS=-j4}
+: ${CONCURRENCY=-j4}
+
+: ${MAKEFLAGS=$CONCURRENCY}
 : ${STACKCFLAGS="-O2 -g"}
 
 : ${NOSTACK=}   # set to skip building the build-stack
@@ -93,7 +95,8 @@ apt-get -y install build-essential \
 
 apt-get -y install libc6-dev:$WARCH \
 	libx11-dev:$WARCH libxext-dev:$WARCH libxrender-dev:$WARCH libx11-xcb-dev:$WARCH \
-	libxcb-xkb-dev:$WARCH libxcb-render0-dev:$WARCH libxcb-shm0-dev:$WARCH
+	libxcb-xkb-dev:$WARCH libxcb-render0-dev:$WARCH libxcb-shm0-dev:$WARCH \
+	libasound-dev:$WARCH
 
 #fixup ccache for now
 if test -d /usr/lib/ccache -a -f /usr/bin/ccache; then
@@ -259,7 +262,7 @@ autoconfbuild
 src expat-2.2.9 tar.xz https://github.com/libexpat/libexpat/releases/download/R_2_2_9/expat-2.2.9.tar.xz
 autoconfbuild
 
-src libiconv-1.16 tar.gz https://ftp.gnu.org/pub/gnu/libiconv/libiconv-1.16.tar.g
+src libiconv-1.16 tar.gz https://ftp.gnu.org/pub/gnu/libiconv/libiconv-1.16.tar.gz
 gl_cv_cc_visibility=no \
 autoconfbuild --with-included-gettext --with-libiconv-prefix=$PREFIX
 
@@ -615,7 +618,7 @@ ed Makefile.in << EOF
 %s/= ranlib/= ${XPREFIX}-ranlib/
 wq
 EOF
-MAKEFLAGS="sdk -j4" autoconfbuild
+MAKEFLAGS="sdk ${CONCURRENCY}" autoconfbuild
 
 src rubberband-1.8.1 tar.bz2 http://code.breakfastquay.com/attachments/download/34/rubberband-1.8.1.tar.bz2
 ed Makefile.in << EOF
