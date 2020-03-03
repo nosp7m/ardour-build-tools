@@ -317,7 +317,7 @@ autoconfbuild --disable-bsdtar --disable-bsdcat --disable-bsdcpio --without-open
 src pixman-0.38.4 tar.gz https://www.cairographics.org/releases/pixman-0.38.4.tar.gz
 autoconfbuild
 
-src cairo-1.14.8 tar.xz http://cairographics.org/releases/cairo-1.14.8.tar.xz
+src cairo-1.16.0 tar.xz http://cairographics.org/releases/cairo-1.16.0.tar.xz
 ed Makefile.in << EOF
 %s/ test perf//
 wq
@@ -356,7 +356,7 @@ dpkg -P gettext || true
 src harfbuzz-0.9.35 tar.bz2 http://www.freedesktop.org/software/harfbuzz/release/harfbuzz-0.9.35.tar.bz2
 autoconfbuild
 
-src pango-1.40.4 tar.xz http://ftp.gnome.org/pub/GNOME/sources/pango/1.40/pango-1.40.4.tar.xz
+src pango-1.44.7 tar.xz http://ftp.gnome.org/pub/GNOME/sources/pango/1.44/pango-1.44.7.tar.xz
 autoconfbuild --without-x --with-included-modules=yes
 
 src atk-2.14.0 tar.bz2 http://ftp.gnome.org/pub/GNOME/sources/atk/2.14/atk-2.14.0.tar.xz
@@ -461,7 +461,7 @@ autoconfbuild
 src glibmm-2.42.0 tar.xz http://ftp.gnome.org/pub/GNOME/sources/glibmm/2.42/glibmm-2.42.0.tar.xz
 autoconfbuild
 
-src cairomm-1.11.2 tar.gz http://cairographics.org/releases/cairomm-1.11.2.tar.gz
+src cairomm-1.15.5 tar.gz http://cairographics.org/releases/cairomm-1.15.5.tar.gz
 autoconfbuild
 
 src pangomm-2.34.0 tar.xz http://ftp.acc.umu.se/pub/gnome/sources/pangomm/2.34/pangomm-2.34.0.tar.xz
