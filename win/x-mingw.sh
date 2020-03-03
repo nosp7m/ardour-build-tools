@@ -429,14 +429,13 @@ make && make install
 dpkg -P libglib2.0-dev libpcre3-dev || true
 ################################################################################
 
-#src lv2-1.16.0 tar.bz2 http://lv2plug.in/spec/lv2-1.16.0.tar.bz2
-src lv2-1.17.0 tar.bz2 http://ardour.org/files/deps/lv2-1.17.0-gv1.16.0-73-g06d3f56.tar.bz2 -gv1.16.0-73-g06d3f56
+src lv2-1.17.0 tar.bz2 http://ardour.org/files/deps/lv2-1.17.0-gv1.16.0-90-g0080c43.tar.bz2 -gv1.16.0-90-g0080c43
 wafbuild --no-plugins --copy-headers --lv2dir=$PREFIX/lib/lv2
 
 # work around http://dev.drobilla.net/ticket/998
 export COMMONPROGRAMFILES="%COMMONPROGRAMFILES%"
 
-src serd-0.30.3 tar.bz2 http://ardour.org/files/deps/serd-0.30.3-gv0.30.2-13-g2436c4c.tar.bz2 -gv0.30.2-13-g2436c4c
+src serd-0.30.3 tar.bz2 http://ardour.org/files/deps/serd-0.30.3-gv0.30.2-14-ge76c7df.tar.bz2 -gv0.30.2-14-ge76c7df
 wafbuild
 
 src sord-0.16.4 tar.bz2 http://ardour.org/files/deps/sord-0.16.4-gv0.16.4-1-g834610c.tar.bz2 -gv0.16.4-1-g834610c
@@ -445,10 +444,10 @@ wafbuild --no-utils
 src sratom-0.6.4 tar.bz2 http://ardour.org/files/deps/sratom-0.6.4-gv0.6.4-1-g2a585c3.tar.bz2 -gv0.6.4-1-g2a585c3
 wafbuild
 
-src lilv-0.24.7 tar.bz2 http://ardour.org/files/deps/lilv-0.24.7-gv0.24.6-14-g5ae973b.tar.bz2 -gv0.24.6-14-g5ae973b
+src lilv-0.24.7 tar.bz2 http://ardour.org/files/deps/lilv-0.24.7-gv0.24.6-22-g499a8f5.tar.bz2 -gv0.24.6-22-g499a8f5
 wafbuild --no-utils
 
-src suil-0.10.7 tar.bz2 http://ardour.org/files/deps/suil-0.10.7-gv0.10.6-5-g1abd0bc.tar.bz2 -gv0.10.6-5-g1abd0bc
+src suil-0.10.7 tar.bz2 http://ardour.org/files/deps/suil-0.10.7-gv0.10.6-5-g7c3e3d6.tar.bz2 -gv0.10.6-5-g7c3e3d6
 wafbuild
 
 unset COMMONPROGRAMFILES
