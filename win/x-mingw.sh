@@ -461,7 +461,7 @@ autoconfbuild
 src glibmm-2.42.0 tar.xz http://ftp.gnome.org/pub/GNOME/sources/glibmm/2.42/glibmm-2.42.0.tar.xz
 autoconfbuild
 
-src cairomm-1.15.5 tar.gz http://cairographics.org/releases/cairomm-1.15.5.tar.gz
+src cairomm-1.11.4 tar.gz http://cairographics.org/releases/cairomm-1.11.4.tar.gz
 autoconfbuild
 
 src pangomm-2.34.0 tar.xz http://ftp.acc.umu.se/pub/gnome/sources/pangomm/2.34/pangomm-2.34.0.tar.xz
