@@ -356,7 +356,7 @@ dpkg -P gettext || true
 src harfbuzz-0.9.35 tar.bz2 http://www.freedesktop.org/software/harfbuzz/release/harfbuzz-0.9.35.tar.bz2
 autoconfbuild
 
-src pango-1.44.7 tar.xz http://ftp.gnome.org/pub/GNOME/sources/pango/1.44/pango-1.44.7.tar.xz
+src pango-1.42.4 tar.xz http://ftp.gnome.org/pub/GNOME/sources/pango/1.44/pango-1.42.4.tar.xz
 autoconfbuild --without-x --with-included-modules=yes
 
 src atk-2.14.0 tar.bz2 http://ftp.gnome.org/pub/GNOME/sources/atk/2.14/atk-2.14.0.tar.xz
