@@ -724,7 +724,7 @@ ed src/hostapi/wasapi/pa_win_wasapi.c << EOF
 .
 wq
 EOF
-fi
+
 make $MAKEFLAGS && make install
 cp include/pa_asio.h ${PREFIX}/include/
 cp ${BUILDD}/soundfind/ASIOSDK2/common/asio.h ${PREFIX}/include/
