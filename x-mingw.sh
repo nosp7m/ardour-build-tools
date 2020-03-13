@@ -724,22 +724,6 @@ ed src/hostapi/wasapi/pa_win_wasapi.c << EOF
 .
 wq
 EOF
-else
-	ed src/hostapi/wasapi/pa_win_wasapi.c << EOF
-/#undef INITGUID
-.+1i
-#else
-  #include <avrt.h>
-  #define COBJMACROS
-  #include <audioclient.h>
-  #include <endpointvolume.h>
-  #define INITGUID
-  #include <mmdeviceapi.h>
-  #include <mingw-include/FunctionDiscoveryKeys_devpkey.h>
-  #include <functiondiscoverykeys.h>
-.
-wq
-EOF
 fi
 make $MAKEFLAGS && make install
 cp include/pa_asio.h ${PREFIX}/include/
