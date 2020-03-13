@@ -77,6 +77,8 @@ if test "$XARCH" = "x86_64" -o "$XARCH" = "amd64"; then
 	echo "Target: 64bit Windows (x86_64)"
 	XPREFIX=x86_64-w64-mingw32
 	HPREFIX=x86_64
+	MFAMILY=x86_64
+	MCPU=x86_64
 	WARCH=w64
 	BOOST_ADDRESS_MODEL=64
 	DEBIANPKGS="mingw-w64"
@@ -85,6 +87,8 @@ else
 	XPREFIX=i686-w64-mingw32
 	HPREFIX=i386
 	WARCH=w32
+	MFAMILY=x86
+	MCPU=i686
 	BOOST_ADDRESS_MODEL=32
 	if test "$DIST" = "buster"; then
 		DEBIANPKGS="mingw-w64"
@@ -100,7 +104,7 @@ apt-get -y install build-essential \
 	${DEBIANPKGS} \
 	git autoconf automake libtool pkg-config \
 	curl unzip ed yasm cmake ca-certificates \
-	nsis subversion ocaml-nox gperf
+	nsis subversion ocaml-nox gperf meson
 
 # use posix threads (needed for std::mutex et al)
 update-alternatives --set-selections << EOF
@@ -192,6 +196,39 @@ echo "======= $(pwd) ======="
 	./waf configure --prefix=$PREFIX $@ \
 	&& ./waf && ./waf install
 }
+
+function mesonbuild {
+set -e
+meson build/ --cross-file ${BUILDD}/meson-cross.txt --prefix=$PREFIX --libdir=lib "$@"
+ninja -C build install ${CONCURRENCY}
+}
+
+cat > ${BUILDD}/meson-cross.txt << EOF
+[binaries]
+c = '/usr/lib/ccache/${XPREFIX}-gcc'
+cpp = '/usr/lib/ccache/${XPREFIX}-g++'
+ld = '/usr/bin/${XPREFIX}-ld'
+ar = '/usr/bin/${XPREFIX}-ar'
+strip = '/usr/bin/${XPREFIX}-strip'
+windres = '/usr/bin/${XPREFIX}-windres'
+pkgconfig = '/usr/bin/pkg-config'
+
+[properties]
+c_args = ['-I${PREFIX}/include', '-O2', '-mstackrealign', '-Werror=format=0']
+cpp_args = ['-I${PREFIX}/include', '-O2', '-mstackrealign', '-std=gnu++11']
+c_link_args = ['-L${PREFIX}/lib']
+cpp_link_args = ['-L${PREFIX}/lib']
+sys_root = '$PREFIX'
+
+[paths]
+prefix = '$PREFIX'
+
+[host_machine]
+system = 'windows'
+cpu_family = '$MFAMILY'
+cpu = '$MCPU'
+endian = 'little'
+EOF
 
 ### jack headers, .def, .lib, .dll and pkg-config file from jackd 1.9.10
 ### this is a re-zip of file extracted from official jack releases:
@@ -313,29 +350,22 @@ CFLAGS="-O2 -mstackrealign" CXXFLAGS="-O2 -mstackrealign" \
 	./configure --host=${XPREFIX} --build=${HPREFIX}-linux --prefix=$PREFIX $@
 make $MAKEFLAGS && make install
 
+src glib-2.64.1 tar.xz http://ftp.gnome.org/pub/gnome/sources/glib/2.64/glib-2.64.1.tar.xz
+mesonbuild -Dinternal_pcre=true
+
+src harfbuzz-2.6.4 tar.xz https://www.freedesktop.org/software/harfbuzz/release/harfbuzz-2.6.4.tar.xz
+autoconfbuild -without-icu --with-uniscribe
+
+src fribidi-1.0.9 tar.xz https://github.com/fribidi/fribidi/releases/download/v1.0.9/fribidi-1.0.9.tar.xz
+mesonbuild -Ddocs=false
+
 ################################################################################
-apt-get -y install python gettext libglib2.0-dev # /usr/bin/msgfmt , genmarshall
+apt-get -y install libglib2.0-dev
 #NB. we could apt-get install wine instead and run the exe files in $PREFIX/bin
 ################################################################################
 
-#src glib-2.56.4 tar.xz http://ftp.gnome.org/pub/gnome/sources/glib/2.56/glib-2.56.4.tar.xz
-src glib-2.52.3 tar.xz http://ftp.gnome.org/pub/GNOME/sources/glib/2.52/glib-2.52.3.tar.xz
-#LIBS="-lpthread" \
-autoconfbuild --with-pcre=internal --disable-silent-rules --with-libiconv=no
-
-################################################################################
-dpkg -P gettext || true
-################################################################################
-
-src harfbuzz-0.9.35 tar.bz2 http://www.freedesktop.org/software/harfbuzz/release/harfbuzz-0.9.35.tar.bz2
-autoconfbuild
-
-src pango-1.40.4 tar.xz http://ftp.gnome.org/pub/GNOME/sources/pango/1.40/pango-1.40.4.tar.xz
-# https://docs.microsoft.com/en-us/windows/win32/api/usp10/nf-usp10-scriptiscomplex
-# Starting with Windows 8: To maintain the ability to run on Windows 7, a module that uses Uniscribe must specify Usp10.lib before gdi32.lib in its library list.
-sed -i.bak 's%-lgdi32 -lusp10%-lusp10 -lgdi32%' ./pango/Makefile.in
-sed -i.bak 's%-lgdi32 -lusp10%-lusp10 -lgdi32%' ./pangowin32.pc.in
-autoconfbuild --without-x --with-included-modules=yes
+src pango-1.42.4 tar.xz http://ftp.gnome.org/pub/GNOME/sources/pango/1.42/pango-1.42.4.tar.xz
+mesonbuild -Dgir=false #-Duse_fontconfig=true
 
 src atk-2.14.0 tar.bz2 http://ftp.gnome.org/pub/GNOME/sources/atk/2.14/atk-2.14.0.tar.xz
 autoconfbuild --disable-rebuilds
@@ -343,6 +373,7 @@ autoconfbuild --disable-rebuilds
 src gdk-pixbuf-2.31.1 tar.xz http://ftp.acc.umu.se/pub/GNOME/sources/gdk-pixbuf/2.31/gdk-pixbuf-2.31.1.tar.xz
 autoconfbuild --disable-modules --without-gdiplus --with-included-loaders=yes
 
+# http://ftp.acc.umu.se/pub/GNOME/sources/gtk+/2.24/gtk+-2.24.32.tar.xz
 src gtk+-2.24.25 tar.xz http://ftp.gnome.org/pub/gnome/sources/gtk+/2.24/gtk+-2.24.25.tar.xz
 ed Makefile.in << EOF
 %s/demos / /
@@ -396,6 +427,7 @@ patch -p1 << EOF
  	  GtkTreeIter iter;
 EOF
 
+CFLAGS=" -Wno-deprecated-declarations" \
 autoconfconf --disable-rebuilds # --disable-modules
 if test "$WARCH" = "w64"; then
 make -n || true
@@ -433,23 +465,26 @@ unset COMMONPROGRAMFILES
 src curl-7.66.0 tar.bz2 http://curl.haxx.se/download/curl-7.66.0.tar.bz2
 autoconfbuild --with-winssl
 
+# need C++17
+#src libsigc++-3.0.2 tar.xz http://ftp.gnome.org/pub/GNOME/sources/libsigc++/3.0/libsigc++-3.0.2.tar.xz
 src libsigc++-2.10.2 tar.xz http://ftp.gnome.org/pub/GNOME/sources/libsigc++/2.10/libsigc++-2.10.2.tar.xz
 autoconfbuild
 
-src glibmm-2.48.1 tar.xz http://ftp.gnome.org/pub/GNOME/sources/glibmm/2.48/glibmm-2.48.1.tar.xz
-sed -i.bak 's%return gobject_;%return \&gobject_;%' glib/glibmm/threads.h
+src glibmm-2.62.0 tar.xz http://ftp.gnome.org/pub/GNOME/sources/glibmm/2.62/glibmm-2.62.0.tar.xz
 autoconfbuild
 
-src cairomm-1.11.2 tar.gz http://cairographics.org/releases/cairomm-1.11.2.tar.gz
+#cairomm 1.15.x needs libsigc++-3
+src cairomm-1.13.1 tar.gz http://cairographics.org/releases/cairomm-1.13.1.tar.gz
 autoconfbuild
 
-src pangomm-2.34.0 tar.xz http://ftp.acc.umu.se/pub/gnome/sources/pangomm/2.34/pangomm-2.34.0.tar.xz
+src pangomm-2.42.0 tar.xz http://ftp.acc.umu.se/pub/GNOME/sources/pangomm/2.42/pangomm-2.42.0.tar.xz
 autoconfbuild
 
 src atkmm-2.22.7 tar.xz http://ftp.gnome.org/pub/GNOME/sources/atkmm/2.22/atkmm-2.22.7.tar.xz
 autoconfbuild
 
-src gtkmm-2.24.4 tar.xz http://ftp.acc.umu.se/pub/GNOME/sources/gtkmm/2.24/gtkmm-2.24.4.tar.xz
+src gtkmm-2.24.5 tar.xz http://ftp.acc.umu.se/pub/GNOME/sources/gtkmm/2.24/gtkmm-2.24.5.tar.xz
+CXXFLAGS=" -Wno-deprecated-declarations -Wno-parentheses" \
 autoconfbuild
 
 src fftw-3.3.8 tar.gz http://fftw.org/fftw-3.3.8.tar.gz
@@ -534,12 +569,14 @@ echo "using gcc : 8.2 : ${XPREFIX}-g++ :
 	--user-config=user-config.jam \
 	$MAKEFLAGS install
 
+if false; then
 # silence mingw compiler warnings
 sed -i 's/^#pragma intrinsic.*$//' ${PREFIX}/include/boost/thread/win32/thread_primitives.hpp
 sed -i 's/__atomic_store_n((void\*\*/__atomic_store_n((void* volatile*/' ${PREFIX}/include/boost/thread/win32/interlocked_read.hpp
 sed -i 's/__atomic_load_n((void\*\*/__atomic_load_n((void* volatile*/' ${PREFIX}/include/boost/thread/win32/interlocked_read.hpp
 sed -i 's/__atomic_store_n((long/__atomic_store_n((volatile long/' ${PREFIX}/include/boost/thread/win32/interlocked_read.hpp
 sed -i 's/__atomic_load_n((long/__atomic_load_n((volatile long/' ${PREFIX}/include/boost/thread/win32/interlocked_read.hpp
+fi
 
 ################################################################################
 #download ladspa.h http://www.ladspa.org/ladspa_sdk/ladspa.h.txt
@@ -671,9 +708,8 @@ ed Makefile << EOF
 %s/-luuid//g
 wq
 EOF
-if test "$DIST" = "stretch"; then
-	# mingw-w64 > 4.0 has functiondiscoverykeys_devpkey.h
-	ed src/hostapi/wasapi/pa_win_wasapi.c << EOF
+# mingw-w64 > 4.0 has functiondiscoverykeys_devpkey.h
+ed src/hostapi/wasapi/pa_win_wasapi.c << EOF
 /#undef INITGUID
 .+1i
 #else
