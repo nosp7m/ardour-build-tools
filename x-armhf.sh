@@ -1037,7 +1037,7 @@ ls -l $TMPDIR/$APPDIR.tar
 PACKAGEDIR=`mktemp -d`
 trap "rm -rf ${PACKAGEDIR}" EXIT
 
-cp $TMPDIR/$APPDIR.tar ${PACKAGEDIR}/
+mv $TMPDIR/$APPDIR.tar ${PACKAGEDIR}/
 du -sb ${BUNDLEDIR}/  | awk '{print $1}' > ${PACKAGEDIR}/.${APPDIR}.size
 #( cd ${BUNDLEDIR}/ ; find . ) > /tmp/file_list.txt
 
