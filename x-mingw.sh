@@ -2,12 +2,9 @@
 # this script creates a windows32/64bit build-stack for Ardour
 # cross-compiled on GNU/Linux using gcc-8.2 (debian buster)
 #
-# It is intended to run in a pristine chroot or VM of a minimal
-# debian system. see http://wiki.debian.org/cowbuilder
-# but it can also be run as root on any system...
+# It is intended to run in a pristine chroot or VM of a minimal debian system.
 #
 ### Quick Start ###############################################################
-### one-time cowbuilder/pbuilder setup on the build-host:
 #
 # sudo apt-get install cowbuilder util-linux
 # sudo mkdir -p /var/cache/pbuilder/buster-amd64/aptcache
@@ -19,33 +16,24 @@
 #
 ### 'interactive build'
 #
-# sudo cowbuilder --login --bindmounts /var/tmp \
+# sudo cowbuilder --bindmounts "/var/tmp /home/ardour"
 #     --basepath /var/cache/pbuilder/buster-amd64/base.cow
 #
-### now, inside cowbuilder (/var/tmp/ is shared with host, -> bindmounts)
+### now, inside cowbuilder (/var/tmp/ and /home/ardour is shared with host)
 #
 # /var/tmp/this_script.sh       ### replace with path to *this* script :)
 #
-### go for a coffee and ~40min later find /var/tmp/ardour-{VERSION}-Setup.exe
-###
-###
-### Further Notes #############################################################
-###
-### Instead of cowbuilder --login (interactive build)
-##
-## sudo cowbuilder \
-##     --bindmounts /var/tmp \
-##     --basepath /var/cache/pbuilder/buster-amd64/base.cow \
-##     --execute /var/tmp/x-mingw.sh
-##
-### does it all by itself, a ~/.pbuilderrc or /etc/pbuilderrc
-### can be used to set bindmounts and basepath.
-###
 ### ccache helps a lot to speed up recompiles. see also
 ### https://wiki.ubuntu.com/PbuilderHowto#Integration_with_ccache
 ###
-### Optionally add /home/ardour to bindmounts (retain the build-stack there)
-### and set the NOSTACK environment variable before calling this script.
+### add the following to /etc/pbuilderrc
+#> # ccache
+#> sudo mkdir -p /var/cache/pbuilder/ccache
+#> sudo chmod a+w /var/cache/pbuilder/ccache
+#> export CCACHE_DIR="/var/cache/pbuilder/ccache"
+#> export PATH="/usr/lib/ccache:${PATH}"
+#> EXTRAPACKAGES=ccache
+#> BINDMOUNTS="${CCACHE_DIR}${BINDMOUNTS:+:$BINDMOUNTS}"
 ###
 ###############################################################################
 
@@ -56,17 +44,16 @@
 : ${MAKEFLAGS=-j4}
 : ${STACKCFLAGS="-O2 -g"}
 
-: ${SRCDIR=/var/tmp/winsrc}  # source-code tgz cache
+: ${SRCDIR=/var/tmp/winsrc}  # source-code .tgz cache
 : ${TMPDIR=/var/tmp}         # package is built (and zipped) here.
 
-: ${ROOT=/home/ardour} # everything happens below here :)
+: ${ROOT=/home/ardour} # everything else happens below here :)
                        # src, build and stack-install
 
 ###############################################################################
 
 if [ "$(id -u)" != "0" -a -z "$SUDO" ]; then
-	echo "This script must be run as root in pbuilder" 1>&2
-	echo "e.g sudo DIST=jessie cowbuilder --bindmounts /var/tmp --execute $0"
+	echo "This script must be run as root" 1>&2
 	exit 1
 fi
 
@@ -114,7 +101,7 @@ x86_64-w64-mingw32-g++       manual   /usr/bin/x86_64-w64-mingw32-g++-posix
 x86_64-w64-mingw32-gcc       manual   /usr/bin/x86_64-w64-mingw32-gcc-posix
 EOF
 
-#fixup mingw64 ccache for now
+# use ccache also for mingw64
 if test -d /usr/lib/ccache -a -f /usr/bin/ccache; then
 	export PATH="/usr/lib/ccache:${PATH}"
 	cd /usr/lib/ccache
@@ -124,26 +111,31 @@ fi
 
 ###############################################################################
 
+# clean up old buld-stack
+rm -rf ${PREFIX}
+rm -rf ${BUILDD}
+
 mkdir -p ${SRCDIR}
 mkdir -p ${PREFIX}
 mkdir -p ${BUILDD}
 
+
 unset PKG_CONFIG_PATH
-export XPREFIX
 export PKG_CONFIG_PATH=${PREFIX}/lib/pkgconfig
+export XPREFIX
 export PREFIX
 export SRCDIR
 
-
-#Note: at some point using mingw's version of pkg-config may become
-# relevant. right now. It's the opposite: default *mingw*-pkg-config is
-# broken On Ubuntu 14.04.
-# (debian/wheezy does not have it and debian/jessie version works fine)
-# but on all systems the /usr/bin version and a PKG_CONFIG_PATH works.
+# Note: at some point using mingw's version of pkg-config may become
+# relevant, usually via wine or some cross-environment.
+# Until then, we use the host's native version with a custom
+# PKG_CONFIG_PATH.
 export PKG_CONFIG=/usr/bin/pkg-config
 #if test -n "$(which ${XPREFIX}-pkg-config)"; then
 #	export PKG_CONFIG=`which ${XPREFIX}-pkg-config`
 #fi
+
+###############################################################################
 
 function download {
 echo "--- Downloading.. $2"
@@ -229,6 +221,11 @@ cpu_family = '$MFAMILY'
 cpu = '$MCPU'
 endian = 'little'
 EOF
+
+
+###############################################################################
+## BUILD STARTS HERE
+###############################################################################
 
 ### jack headers, .def, .lib, .dll and pkg-config file from jackd 1.9.10
 ### this is a re-zip of file extracted from official jack releases:
@@ -360,8 +357,8 @@ src fribidi-1.0.9 tar.xz https://github.com/fribidi/fribidi/releases/download/v1
 mesonbuild -Ddocs=false
 
 ################################################################################
-apt-get -y install libglib2.0-dev
 #NB. we could apt-get install wine instead and run the exe files in $PREFIX/bin
+apt-get -y install libglib2.0-dev # used for native `glib-mkenums` etc `glib-*`
 ################################################################################
 
 src pango-1.42.4 tar.xz http://ftp.gnome.org/pub/GNOME/sources/pango/1.42/pango-1.42.4.tar.xz
@@ -373,7 +370,7 @@ autoconfbuild --disable-rebuilds
 src gdk-pixbuf-2.31.1 tar.xz http://ftp.acc.umu.se/pub/GNOME/sources/gdk-pixbuf/2.31/gdk-pixbuf-2.31.1.tar.xz
 autoconfbuild --disable-modules --without-gdiplus --with-included-loaders=yes
 
-# http://ftp.acc.umu.se/pub/GNOME/sources/gtk+/2.24/gtk+-2.24.32.tar.xz
+# latest: http://ftp.acc.umu.se/pub/GNOME/sources/gtk+/2.24/gtk+-2.24.32.tar.xz
 src gtk+-2.24.25 tar.xz http://ftp.gnome.org/pub/gnome/sources/gtk+/2.24/gtk+-2.24.25.tar.xz
 ed Makefile.in << EOF
 %s/demos / /
@@ -465,7 +462,7 @@ unset COMMONPROGRAMFILES
 src curl-7.66.0 tar.bz2 http://curl.haxx.se/download/curl-7.66.0.tar.bz2
 autoconfbuild --with-winssl
 
-# need C++17
+# libsigc++-3 need need C++17
 #src libsigc++-3.0.2 tar.xz http://ftp.gnome.org/pub/GNOME/sources/libsigc++/3.0/libsigc++-3.0.2.tar.xz
 src libsigc++-2.10.2 tar.xz http://ftp.gnome.org/pub/GNOME/sources/libsigc++/2.10/libsigc++-2.10.2.tar.xz
 autoconfbuild
@@ -473,7 +470,7 @@ autoconfbuild
 src glibmm-2.62.0 tar.xz http://ftp.gnome.org/pub/GNOME/sources/glibmm/2.62/glibmm-2.62.0.tar.xz
 autoconfbuild
 
-#cairomm 1.15.x needs libsigc++-3
+# cairomm >= 1.15.x needs libsigc++-3
 src cairomm-1.13.1 tar.gz http://cairographics.org/releases/cairomm-1.13.1.tar.gz
 autoconfbuild
 
