@@ -752,6 +752,7 @@ cd ${GMSYNTHSRC}
 make clean all OPTIMIZATIONS="-O3 $OPTARM -ffast-math -fomit-frame-pointer -fno-finite-math-only -DNDEBUG"
 
 cd ${ARDOURSRC}
+rm -rf build
 CFLAGS="$OPTARM" \
 CXXFLAGS="$OPTARM" \
 LDFLAGS="-L${PREFIX}/lib" \
