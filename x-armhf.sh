@@ -959,7 +959,7 @@ export ARDOUR_CONFIG_PATH=\$INSTALL_DIR/etc
 export ARDOUR_DLL_PATH=\$INSTALL_DIR/lib
 export VAMP_PATH=\$INSTALL_DIR/lib/\${VAMP_PATH:+:\$VAMP_PATH}
 
-exec "\$LIB_DIR/luasession" "$@"
+exec "\$LIB_DIR/luasession" "\$@"
 EOF
   chmod +x ${BUNDLEDIR}/bin/ardour${major_version}-lua
 fi
