@@ -687,7 +687,9 @@ if git diff-files --quiet --ignore-submodules -- && git diff-index --cached --qu
 fi
 
 cd ${ARDOURSRC}
-if false; then # XXX -- TODO allow dedicated revisions
+if test -n "$NOGITPULL"; then
+	true
+elif false; then # XXX -- TODO allow dedicated revisions
 	git reset --hard 5.12
 	git cherry-pick --no-commit 7036b2825
 else
