@@ -30,6 +30,7 @@
 : ${XARCH=armhf} # or armel
 
 : ${CONCURRENCY=-j4}
+: ${DEBUG=F} # full optimization, strip-all
 
 : ${MAKEFLAGS=$CONCURRENCY}
 : ${STACKCFLAGS="-O2 -g"}
@@ -727,7 +728,12 @@ apt-get -y install libpulse-dev:$WARCH
 APPNAME=Ardour
 EXENAME=ardour
 ARDOURCFG="--with-backends=jack,alsa,pulseaudio,dummy --ptformat --libjack=weak"
-ARDOURCFG="$ARDOURCFG --optimize"
+
+if [ x$DEBUG = xF ]; then
+	ARDOURCFG="$ARDOURCFG --optimize"
+else
+	DEBUG="T"
+fi
 
 OPTNEON="-mfpu=neon-vfpv4 -mfloat-abi=hard -mvectorize-with-neon-quad"
 OPTARM7="-mcpu=cortex-a7 -mtune=cortex-a7"
