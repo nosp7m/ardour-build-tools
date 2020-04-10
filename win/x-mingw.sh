@@ -429,7 +429,7 @@ make && make install
 dpkg -P libglib2.0-dev libpcre3-dev || true
 ################################################################################
 
-src lv2-1.17.0 tar.bz2 http://ardour.org/files/deps/lv2-1.17.0-gv1.16.0-90-g0080c43.tar.bz2 -gv1.16.0-90-g0080c43
+src lv2-1.17.2 tar.bz2 http://ardour.org/files/deps/lv2-1.17.2-gv1.16.0-103-ged4135f.tar.bz2 -gv1.16.0-103-ged4135f
 wafbuild --no-plugins --copy-headers --lv2dir=$PREFIX/lib/lv2
 
 # work around http://dev.drobilla.net/ticket/998
@@ -447,7 +447,7 @@ wafbuild
 src lilv-0.24.7 tar.bz2 http://ardour.org/files/deps/lilv-0.24.7-gv0.24.6-22-g499a8f5.tar.bz2 -gv0.24.6-22-g499a8f5
 wafbuild --no-utils
 
-src suil-0.10.7 tar.bz2 http://ardour.org/files/deps/suil-0.10.7-gv0.10.6-5-g7c3e3d6.tar.bz2 -gv0.10.6-5-g7c3e3d6
+src suil-0.10.7 tar.bz2 http://ardour.org/files/deps/suil-0.10.7-gv0.10.6-8-gfbf5c73.tar.bz2 -gv0.10.6-8-gfbf5c73
 wafbuild
 
 unset COMMONPROGRAMFILES
