@@ -573,6 +573,9 @@ else
     GTK_BACKEND=x11
     AVOID_ICONV="--with-libiconv=no"
 
+    # https://gcc.gnu.org/onlinedocs/gcc/C_002b_002b-Dialect-Options.html
+    #GLOBAL_CXXFLAGS="-fabi-version=9 -std=gnu++11" // G++ 5.2 ABI compat
+
 		# gettext needs awk, but system-wide awk may not work with
 		# custom libreadline in $LD_LIBRARY_PATH
 		if test -n "`which mawk`"; then
