@@ -16,7 +16,8 @@
 #
 ### 'interactive build'
 #
-# sudo cowbuilder --bindmounts "/var/tmp /home/ardour"
+# sudo cowbuilder --login \
+#     --bindmounts "/var/tmp /home/ardour"
 #     --basepath /var/cache/pbuilder/buster-amd64/base.cow
 #
 ### now, inside cowbuilder (/var/tmp/ and /home/ardour is shared with host)
@@ -91,7 +92,7 @@ apt-get -y install build-essential \
 	${DEBIANPKGS} \
 	git autoconf automake libtool pkg-config \
 	curl unzip ed yasm cmake ca-certificates \
-	nsis subversion ocaml-nox gperf meson
+	nsis subversion ocaml-nox gperf meson python
 
 # use posix threads (needed for std::mutex et al)
 update-alternatives --set-selections << EOF
