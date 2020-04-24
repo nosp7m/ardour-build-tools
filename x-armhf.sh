@@ -707,6 +707,10 @@ fi
 
 ################################################################################
 
+if test -n "$DEMO"; then
+	OUTDIR="${OUTDIR}_FREE"
+fi
+
 rm -rf $OUTDIR
 mkdir -p $OUTDIR
 touch ${OUTDIR}/build_failed
@@ -728,8 +732,12 @@ apt-get -y install libpulse-dev:$WARCH
 
 APPNAME=Ardour
 EXENAME=ardour
-ARDOURCFG="--with-backends=jack,alsa,pulseaudio,dummy --ptformat --libjack=weak"
-#ARDOURCFG="$ARDOURCFG --optimize"
+if test -z "$ARDOURCFG"; then
+	ARDOURCFG="--ptformat --libjack=weak --optimize"
+fi
+if test -n "$DEMO"; then
+	ARDOURCFG="$ARDOURCFG --freebie"
+fi
 
 OPTNEON="-mfpu=neon-vfpv4 -mfloat-abi=hard -mvectorize-with-neon-quad"
 OPTARM7="-mcpu=cortex-a7 -mtune=cortex-a7"
