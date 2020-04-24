@@ -42,7 +42,7 @@ def build(bld):
                name = 'vamp-hostsdk',
                uselib = 'FFTW3 FFTW3F',
                features = 'cxx cxxshlib',
-               vnum = '3.0.0',
+               vnum = '2.8.0',
                )
     
     bld.shlib (source = sdk_sources,
@@ -51,7 +51,7 @@ def build(bld):
                name = 'vamp-sdk',
                uselib = 'FFTW3 FFTW3F',
                features = 'cxx cxxshlib',
-               vnum = '2.0.0',
+               vnum = '2.8.0',
                )
 
     sdk_headers = '''
