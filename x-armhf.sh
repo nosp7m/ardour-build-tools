@@ -611,7 +611,7 @@ download ladspa.h http://community.ardour.org/files/ladspa.h
 cp ${SRCDIR}/ladspa.h $PREFIX/include/ladspa.h
 ################################################################################
 
-src vamp-plugin-sdk-2.5 tar.gz http://code.soundsoftware.ac.uk/attachments/download/690/vamp-plugin-sdk-2.5.tar.gz
+src vamp-plugin-sdk-2.8.0 tar.gz https://code.soundsoftware.ac.uk/attachments/download/2450/vamp-plugin-sdk-2.8.0.tar.gz
 ed Makefile.in << EOF
 %s/= ar/= ${XPREFIX}-ar/
 %s/= ranlib/= ${XPREFIX}-ranlib/

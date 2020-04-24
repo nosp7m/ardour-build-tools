@@ -377,7 +377,8 @@ defmod lv2 lv2 1.17.2-gv1.16.0-103-ged4135f http://ardour.org/files/deps/ bz2 lv
 defmod curl 7.66.0 https://curl.haxx.se/download/ xz
 defmod taglib 1.9.1 http://taglib.github.io/releases/ gz
 defmod libwebsockets 3.0.99 http://ardour.org/files/deps/ gz
-defmod vamp vamp-plugin-sdk 2.5 http://code.soundsoftware.ac.uk/attachments/download/690/ gz
+defmod vamp vamp-plugin-sdk 2.8.0 https://code.soundsoftware.ac.uk/attachments/download/2450/ gz
+#defmod vamp vamp-plugin-sdk 2.9.0 https://code.soundsoftware.ac.uk/attachments/download/2588/ gz # vamp 2.9 need c++11
 defmod rubberband 1.8.1 http://code.breakfastquay.com/attachments/download/34/ bz2
 defmod cppunit 1.13.2 http://dev-www.libreoffice.org/src/ gz
 defmod libsndfile libsndfile 1.0.27 http://www.mega-nerd.com/libsndfile/files/ gz

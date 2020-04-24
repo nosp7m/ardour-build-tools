@@ -19,13 +19,16 @@ def configure(conf):
 def build(bld):
     # Host Library
     host_sources = '''
-            src/vamp-hostsdk/PluginHostAdapter.cpp
+            src/vamp-hostsdk/Files.cpp
             src/vamp-hostsdk/PluginBufferingAdapter.cpp
             src/vamp-hostsdk/PluginChannelAdapter.cpp
+            src/vamp-hostsdk/PluginHostAdapter.cpp
             src/vamp-hostsdk/PluginInputDomainAdapter.cpp
             src/vamp-hostsdk/PluginLoader.cpp
+            src/vamp-hostsdk/PluginSummarisingAdapter.cpp
             src/vamp-hostsdk/PluginWrapper.cpp
             src/vamp-hostsdk/RealTime.cpp
+            src/vamp-hostsdk/host-c.cpp
     '''
     sdk_sources = '''
             src/vamp-sdk/PluginAdapter.cpp
@@ -64,14 +67,15 @@ def build(bld):
          vamp-hostsdk/Plugin.h
          vamp-hostsdk/PluginBase.h
          vamp-hostsdk/PluginHostAdapter.h
-         vamp-hostsdk/RealTime.h
          vamp-hostsdk/PluginBufferingAdapter.h
          vamp-hostsdk/PluginChannelAdapter.h
          vamp-hostsdk/PluginInputDomainAdapter.h
          vamp-hostsdk/PluginLoader.h
          vamp-hostsdk/PluginSummarisingAdapter.h
          vamp-hostsdk/PluginWrapper.h
+         vamp-hostsdk/RealTime.h
          vamp-hostsdk/hostguard.h
+         vamp-hostsdk/host-c.h
          vamp-hostsdk/vamp-hostsdk.h
     '''
     api_headers = '''
