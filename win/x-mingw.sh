@@ -575,6 +575,15 @@ ed Makefile.in << EOF
 %s/vamp-rdf-template-generator$/vamp-rdf-template-generator.exe/
 wq
 EOF
+ed src/vamp-hostsdk/Window.h << EOF
+/cstdlib
++1i
+#ifndef M_PI
+#  define M_PI 3.14159265358979323846
+#endif
+.
+wq
+EOF
 MAKEFLAGS="sdk -j4" autoconfbuild
 ed $PREFIX/lib/pkgconfig/vamp-hostsdk.pc << EOF
 %s/-ldl//
