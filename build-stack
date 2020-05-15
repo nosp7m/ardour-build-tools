@@ -1109,7 +1109,7 @@ tar xf $MOD_boost_local_tarball && \
 	(
 		set -e
 		cd $MOD_boost_unpacked
-		if test "$OSX_TARGET" != "ppc" then
+		if test "$OSX_TARGET" != "ppc"; then
 		sed -i.bak 's/4\.0\.0/0.0.0/' tools/build/src/tools/darwin.jam
 		fi
 		./bootstrap.sh --prefix=$PREFIX --with-libraries=exception,atomic
