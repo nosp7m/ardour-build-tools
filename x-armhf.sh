@@ -445,22 +445,23 @@ make install
 dpkg -P libglib2.0-dev || true
 ################################################################################
 
-src lv2-1.17.2 tar.bz2 http://ardour.org/files/deps/lv2-1.17.2-gv1.16.0-103-ged4135f.tar.bz2 -gv1.16.0-103-ged4135f
+
+src lv2-1.18.0 tar.bz2 http://ardour.org/files/deps/lv2-1.18.0-gbf6b846.tar.bz2 -gbf6b846
 wafbuild --no-plugins --copy-headers --lv2dir=$PREFIX/lib/lv2
 
-src serd-0.30.3 tar.bz2 http://ardour.org/files/deps/serd-0.30.3-gv0.30.2-14-ge76c7df.tar.bz2 -gv0.30.2-14-ge76c7df
+src serd-0.30.4 tar.bz2 http://ardour.org/files/deps/serd-0.30.4-g227565f.tar.bz2 -g227565f
 wafbuild
 
-src sord-0.16.4 tar.bz2 http://ardour.org/files/deps/sord-0.16.4-gv0.16.4-1-g834610c.tar.bz2 -gv0.16.4-1-g834610c
+src sord-0.16.4 tar.bz2 http://ardour.org/files/deps/sord-0.16.4-g61d9657.tar.bz2 -g61d9657
 wafbuild --no-utils
 
-src sratom-0.6.4 tar.bz2 http://ardour.org/files/deps/sratom-0.6.4-gv0.6.4-1-g2a585c3.tar.bz2 -gv0.6.4-1-g2a585c3
+src sratom-0.6.4 tar.bz2 http://ardour.org/files/deps/sratom-0.6.4-g2ed87d0.tar.bz2 -g2ed87d0
 wafbuild
 
-src lilv-0.24.7 tar.bz2 http://ardour.org/files/deps/lilv-0.24.7-gv0.24.6-22-g499a8f5.tar.bz2 -gv0.24.6-22-g499a8f5
+src lilv-0.24.8 tar.bz2 http://ardour.org/files/deps/lilv-0.24.8-g20f2351.tar.bz2 -g20f2351
 wafbuild
 
-src suil-0.10.7 tar.bz2 http://ardour.org/files/deps/suil-0.10.7-gv0.10.6-8-gfbf5c73.tar.bz2 -gv0.10.6-8-gfbf5c73
+src suil-0.10.7 tar.bz2 http://ardour.org/files/deps/suil-0.10.7-gfbf5c73.tar.bz2 -gfbf5c73
 wafbuild
 
 # NSS...
