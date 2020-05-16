@@ -604,7 +604,7 @@ EOF
 src mingw-libgnurx-2.5.1 tar.gz http://sourceforge.net/projects/mingw/files/Other/UserContributed/regex/mingw-regex-2.5.1/mingw-libgnurx-2.5.1-src.tar.gz
 autoconfbuild
 
-src aubio-0.3.2 tar.gz http://aubio.org/pub/aubio-0.3.2 tar.gz
+src aubio-0.3.2 tar.gz http://aubio.org/pub/aubio-0.3.2.tar.gz
 ed Makefile.in << EOF
 %s/examples / /
 wq

@@ -631,7 +631,7 @@ ed $PREFIX/lib/pkgconfig/rubberband.pc << EOF
 wq
 EOF
 
-src aubio-0.3.2 tar.gz http://aubio.org/pub/aubio-0.3.2 tar.gz
+src aubio-0.3.2 tar.gz http://aubio.org/pub/aubio-0.3.2.tar.gz
 ./bootstrap
 ed Makefile.in << EOF
 %s/examples / /
