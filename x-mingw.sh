@@ -455,7 +455,7 @@ wafbuild
 src lilv-0.24.8 tar.bz2 http://ardour.org/files/deps/lilv-0.24.8-g20f2351.tar.bz2 -g20f2351
 wafbuild --no-utils
 
-src suil-0.10.7 tar.bz2 http://ardour.org/files/deps/suil-0.10.7-gfbf5c73.tar.bz2 -gfbf5c73
+src suil-0.10.7 tar.bz2 http://ardour.org/files/deps/suil-0.10.7-gb402ae4.tar.bz2 -gfbf5c73
 wafbuild
 
 unset COMMONPROGRAMFILES
