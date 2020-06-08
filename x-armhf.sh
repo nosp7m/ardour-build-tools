@@ -73,10 +73,18 @@ else
 	DEBIANPKGS="g++-arm-linux-gnueabi"
 fi
 
+if test -n "$MIXBUS" -a "$MIXBUS" = "32C"; then
+	OUTPREFIX="C_"
+elif test -n "$MIXBUS"; then
+	OUTPREFIX="M_"
+else
+	OUTPREFIX="A_"
+fi
+
 : ${BUILDROOT=${ROOT}/linux-$WARCH}
 : ${PREFIX=${BUILDROOT}/stack}
 : ${BUILDD=${BUILDROOT}/build}
-: ${OUTDIR=${TMPDIR}/builds/A_Linux_$XARCH}/
+: ${OUTDIR=${TMPDIR}/builds/${OUTPREFIX}Linux_$XARCH}/
 
 ###############################################################################
 if ! dpkg --print-foreign-architectures | grep -q $WARCH; then
@@ -681,6 +689,16 @@ if test ! -d ${SRCDIR}/gmsynth.lv2.git.reference; then
 fi
 git clone --reference ${SRCDIR}/gmsynth.lv2.git.reference git://github.com/x42/gmsynth.lv2.git ${GMSYNTHSRC} || true
 
+if test -n "$MIXBUS"; then
+	MIXBUSSRC=${BUILDROOT}/mixbus
+	git clone git://git.ardour.org/harrison/mixbus.git ${BUILDROOT}/mixbus || true
+	cd ${MIXBUSSRC}
+	if test -z "$NOGITPULL"; then
+		git reset --hard
+		git pull || true
+	fi
+fi
+
 # update if not changed
 cd ${GMSYNTHSRC}
 if git diff-files --quiet --ignore-submodules -- && git diff-index --cached --quiet HEAD --ignore-submodules --; then
@@ -732,6 +750,7 @@ apt-get -y install libpulse-dev:$WARCH
 # TODO: expose thses as parameters, options
 
 APPNAME=Ardour
+VENDOR=Ardour
 EXENAME=ardour
 if test -z "$ARDOURCFG"; then
 	ARDOURCFG="--ptformat --libjack=weak --optimize"
@@ -743,6 +762,22 @@ fi
 OPTNEON="-mfpu=neon-vfpv4 -mfloat-abi=hard -mvectorize-with-neon-quad"
 OPTARM7="-mcpu=cortex-a7 -mtune=cortex-a7"
 OPTARM=""
+
+if test -n "$MIXBUS" -a "$MIXBUS" = "32C"; then
+	ARDOURSRC=$MIXBUSSRC
+	APPNAME=Mixbus32C
+	VENDOR=Harrison
+	EXENAME=mixbus32c
+	ARDOURCFG="$ARDOURCFG --program-name=Mixbus32C"
+	CHANNELSTRIP=harrison_channelstrip6_32c
+elif test -n "$MIXBUS"; then
+	ARDOURSRC=$MIXBUSSRC
+	APPNAME=Mixbus
+	VENDOR=Harrison
+	EXENAME=mixbus
+	CHANNELSTRIP=harrison_channelstrip6
+	ARDOURCFG="$ARDOURCFG --program-name=Mixbus"
+fi
 
 ################################################################################
 ################################################################################
@@ -759,8 +794,30 @@ export WINRC=${XPREFIX}-windres
 export RANLIB=${XPREFIX}-ranlib
 export DLLTOOL=${XPREFIX}-dlltool
 
+################################################################################
+
 cd ${GMSYNTHSRC}
 make clean all OPTIMIZATIONS="-O3 $OPTARM -ffast-math -fomit-frame-pointer -fno-finite-math-only -DNDEBUG"
+
+################################################################################
+
+if test -n "$MIXBUS" -a -d /home/ardour/Ardour_Harrison/; then
+	#cd /home/ardour/Ardour_Harrison/
+	#git pull
+
+	cd /home/ardour/Ardour_Harrison/ladspa6/
+	make clean ${WARCH}
+	cp -v harrison_channelstrip6.${WARCH}.so ${SRCDIR}/
+
+	cd /home/ardour/Ardour_Harrison/ladspa6_32/
+	make clean ${WARCH}
+	cp -v harrison_channelstrip6_32c.${WARCH}.so ${SRCDIR}/
+
+	cd /home/ardour/Ardour_Harrison/vamp/
+	OUTDIR=${SRCDIR}/ make -f Makefile.builder ${WARCH}
+fi
+
+################################################################################
 
 cd ${ARDOURSRC}
 rm -rf build
@@ -805,6 +862,10 @@ APPLIB=${BUNDLEDIR}/lib/ardour${major_version}
 rm -rf ${BUNDLEDIR}
 DESTDIR=${BUNDLEDIR}/ ./waf install
 
+# fix main binary name ardour-X.Y.Z -> mixbus-X.Y.Z
+if ! test -f "$APPLIB/${EXENAME}-${release_version}"; then
+	mv -v $APPLIB/ardour-${release_version} $APPLIB/${EXENAME}-${release_version}
+fi
 
 # copy dynamically loaded .so
 if test -d $PREFIX/lib/suil-0/ ; then
@@ -950,7 +1011,7 @@ EOF
 fi
 
 if test -x ${BUNDLEDIR}/lib/luasession; then
-cat >> ${BUNDLEDIR}/bin/ardour${major_version}-lua << EOF
+cat >> ${BUNDLEDIR}/bin/${EXENAME}${major_version}-lua << EOF
 #!/bin/sh
 
 BIN_DIR=\$(dirname \$(readlink -f \$0))
@@ -966,10 +1027,10 @@ export VAMP_PATH=\$INSTALL_DIR/lib/\${VAMP_PATH:+:\$VAMP_PATH}
 
 exec "\$LIB_DIR/luasession" "\$@"
 EOF
-  chmod +x ${BUNDLEDIR}/bin/ardour${major_version}-lua
+  chmod +x ${BUNDLEDIR}/bin/${EXENAME}${major_version}-lua
 fi
 
-cat >> ${BUNDLEDIR}/bin/ardour${major_version} << EOF
+cat >> ${BUNDLEDIR}/bin/${EXENAME}${major_version} << EOF
 #!/bin/sh
 
 checkdebug(){
@@ -1005,6 +1066,7 @@ else
 	exec \$LIB_DIR/${EXENAME}-${release_version} "\$@"
 fi
 EOF
+
 chmod +x ${BUNDLEDIR}/bin/${EXENAME}${major_version}
 
 ################################################################################
@@ -1016,22 +1078,36 @@ cp ${ARDOURSRC}/build/tools/sanity_check/sanityCheck ${BUNDLEDIR}/bin/
 # on ARM?! -> if needed use distro provided ones
 
 ################################################################################
+echo " === Bunding Plugins"
+
+if test -n "$MIXBUS"; then
+	mkdir -p ${BUNDLEDIR}/lib/ladspa/strip/
+
+	cp -v ${SRCDIR}/${CHANNELSTRIP}.${WARCH}.so ${BUNDLEDIR}/lib/ladspa/strip/${CHANNELSTRIP}.so
+	cp -v ${SRCDIR}/harrison_vamp.${WARCH}.so ${BUNDLEDIR}/lib/harrison_vamp.so
+
+	chmod +x ${BUNDLEDIR}/lib/ladspa/strip/${CHANNELSTRIP}.so
+	chmod +x ${BUNDLEDIR}/lib/harrison_vamp.so
+fi
+
+################################################################################
 # x42-plugins -- only available for WARCH "arm64" "armhf"
 if test x$WITH_X42_LV2 != x ; then
-	mkdir -p $APPLIB/LV2
+	mkdir -p ${BUNDLEDIR}/lib/LV2
 	echo "Adding x42 Plugins"
 	for proj in x42-meters x42-midifilter x42-stereoroute x42-eq setBfree x42-avldrums x42-whirl x42-limiter x42-tuner; do
 		X42_VERSION=$(curl -s -S http://x42-plugins.com/x42/linux/${proj}.latest.txt)
 		rsync -a -q --partial \
 			rsync://x42-plugins.com/x42/linux/${proj}-lv2-linux-${WARCH}-${X42_VERSION}.zip \
 			"${SRCDIR}/${proj}-lv2-linux-${WARCH}-${X42_VERSION}.zip"
-		unzip -q -d "$APPLIB/LV2/" "${SRCDIR}/${proj}-lv2-linux-${WARCH}-${X42_VERSION}.zip"
+		unzip -q -d "${BUNDLEDIR}/lib/LV2/" "${SRCDIR}/${proj}-lv2-linux-${WARCH}-${X42_VERSION}.zip"
 	done
 fi
 
 ################################################################################
+echo " === Adding uninstaller"
 # Add the uninstaller
-sed -e "s/%REPLACE_PGM%/${APPNAME}/" -e "s/%REPLACE_VENDOR%/Ardour/" -e "s/%REPLACE_MAJOR_VERSION%/${major_version}/" -e "s/%REPLACE_VERSION%/${release_version}/" -e "s/%REPLACE_TYPE%/${BUILDTYPE}/" \
+sed -e "s/%REPLACE_PGM%/${APPNAME}/" -e "s/%REPLACE_VENDOR%/${VENDOR}/" -e "s/%REPLACE_MAJOR_VERSION%/${major_version}/" -e "s/%REPLACE_VERSION%/${release_version}/" -e "s/%REPLACE_TYPE%/${BUILDTYPE}/" \
 	< ${ARDOURSRC}/tools/linux_packaging/uninstall.sh.in \
 	> ${BUNDLEDIR}/bin/${APP_VER_NAME}.uninstall.sh
 chmod a+x ${BUNDLEDIR}/bin/${APP_VER_NAME}.uninstall.sh
