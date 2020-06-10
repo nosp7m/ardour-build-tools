@@ -653,10 +653,22 @@ EOF
 
 ################################################################################
 
-src libwebsockets-3.0.99 tar.gz http://ardour.org/files/deps/libwebsockets-3.0.99.tar.gz
+src libwebsockets-4.0.15 tar.gz http://ardour.org/files/deps/libwebsockets-4.0.15.tar.gz
 rm -rf build/
+sed -i.bak 's%-Werror%%' CMakeLists.txt
+ed lib/event-libs/glib/glib.c << EOF
+26i
+#ifndef G_SOURCE_FUNC
+#define G_SOURCE_FUNC(f) ((GSourceFunc) (void (*)(void)) (f))
+#endif
+.
+wq
+EOF
 mkdir build && cd build
-cmake -DLWS_WITH_SSL=off -DCMAKE_C_COMPILER=`which ${XPREFIX}-gcc` \
+cmake -DLWS_WITH_SSL=off -DLWS_WITH_GLIB=YES \
+	-DCMAKE_C_FLAGS="-isystem ${PREFIX}/include ${STACKCFLAGS}" \
+	-DCMAKE_C_COMPILER=`which ${XPREFIX}-gcc` \
+	-DLWS_WITHOUT_TEST_SERVER=on -DLWS_WITHOUT_TESTAPPS=on \
 	-DCMAKE_INSTALL_PREFIX=$PREFIX -DCMAKE_BUILD_TYPE=Release \
 	..
 make $MAKEFLAGS && make install

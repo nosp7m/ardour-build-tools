@@ -618,10 +618,14 @@ EOF
 
 ################################################################################
 
-src libwebsockets-3.0.99 tar.gz http://ardour.org/files/deps/libwebsockets-3.0.99.tar.gz
+src libwebsockets-4.0.15 tar.gz http://ardour.org/files/deps/libwebsockets-4.0.15.tar.gz
 rm -rf build/
+sed -i.bak 's%-Werror%%' CMakeLists.txt
 mkdir build && cd build
-cmake -DCMAKE_SYSTEM_NAME=Windows -DLWS_WITH_SSL=off -DCMAKE_C_COMPILER=`which ${XPREFIX}-gcc` -DCMAKE_RC_COMPILER=`which ${XPREFIX}-windres` \
+cmake -DLWS_WITH_SSL=off -DLWS_WITH_EXTERNAL_POLL=yes \
+	-DCMAKE_SYSTEM_NAME=Windows -DCMAKE_C_COMPILER=`which ${XPREFIX}-gcc` -DCMAKE_RC_COMPILER=`which ${XPREFIX}-windres` \
+	-DCMAKE_C_FLAGS="-isystem ${PREFIX}/include ${STACKCFLAGS} -mstackrealign" \
+	-DLWS_WITHOUT_TEST_SERVER=on -DLWS_WITHOUT_TESTAPPS=on \
 	-DCMAKE_INSTALL_PREFIX=$PREFIX -DCMAKE_BUILD_TYPE=Release \
 	..
 make $MAKEFLAGS && make install

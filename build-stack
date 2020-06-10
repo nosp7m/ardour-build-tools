@@ -371,7 +371,7 @@ defmod lilv lilv 0.24.8-g20f2351 http://ardour.org/files/deps/ bz2 lilv-0.24.8
 defmod suil suil 0.10.7-gb402ae4 http://ardour.org/files/deps/ bz2 suil-0.10.7
 defmod curl 7.66.0 https://curl.haxx.se/download/ xz
 defmod taglib 1.9.1 http://taglib.github.io/releases/ gz
-defmod libwebsockets 3.0.99 http://ardour.org/files/deps/ gz
+defmod libwebsockets 4.0.15 http://ardour.org/files/deps/ gz
 defmod vamp vamp-plugin-sdk 2.8.0 https://code.soundsoftware.ac.uk/attachments/download/2450/ gz
 #defmod vamp vamp-plugin-sdk 2.9.0 https://code.soundsoftware.ac.uk/attachments/download/2588/ gz # vamp 2.9 need c++11
 defmod rubberband 1.8.1 http://code.breakfastquay.com/attachments/download/34/ bz2
@@ -1503,13 +1503,24 @@ waf_buildonly suil
 tar xf $MOD_libwebsockets_local_tarball && (
 	set -e
 	cd $MOD_libwebsockets_unpacked
+	sed -i.bak 's%-Werror%%' CMakeLists.txt
+	ed lib/event-libs/glib/glib.c << EOF
+26i
+#ifndef G_SOURCE_FUNC
+#define G_SOURCE_FUNC(f) ((GSourceFunc) (void (*)(void)) (f))
+#endif
+.
+wq
+EOF
 	rm -rf build
 	mkdir build
 	cd build
 	if [ "$OSX_TARGET" == "ppc" ]; then
 		export CC=gcc-4.2
 	fi
-	cmake -DLWS_WITH_SSL=off -DCMAKE_C_FLAGS="$GLOBAL_CFLAGS" -DCMAKE_SHARED_LINKER_FLAGS="$GLOBAL_LDFLAGS"  \
+	cmake -DLWS_WITH_SSL=off -DLWS_WITH_GLIB=YES \
+	-DCMAKE_C_FLAGS="$GLOBAL_CFLAGS -isystem $PREFIX/include" -DCMAKE_SHARED_LINKER_FLAGS="$GLOBAL_LDFLAGS"  \
+	-DLWS_WITHOUT_TEST_SERVER=on -DLWS_WITHOUT_TESTAPPS=on \
 	-DCMAKE_INSTALL_PREFIX=$PREFIX -DCMAKE_BUILD_TYPE=Release \
 	..
 	make
