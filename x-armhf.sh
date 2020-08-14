@@ -771,9 +771,14 @@ if test -n "$DEMO"; then
 	ARDOURCFG="$ARDOURCFG --freebie"
 fi
 
-OPTNEON="-mfpu=neon-vfpv4 -mfloat-abi=hard -mvectorize-with-neon-quad"
-OPTARM7="-mcpu=cortex-a7 -mtune=cortex-a7"
-OPTARM=""
+if test "$XARCH" = "arm64"; then
+	#OPTARM="-mcpu=cortex-a7 -mtune=cortex-a7"
+	OPTARM=""
+elif test "$XARCH" = "armhf"; then
+	OPTARM="-mfpu=neon-vfpv4 -mfloat-abi=hard -mvectorize-with-neon-quad"
+else
+	OPTARM=""
+fi
 
 if test -n "$MIXBUS" -a "$MIXBUS" = "32C"; then
 	ARDOURSRC=$MIXBUSSRC
