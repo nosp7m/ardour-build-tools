@@ -99,7 +99,7 @@ apt-get -y install build-essential \
 	${DEBIANPKGS} \
 	git autoconf automake libtool pkg-config \
 	curl unzip ed yasm cmake ca-certificates \
-	subversion ocaml-nox gperf coreutils
+	subversion ocaml-nox gperf coreutils ed
 
 apt-get -y install libc6-dev:$WARCH \
 	libx11-dev:$WARCH libxext-dev:$WARCH libxrender-dev:$WARCH libx11-xcb-dev:$WARCH \
