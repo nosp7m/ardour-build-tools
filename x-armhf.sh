@@ -57,11 +57,11 @@ fi
 set -e
 
 if test "$XARCH" = "arm64"; then
-  echo "Target: ARM 64 (arm64)"
-  XPREFIX=aarch64-linux-gnu
-  WARCH=arm64
+	echo "Target: ARM 64 (arm64)"
+	XPREFIX=aarch64-linux-gnu
+	WARCH=arm64
 	AARCH=aarch64
-  DEBIANPKGS="g++-6-aarch64-linux-gnu"
+	DEBIANPKGS="g++-6-aarch64-linux-gnu"
 elif test "$XARCH" = "armhf"; then
 	echo "Target: ARM Hard Float (armhf)"
 	XPREFIX=arm-linux-gnueabihf
