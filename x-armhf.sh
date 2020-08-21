@@ -60,16 +60,19 @@ if test "$XARCH" = "arm64"; then
   echo "Target: ARM 64 (arm64)"
   XPREFIX=aarch64-linux-gnu
   WARCH=arm64
+	AARCH=aarch64
   DEBIANPKGS="g++-6-aarch64-linux-gnu"
 elif test "$XARCH" = "armhf"; then
 	echo "Target: ARM Hard Float (armhf)"
 	XPREFIX=arm-linux-gnueabihf
 	WARCH=armhf
+	AARCH=armhf
 	DEBIANPKGS="g++-arm-linux-gnueabihf"
 else
 	echo "Target: ARM (armel)"
 	XPREFIX=arm-linux-gnueabi
 	WARCH=armel
+	AARCH=armel
 	DEBIANPKGS="g++-arm-linux-gnueabi"
 fi
 
@@ -846,7 +849,7 @@ DEPSTACK_ROOT="$PREFIX" \
   --strict \
   --keepflags \
   --also-include=${PREFIX}/include \
-  --dist-target=none \
+  --dist-target=${AARCH} \
 	--prefix=/ --configdir=/etc \
   $ARDOURCFG \
 | tee ${OUTDIR}/build_log.txt
