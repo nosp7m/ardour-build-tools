@@ -768,19 +768,25 @@ APPNAME=Ardour
 VENDOR=Ardour
 EXENAME=ardour
 if test -z "$ARDOURCFG"; then
-	ARDOURCFG="--ptformat --libjack=weak --optimize"
+	ARDOURCFG="--ptformat --libjack=weak"
 fi
 if test -n "$DEMO"; then
 	ARDOURCFG="$ARDOURCFG --freebie"
 fi
 
+if test -z "$DBG"; then
+	ARDOURCFG="$ARDOURCFG --optimize"
+elif test "$DBG" == "optimize"; then
+	ARDOURCFG="$ARDOURCFG --debug-symbols --optimize"
+fi
+
 if test "$XARCH" = "arm64"; then
 	#OPTARM="-mcpu=cortex-a7 -mtune=cortex-a7"
-	OPTARM=""
+	ARMNEON=""
 elif test "$XARCH" = "armhf"; then
-	OPTARM="-mfpu=neon-vfpv4 -mfloat-abi=hard -mvectorize-with-neon-quad"
+	ARMNEON="-mfpu=neon-vfpv4 -mfloat-abi=hard -mvectorize-with-neon-quad"
 else
-	OPTARM=""
+	ARMNEON=""
 fi
 
 if test -n "$MIXBUS" -a "$MIXBUS" = "32C"; then
@@ -817,7 +823,7 @@ export DLLTOOL=${XPREFIX}-dlltool
 ################################################################################
 
 cd ${GMSYNTHSRC}
-make clean all OPTIMIZATIONS="-O3 $OPTARM -ffast-math -fomit-frame-pointer -fno-finite-math-only -DNDEBUG"
+make clean all OPTIMIZATIONS="-O3 $ARMNEON -ffast-math -fomit-frame-pointer -fno-finite-math-only -DNDEBUG"
 
 ################################################################################
 
@@ -841,8 +847,8 @@ fi
 
 cd ${ARDOURSRC}
 rm -rf build
-CFLAGS="$OPTARM" \
-CXXFLAGS="$OPTARM" \
+CFLAGS="$EXTRA_FLAGS" \
+CXXFLAGS="$EXTRA_FLAGS" \
 LDFLAGS="-L${PREFIX}/lib" \
 DEPSTACK_ROOT="$PREFIX" \
 ./waf configure \
@@ -852,9 +858,11 @@ DEPSTACK_ROOT="$PREFIX" \
   --dist-target=${AARCH} \
 	--prefix=/ --configdir=/etc \
   $ARDOURCFG \
+2>&1 \
 | tee ${OUTDIR}/build_log.txt
 
 ./waf ${CONCURRENCY} \
+2>&1 \
 | tee -a ${OUTDIR}/build_log.txt
 
 echo " === build complete, creating translations"
@@ -867,6 +875,11 @@ echo " === bundling"
 cd tools/linux_packaging/
 . ../define_versions.sh
 cd ../..
+
+if test -n "$DBG"; then
+  # override $DEBUG from define_versions.sh
+  DEBUG=T
+fi
 
 APPDIR=${APPNAME}_${WARCH}-${release_version}
 APP_VER_NAME=${APPNAME}-${release_version}
