@@ -1459,7 +1459,7 @@ patch -p1 << EOF
  serd_bufalloc(size_t size)
  {
 -#ifdef HAVE_POSIX_MEMALIGN
-+#ifdef HAVE_POSIX_MEMALIGN && !defined __ppc__
++#if defined HAVE_POSIX_MEMALIGN && !defined __ppc__
  	void*     ptr = NULL;
  	const int ret = posix_memalign(&ptr, SERD_PAGE_SIZE, size);
  	return ret ? NULL : ptr;
