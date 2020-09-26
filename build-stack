@@ -1452,8 +1452,8 @@ waf_buildonly lv2 --no-plugins --no-coverage --copy-headers --lv2dir=$PREFIX/lib
 (
 tar xf $MOD_serd_local_tarball && cd $MOD_serd_unpacked || exit
 patch -p1 << EOF
---- src/system.c	2020-09-26 18:23:10.000000000 +0200
-+++ src/system.c	2020-09-26 22:17:54.224684600 +0200
+--- a/src/system.c	2020-09-26 18:23:10.000000000 +0200
++++ b/src/system.c	2020-09-26 22:17:54.224684600 +0200
 @@ -48,7 +48,7 @@
  void*
  serd_bufalloc(size_t size)
