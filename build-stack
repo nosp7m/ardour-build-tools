@@ -363,12 +363,12 @@ defmod aubio 0.3.2 http://aubio.org/pub/ gz
 gitmod rdflib 4.1.2 https://github.com/RDFLib
 gitmod LRDF 0.5.1-rg https://github.com/x42
 defmod pcre 8.36 http://downloads.sourceforge.net/project/pcre/pcre/8.36/ bz2
-defmod serd serd 0.30.5-g4f54472 http://ardour.org/files/deps/ bz2 serd-0.30.5
-defmod sord sord 0.16.5-g11468c2 http://ardour.org/files/deps/ bz2 sord-0.16.5
-defmod sratom sratom 0.6.5-g6b144cf http://ardour.org/files/deps/ bz2 sratom-0.6.5
-defmod lilv lilv 0.24.9-g42f8a3a http://ardour.org/files/deps/ bz2 lilv-0.24.9
-defmod suil suil 0.10.7-gabaa56a http://ardour.org/files/deps/ bz2 suil-0.10.7
-defmod lv2 lv2 1.18.1-g3e19fb1 http://ardour.org/files/deps/ bz2 lv2-1.18.1
+defmod serd serd 0.30.5-g5c9da8e http://ardour.org/files/deps/ bz2 serd-0.30.5
+defmod sord sord 0.16.5-g0fcdb91 http://ardour.org/files/deps/ bz2 sord-0.16.5
+defmod sratom sratom 0.6.5-g408d194 http://ardour.org/files/deps/ bz2 sratom-0.6.5
+defmod lilv lilv 0.24.9-ga35e41c http://ardour.org/files/deps/ bz2 lilv-0.24.9
+defmod suil suil 0.10.7-gf9f63ce http://ardour.org/files/deps/ bz2 suil-0.10.7
+defmod lv2 lv2 1.18.1-g32b0708 http://ardour.org/files/deps/ bz2 lv2-1.18.1
 defmod curl 7.66.0 https://curl.haxx.se/download/ xz
 defmod taglib 1.9.1 http://taglib.github.io/releases/ gz
 defmod libwebsockets 4.0.15 http://ardour.org/files/deps/ gz
@@ -1445,7 +1445,6 @@ fi
 (
 unset MACOSX_DEPLOYMENT_TARGET
 tar xf $MOD_lv2_local_tarball && cd $MOD_lv2_unpacked || exit
-cp $this_script_dir/misc-patches/lv2-autowaf.py waflib/extras/autowaf.py
 waf_buildonly lv2 --no-plugins --no-coverage --copy-headers --lv2dir=$PREFIX/lib/lv2
 ) || die
 
@@ -1464,25 +1463,21 @@ patch -p1 << EOF
  	const int ret = posix_memalign(&ptr, SERD_PAGE_SIZE, size);
  	return ret ? NULL : ptr;
 EOF
-cp $this_script_dir/misc-patches/lv2-autowaf.py waflib/extras/autowaf.py
 waf_buildonly serd --no-coverage
 ) || die
 
 (
 tar xf $MOD_sord_local_tarball && cd $MOD_sord_unpacked || exit
-cp $this_script_dir/misc-patches/lv2-autowaf.py waflib/extras/autowaf.py
 waf_buildonly sord --no-coverage
 ) || die
 
 (
 tar xf $MOD_sratom_local_tarball && cd $MOD_sratom_unpacked || exit
-cp $this_script_dir/misc-patches/lv2-autowaf.py waflib/extras/autowaf.py
 waf_buildonly sratom --no-coverage
 ) || die
 
 (
 tar xf $MOD_lilv_local_tarball && cd $MOD_lilv_unpacked || exit
-cp $this_script_dir/misc-patches/lv2-autowaf.py waflib/extras/autowaf.py
 if [ x$OSX != x ] ; then
     waf_buildonly lilv --no-coverage
 else
@@ -1492,7 +1487,6 @@ fi
 
 (
 tar xf $MOD_suil_local_tarball && cd $MOD_suil_unpacked || exit
-cp $this_script_dir/misc-patches/lv2-autowaf.py waflib/extras/autowaf.py
 waf_buildonly suil
 ) || die
 

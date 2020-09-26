@@ -457,22 +457,22 @@ dpkg -P libglib2.0-dev || true
 ################################################################################
 
 
-src lv2-1.18.1 tar.bz2 http://ardour.org/files/deps/lv2-1.18.1-g3e19fb1.tar.bz2 -g3e19fb1
+src lv2-1.18.1 tar.bz2 http://ardour.org/files/deps/lv2-1.18.1-g32b0708.tar.bz2 -g32b0708
 wafbuild --no-plugins --copy-headers --lv2dir=$PREFIX/lib/lv2
 
-src serd-0.30.5 tar.bz2 http://ardour.org/files/deps/serd-0.30.5-g4f54472.tar.bz2 -g4f54472
+src serd-0.30.5 tar.bz2 http://ardour.org/files/deps/serd-0.30.5-g5c9da8e.tar.bz2 -g5c9da8e
 wafbuild
 
-src sord-0.16.5 tar.bz2 http://ardour.org/files/deps/sord-0.16.5-g11468c2.tar.bz2 -g11468c2
+src sord-0.16.5 tar.bz2 http://ardour.org/files/deps/sord-0.16.5-g0fcdb91.tar.bz2 -g0fcdb91
 wafbuild --no-utils
 
-src sratom-0.6.5 tar.bz2 http://ardour.org/files/deps/sratom-0.6.5-g6b144cf.tar.bz2 -g6b144cf
+src sratom-0.6.5 tar.bz2 http://ardour.org/files/deps/sratom-0.6.5-g408d194.tar.bz2 -g408d194
 wafbuild
 
-src lilv-0.24.9 tar.bz2 http://ardour.org/files/deps/lilv-0.24.9-g42f8a3a.tar.bz2 -g42f8a3a
+src lilv-0.24.9 tar.bz2 http://ardour.org/files/deps/lilv-0.24.9-ga35e41c.tar.bz2 -ga35e41c
 wafbuild
 
-src suil-0.10.7 tar.bz2 http://ardour.org/files/deps/suil-0.10.7-gabaa56a.tar.bz2 -gabaa56a
+src suil-0.10.7 tar.bz2 http://ardour.org/files/deps/suil-0.10.7-gf9f63ce.tar.bz2 -gf9f63ce
 wafbuild
 
 # NSS...
