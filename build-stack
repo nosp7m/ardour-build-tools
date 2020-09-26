@@ -1445,44 +1445,44 @@ fi
 (
 unset MACOSX_DEPLOYMENT_TARGET
 tar xf $MOD_lv2_local_tarball && cd $MOD_lv2_unpacked || exit
-patch -p1 < $this_script_dir/misc-patches/lv2-autowaf.diff
+cp $this_script_dir/misc-patches/lv2-autowaf.py waflib/extras/autowaf.py
 waf_buildonly lv2 --no-plugins --no-coverage --copy-headers --lv2dir=$PREFIX/lib/lv2
 ) || die
 
 (
 tar xf $MOD_serd_local_tarball && cd $MOD_serd_unpacked || exit
 patch -p1 << EOF
---- a/src/serd_internal.h	2015-07-18 19:55:20.000000000 +0200
-+++ b/src/serd_internal.h	2015-07-18 19:54:03.000000000 +0200
-@@ -57,7 +57,7 @@
- static inline void*
+--- src/system.c	2020-09-26 18:23:10.000000000 +0200
++++ src/system.c	2020-09-26 22:17:54.224684600 +0200
+@@ -48,7 +48,7 @@
+ void*
  serd_bufalloc(size_t size)
  {
 -#ifdef HAVE_POSIX_MEMALIGN
-+#if defined HAVE_POSIX_MEMALIGN && !defined __ppc__
- 	void* ptr;
++#ifdef HAVE_POSIX_MEMALIGN && !defined __ppc__
+ 	void*     ptr = NULL;
  	const int ret = posix_memalign(&ptr, SERD_PAGE_SIZE, size);
  	return ret ? NULL : ptr;
 EOF
-patch -p1 < $this_script_dir/misc-patches/lv2-autowaf.diff
+cp $this_script_dir/misc-patches/lv2-autowaf.py waflib/extras/autowaf.py
 waf_buildonly serd --no-coverage
 ) || die
 
 (
 tar xf $MOD_sord_local_tarball && cd $MOD_sord_unpacked || exit
-patch -p1 < $this_script_dir/misc-patches/lv2-autowaf.diff
+cp $this_script_dir/misc-patches/lv2-autowaf.py waflib/extras/autowaf.py
 waf_buildonly sord --no-coverage
 ) || die
 
 (
 tar xf $MOD_sratom_local_tarball && cd $MOD_sratom_unpacked || exit
-patch -p1 < $this_script_dir/misc-patches/lv2-autowaf.diff
+cp $this_script_dir/misc-patches/lv2-autowaf.py waflib/extras/autowaf.py
 waf_buildonly sratom --no-coverage
 ) || die
 
 (
 tar xf $MOD_lilv_local_tarball && cd $MOD_lilv_unpacked || exit
-patch -p1 < $this_script_dir/misc-patches/lv2-autowaf.diff
+cp $this_script_dir/misc-patches/lv2-autowaf.py waflib/extras/autowaf.py
 if [ x$OSX != x ] ; then
     waf_buildonly lilv --no-coverage
 else
@@ -1492,7 +1492,7 @@ fi
 
 (
 tar xf $MOD_suil_local_tarball && cd $MOD_suil_unpacked || exit
-patch -p1 < $this_script_dir/misc-patches/lv2-autowaf.diff
+cp $this_script_dir/misc-patches/lv2-autowaf.py waflib/extras/autowaf.py
 waf_buildonly suil
 ) || die
 
