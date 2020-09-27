@@ -53,6 +53,8 @@ if [ "$(id -u)" != "0" -a -z "$SUDO" ]; then
 	exit 1
 fi
 
+pushd "`/usr/bin/dirname \"$0\"`" > /dev/null; this_script_dir="`pwd`"; popd > /dev/null
+
 ###############################################################################
 set -e
 
@@ -683,6 +685,10 @@ autoconfbuild --disable-udev
 
 ################################################################################
 echo "*** STACK COMPLETE"
+
+cd "$this_script_dir"
+git log -n 1 --pretty="%H" -- x-armhf.sh > ${BUILDROOT}/stack/.vers
+
 fi  # $NOSTACK
 ################################################################################
 
