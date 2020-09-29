@@ -201,15 +201,30 @@ echo "======= $(pwd) ======="
 if test -z "$NOSTACK"; then
 ################################################################################
 
+# clean up old buld-stack
+rm -rf ${PREFIX}
+rm -rf ${BUILDD}
+
+mkdir -p ${BUILDD}
+mkdir -p ${PREFIX}/bin
+mkdir -p ${PREFIX}/lib
+mkdir -p ${PREFIX}/include
+
 ### jack headers, .def, .lib, .dll and pkg-config file from jackd 1.9.10
 ### this is a re-zip of file extracted from official jack releases:
 ### https://dl.dropboxusercontent.com/u/28869550/Jack_v1.9.10_32_setup.exe
 ### https://dl.dropboxusercontent.com/u/28869550/Jack_v1.9.10_64_setup.exe
 
-download jack_win3264.tar.xz http://robin.linuxaudio.org/jack_win3264.tar.xz
+download jack_win3264.tar.xz http://ardour.org/files/deps/jack_win3264.tar.xz
 cd "$PREFIX"
 tar xf ${SRCDIR}/jack_win3264.tar.xz
 "$PREFIX"/update_pc_prefix.sh ${WARCH}
+
+download drmingw.tar.xz http://ardour.org/files/deps/drmingw.tar.xz
+cd ${BUILDD}
+rm -rf drmingw
+tar xzf ${SRCDIR}/drmingw.tar.xz
+cp -av drmingw/$WARCH/* "$PREFIX"/
 
 src xz-5.2.2 tar.bz2 http://tukaani.org/xz/xz-5.2.2.tar.bz2
 autoconfbuild
@@ -220,9 +235,6 @@ rm -rf pthreads-w32-2-9-1-release
 tar xzf ${SRCDIR}/pthreads-w32-2-9-1-release.tar.gz
 cd pthreads-w32-2-9-1-release
 make clean GC CROSS=${XPREFIX}-
-mkdir -p ${PREFIX}/bin
-mkdir -p ${PREFIX}/lib
-mkdir -p ${PREFIX}/include
 cp -vf pthreadGC2.dll ${PREFIX}/bin/
 cp -vf libpthreadGC2.a ${PREFIX}/lib/libpthread.a
 cp -vf pthread.h sched.h semaphore.h ${PREFIX}/include

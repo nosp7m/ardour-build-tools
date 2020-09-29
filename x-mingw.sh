@@ -117,9 +117,11 @@ rm -rf ${PREFIX}
 rm -rf ${BUILDD}
 
 mkdir -p ${SRCDIR}
-mkdir -p ${PREFIX}
 mkdir -p ${BUILDD}
 
+mkdir -p ${PREFIX}/bin
+mkdir -p ${PREFIX}/lib
+mkdir -p ${PREFIX}/include
 
 unset PKG_CONFIG_PATH
 export PKG_CONFIG_PATH=${PREFIX}/lib/pkgconfig
@@ -233,10 +235,16 @@ EOF
 ### https://dl.dropboxusercontent.com/u/28869550/Jack_v1.9.10_32_setup.exe
 ### https://dl.dropboxusercontent.com/u/28869550/Jack_v1.9.10_64_setup.exe
 
-download jack_win3264.tar.xz http://robin.linuxaudio.org/jack_win3264.tar.xz
+download jack_win3264.tar.xz http://ardour.org/files/deps/jack_win3264.tar.xz
 cd "$PREFIX"
 tar xf ${SRCDIR}/jack_win3264.tar.xz
 "$PREFIX"/update_pc_prefix.sh ${WARCH}
+
+download drmingw.tar.xz http://ardour.org/files/deps/drmingw.tar.xz
+cd ${BUILDD}
+rm -rf drmingw
+tar xzf ${SRCDIR}/drmingw.tar.xz
+cp -av drmingw/$WARCH/* "$PREFIX"/
 
 src xz-5.2.2 tar.bz2 http://tukaani.org/xz/xz-5.2.2.tar.bz2
 autoconfbuild
