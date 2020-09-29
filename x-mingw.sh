@@ -243,7 +243,7 @@ tar xf ${SRCDIR}/jack_win3264.tar.xz
 download drmingw.tar.xz http://ardour.org/files/deps/drmingw.tar.xz
 cd ${BUILDD}
 rm -rf drmingw
-tar xzf ${SRCDIR}/drmingw.tar.xz
+tar xf ${SRCDIR}/drmingw.tar.xz
 cp -av drmingw/$WARCH/* "$PREFIX"/
 
 src xz-5.2.2 tar.bz2 http://tukaani.org/xz/xz-5.2.2.tar.bz2
