@@ -720,7 +720,9 @@ basic_builder autoconf
 basic_builder automake
 basic_builder libtool
 basic_builder make
-basic_builder flex
+
+ac_cv_header_stdc=yes basic_builder flex
+
 if ! uname -a | grep --silent arwin ; then
     tar xf $MOD_bison_local_tarball && (
 	set -e
@@ -770,11 +772,29 @@ fi
 fi
 # now returning you to some semblance of sanity ...
 
-MAKEFLAGS="CFLAGS=-fPIC" \
-basic_builder termcap
+tar xf $MOD_termcap_local_tarball && (
+	set -e
+	cd $MOD_termcap_unpacked
+	ed tparam.c << EOF
+/STDC_HEADERS
+.+1i
+#include <unistd.h>
+.
+wq
+EOF
+	ac_cv_header_stdc=yes MAKEFLAGS="CFLAGS=-fPIC" basic_buildonly termcap
+) || die "m4 build failed"
 
-MAKEFLAGS="SHLIB_LIBS=-ltermcap" \
-basic_builder readline
+
+if [ "$OSX_TARGET" == "catalina" ]; then
+	# really Xcode 12
+	ac_cv_sys_tiocgwinsz_in_termios_h=no ac_cv_header_stdc=yes \
+	MAKEFLAGS="SHLIB_LIBS=-ltermcap" \
+	basic_builder readline
+else
+	MAKEFLAGS="SHLIB_LIBS=-ltermcap" \
+	basic_builder readline
+fi
 
 if [ x$explicit_intl != x ] ; then
     basic_builder libiconv
@@ -1085,14 +1105,21 @@ fi
 
 # now gtk itself
 # --enable-gtk-doc is required so that make dist will work, which we need to be able to run for GPL compliance
-(tar xf $MOD_gtk_local_tarball \
-  && cd $MOD_gtk_unpacked \
-  && CXXFLAGS="$GLOBAL_CXXFLAGS" CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" \
+tar xf $MOD_gtk_local_tarball && (
+  set -e
+  cd $MOD_gtk_unpacked
+  CXXFLAGS="$GLOBAL_CXXFLAGS" CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" \
     ./configure --enable-maintainer-mode --prefix=$PREFIX --libdir=$PREFIX/lib \
     --disable-cups --disable-papi --disable-introspection --enable-relocation $GTK_DOC_MODE \
-    --with-gdktarget=$GTK_BACKEND \
-  && sed -i.bak 's/ demos / /g' Makefile \
-  && make && make install \
+    --with-gdktarget=$GTK_BACKEND
+  ed gtk/gtkclipboard-quartz.c << EOF
+26i
+#include "gdk/quartz/gdkquartz.h"
+.
+wq
+EOF
+  sed -i.bak 's/ demos / /g' Makefile
+  make && make install
 ) || die "GTK build failed"
 
 (tar xf $MOD_gtkengines_local_tarball && cd $MOD_gtkengines_unpacked && CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" ./configure --prefix=$PREFIX/lib --libdir=$PREFIX/lib && make && make install) || die "GTK-engines build failed"
