@@ -392,7 +392,7 @@ make install
 src boost_1_68_0 tar.bz2 http://sourceforge.net/projects/boost/files/boost/1.68.0/boost_1_68_0.tar.bz2
 ./bootstrap.sh --prefix=$PREFIX --with-libraries=exception,atomic
 sed -i.bak 's/4\.0\.0/0.0.0/' tools/build/src/tools/darwin.jam
-#sed -i 's/using gcc.*$/using gcc : arm : aarch64-linux-gnu-g++ ;/' project-config.jam
+sed -i.bak 's/arch arm/arch arm64/' tools/build/src/tools/darwin.jam
 ./b2 --prefix=$PREFIX \
 	cflags="$GLOBAL_CFLAGS" cxxflags="$GLOBAL_CXXFLAGS" \
 	variant=release \
