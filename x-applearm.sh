@@ -1,0 +1,474 @@
+#!/bin/bash
+
+### This script currently depends on native tools
+### (pkg-config, autoconf/make, curl, gettext) in $PATH
+### and currently this relies on ./build-stack for those
+###
+### Once it is possible to execute cross-compiled binaries (rosetta
+### on Big Sur) this requirement may go away.
+###
+###############################################################################
+
+: ${CONCURRENCY=-j4}
+
+: ${MAKEFLAGS=$CONCURRENCY}
+: ${STACKCFLAGS="-O2 -g"}
+
+: ${SRCDIR=${HOME}/src/src_cache}
+: ${BUILDROOT=${HOME}/src/stack-arm64}
+
+###############################################################################
+
+XHOST=aarch64-apple-darwin
+
+GLOBAL_CPPFLAGS="-Wno-error=unused-command-line-argument"
+GLOBAL_CFLAGS="-arch arm64"
+GLOBAL_CXXFLAGS="-arch arm64 --stdlib=libc++"
+GLOBAL_LDFLAGS="-headerpad_max_install_names --stdlib=libc++ -arch arm64"
+
+###############################################################################
+### HERE BE DRAGONS ###########################################################
+###############################################################################
+
+pushd "`/usr/bin/dirname \"$0\"`" > /dev/null; this_script_dir="`pwd`"; popd > /dev/null
+
+set -e
+
+: ${PREFIX=${BUILDROOT}/stack}
+: ${BUILDD=${BUILDROOT}/build}
+
+mkdir -p ${SRCDIR}
+mkdir -p ${PREFIX}
+mkdir -p ${BUILDD}
+
+unset PKG_CONFIG_PATH
+export PKG_CONFIG_PATH=${PREFIX}/lib/pkgconfig
+#export PKG_CONFIG=/usr/bin/pkg-config
+
+function download {
+echo "--- Downloading.. $2"
+test -f "${SRCDIR}/${1}" || curl -k -L -o "${SRCDIR}/${1}" $2
+}
+
+function src {
+download "${1}${4}.${2}" $3
+cd ${BUILDD}
+rm -rf $1
+tar xf "${SRCDIR}/${1}${4}.${2}"
+cd $1
+}
+
+function autoconfconf {
+set -e
+echo "======= $(pwd) ======="
+	CPPFLAGS="${GLOBAL_CPPFLAGS} -I${PREFIX}/include$CPPFLAGS" \
+	CFLAGS="${GLOBAL_CFLAGS} -I${PREFIX}/include ${STACKCFLAGS} $CFLAGS" \
+	CXXFLAGS="${GLOBAL_CXXFLAGS} -I${PREFIX}/include ${STACKCFLAGS} $CXXFLAGS" \
+	LDFLAGS="${GLOBAL_LDFLAGS} -L${PREFIX}/lib $LDFLAGS" \
+	./configure --build=x86_64-apple-darwin --host=${XHOST} \
+	--prefix=$PREFIX $@
+}
+
+function autoconfbuild {
+set -e
+autoconfconf $@
+make $MAKEFLAGS && make install
+}
+
+function wafbuild {
+set -e
+echo "======= $(pwd) ======="
+	CPPFLAGS="${GLOBAL_CPPFLAGS} -I${PREFIX}/include$CPPFLAGS" \
+	CFLAGS="${GLOBAL_CFLAGS} -I${PREFIX}/include ${STACKCFLAGS} $CFLAGS" \
+	CXXFLAGS="${GLOBAL_CXXFLAGS} -I${PREFIX}/include ${STACKCFLAGS} $CXXFLAGS" \
+	LDFLAGS="${GLOBAL_LDFLAGS} -L${PREFIX}/lib $LDFLAGS" \
+	./waf configure --prefix=$PREFIX $@ \
+	&& ./waf && ./waf install
+}
+
+rm -rf ${PREFIX}
+rm -rf ${BUILDD}
+
+mkdir -p ${PREFIX}
+mkdir -p ${BUILDD}
+
+src xz-5.2.2 tar.bz2 http://tukaani.org/xz/xz-5.2.2.tar.bz2
+autoconfbuild
+
+
+src zlib-1.2.7 tar.gz ftp://ftp.simplesystems.org/pub/libpng/png/src/history/zlib/zlib-1.2.7.tar.gz
+./configure --prefix=$PREFIX --archs="-arch arm64"
+make $MAKEFLAGS
+make install
+
+src termcap-1.3.1 tar.gz http://ftpmirror.gnu.org/termcap/termcap-1.3.1.tar.gz
+ed tparam.c << EOF
+/STDC_HEADERS
+.+1i
+#include <unistd.h>
+.
+wq
+EOF
+ac_cv_header_stdc=yes autoconfconf
+make install CFLAGS="-fPIC ${GLOBAL_CFLAGS}" oldincludedir=""
+
+src readline-6.3 tar.gz http://ftpmirror.gnu.org/readline/readline-6.3.tar.gz
+ac_cv_sys_tiocgwinsz_in_termios_h=no ac_cv_header_stdc=yes \
+bash_cv_wcwidth_broken=yes \
+MAKEFLAGS="SHLIB_LIBS=-ltermcap" \
+autoconfbuild
+
+src tiff-4.0.10 tar.gz http://download.osgeo.org/libtiff/tiff-4.0.10.tar.gz
+CFLAGS="-DHAVE_APPLE_OPENGL_FRAMEWORK" \
+autoconfbuild
+
+download jpegsrc.v9a.tar.gz http://www.ijg.org/files/jpegsrc.v9a.tar.gz
+cd ${BUILDD}
+rm -rf jpeg-9a
+tar xzf ${SRCDIR}/jpegsrc.v9a.tar.gz
+cd jpeg-9a
+autoconfbuild
+
+src libogg-1.3.2 tar.gz http://downloads.xiph.org/releases/ogg/libogg-1.3.2.tar.gz
+autoconfbuild
+
+src libvorbis-1.3.4 tar.gz http://downloads.xiph.org/releases/vorbis/libvorbis-1.3.4.tar.gz
+autoconfbuild --disable-examples --with-ogg=${PREFIX}
+
+src flac-1.3.2 tar.xz http://downloads.xiph.org/releases/flac/flac-1.3.2.tar.xz
+ed Makefile.in << EOF
+%s/examples / /
+wq
+EOF
+autoconfbuild --disable-cpplibs --disable-asm-optimizations --disable-debug
+
+src libsndfile-1.0.27 tar.gz http://www.mega-nerd.com/libsndfile/files/libsndfile-1.0.27.tar.gz
+sed -i.bak 's/12292/24584/' src/common.h
+ed Makefile.in << EOF
+%s/ examples regtest tests programs//
+wq
+EOF
+LDFLAGS="-lFLAC -lvorbis -logg" \
+autoconfbuild
+ed $PREFIX/lib/pkgconfig/sndfile.pc << EOF
+%s/ -lsndfile/ -lsndfile -lvorbis -lvorbisenc -lFLAC -logg/
+wq
+EOF
+
+src libsamplerate-0.1.9 tar.gz http://www.mega-nerd.com/SRC/libsamplerate-0.1.9.tar.gz
+ed Makefile.in << EOF
+%s/ examples tests//
+wq
+EOF
+AUTOMAKE_FLAGS="--gnu --add-missing --copy -f" ./autogen.sh --build=x86_64-apple-darwin --host=${XHOST}
+autoconfbuild --disable-fftw --disable-sndfile
+
+src expat-2.2.9 tar.xz https://github.com/libexpat/libexpat/releases/download/R_2_2_9/expat-2.2.9.tar.xz
+autoconfbuild
+
+src libiconv-1.16 tar.gz https://ftp.gnu.org/pub/gnu/libiconv/libiconv-1.16.tar.gz
+gl_cv_cc_visibility=no \
+autoconfbuild --with-included-gettext --with-libiconv-prefix=$PREFIX
+
+src libxml2-2.9.2 tar.gz ftp://xmlsoft.org/libxslt/libxml2-2.9.2.tar.gz
+CFLAGS=" -O0" CXXFLAGS=" -O0" \
+autoconfbuild --with-threads=no --with-zlib=$PREFIX --without-python
+
+src gettext-0.21 tar.gz http://ftp.gnu.org/pub/gnu/gettext/gettext-0.21.tar.gz
+autoconfbuild --build=arm64
+
+src libxslt-1.1.33 tar.gz http://xmlsoft.org/sources/libxslt-1.1.33.tar.gz
+autoconfbuild --without-python --with-libxml-prefix=$PREFIX
+
+src libpng-1.6.37 tar.xz https://downloads.sourceforge.net/project/libpng/libpng16/1.6.37/libpng-1.6.37.tar.xz
+autoconfbuild
+
+src freetype-2.9 tar.gz http://download.savannah.gnu.org/releases/freetype/freetype-2.9.tar.gz
+autoconfbuild -with-harfbuzz=no
+
+src uuid-1.6.2 tar.gz http://www.mirrorservice.org/sites/ftp.ossp.org/pkg/lib/uuid/uuid-1.6.2.tar.gz
+patch Makefile.in << EOF
+115c115
+< 	@\$(LIBTOOL) --mode=link \$(CC) -o \$(LIB_NAME) \$(LIB_OBJS) -rpath \$(libdir) \\
+---
+> 	@\$(LIBTOOL) --mode=link \$(CC) \$(LDFLAGS) -o \$(LIB_NAME) \$(LIB_OBJS) -rpath \$(libdir) \\
+EOF
+autoreconf && automake --add-missing --copy --force-missing || true
+ac_cv_va_copy=yes autoconfbuild
+
+src fontconfig-2.13.1 tar.bz2 http://www.freedesktop.org/software/fontconfig/release/fontconfig-2.13.1.tar.bz2
+ed Makefile.in << EOF
+%s/po-conf test/po-conf/
+wq
+EOF
+autoconfbuild --enable-libxml2
+
+src libarchive-3.2.1 tar.gz http://www.libarchive.org/downloads/libarchive-3.2.1.tar.gz
+autoconfbuild --disable-bsdtar --disable-bsdcat --disable-bsdcpio --without-openssl
+
+src pixman-0.38.4 tar.gz https://www.cairographics.org/releases/pixman-0.38.4.tar.gz
+autoconfbuild
+
+src cairo-1.14.10 tar.xz http://cairographics.org/releases/cairo-1.14.10.tar.xz
+ed Makefile.in << EOF
+%s/ test perf//
+wq
+EOF
+ax_cv_c_float_words_bigendian=no \
+autoconfbuild --disable-gtk-doc-html --enable-gobject=no --disable-valgrind \
+	--enable-interpreter=no --enable-script=no
+
+src libffi-3.2.1 tar.gz ftp://sourceware.org/pub/libffi/libffi-3.2.1.tar.gz
+autoconfbuild
+
+src gettext-0.21 tar.gz http://ftp.gnu.org/pub/gnu/gettext/gettext-0.21.tar.gz
+CFLAGS=" -O2" CXXFLAGS=" -O2" \
+autoconfbuild --build=arm64
+
+################################################################################
+
+src glib-2.42.0 tar.xz  http://ftp.gnome.org/pub/gnome/sources/glib/2.42/glib-2.42.0.tar.xz
+ed glib/valgrind.h << EOF
+/#include <stdarg.h>
+.i
+#include <stdint.h>
+.
+wq
+EOF
+
+patch -p1 << EOF
+--- a/glib/gdate.c
++++ b/glib/gdate.c
+@@ -2439,6 +2439,8 @@
+  *
+  * Returns: number of characters written to the buffer, or 0 the buffer was too small
+  */
++#pragma GCC diagnostic push
++#pragma GCC diagnostic ignored "-Wformat-nonliteral"
+ gsize     
+ g_date_strftime (gchar       *s, 
+                  gsize        slen, 
+@@ -2549,3 +2551,4 @@
+   return retval;
+ #endif
+ }
++#pragma GCC diagnostic pop
+EOF
+
+ac_cv_func_posix_getpwuid_r=yes \
+ac_cv_func_posix_getgrgid_r=yes \
+glib_cv_uscore=no \
+glib_cv_rtldglobal_broken=no \
+glib_cv_stack_grows=no \
+ac_cv_type_sig_atomic_t=no \
+autoconfbuild --with-pcre=internal --disable-silent-rules --with-libiconv=yes
+
+src harfbuzz-2.6.2 tar.xz http://www.freedesktop.org/software/harfbuzz/release/harfbuzz-2.6.2.tar.xz
+autoconfbuild
+
+src pango-1.40.4 tar.xz http://ftp.gnome.org/pub/GNOME/sources/pango/1.40/pango-1.40.4.tar.xz
+autoconfbuild --with-included-modules=yes --enable-introspection=no --disable-doc-cross-references
+
+src atk-2.14.0 tar.bz2 http://ftp.gnome.org/pub/GNOME/sources/atk/2.14/atk-2.14.0.tar.xz
+autoconfbuild --disable-rebuilds --enable-introspection=no
+
+src gdk-pixbuf-2.31.1 tar.xz http://ftp.acc.umu.se/pub/GNOME/sources/gdk-pixbuf/2.31/gdk-pixbuf-2.31.1.tar.xz
+autoconfbuild --disable-modules --without-gdiplus --with-included-loaders=yes --enable-gio-sniffing=no --enable-introspection=no
+
+src gtk+-2.24.23 tar.bz http://ardour.org/files/deps/gtk+-2.24.23-quartz-ardour6.tar.bz2
+aclocal
+autoconf
+automake --add-missing --copy --force-missing
+libtoolize
+
+#lt_cv_sys_global_symbol_pipe='sed -n -e '\''s/^.*[       ]\([BCDEGRST][BCDEGRST]*\)[     ][      ]*_\([_A-Za-z][_A-Za-z0-9]*\)$/\1 _\2 \2/p'\''' \
+LDFLAGS="-L/usr/lib/$XPREFIX $LDFLAGS" \
+autoconfconf --disable-rebuilds --enable-introspection=no --disable-cups --disable-papi --enable-relocation --with-gdktarget=quartz
+
+ed gtk/gtkclipboard-quartz.c << EOF
+26i
+#include "gdk/quartz/gdkquartz.h"
+.
+wq
+EOF
+sed -i.bak 's/ demos / /g' Makefile
+
+make $MAKEFLAGS
+make install
+
+################################################################################
+
+
+src lv2-1.18.1 tar.bz2 http://ardour.org/files/deps/lv2-1.18.1-g32b0708.tar.bz2 -g32b0708
+wafbuild --no-plugins --copy-headers --lv2dir=$PREFIX/lib/lv2
+
+src serd-0.30.5 tar.bz2 http://ardour.org/files/deps/serd-0.30.5-g5c9da8e.tar.bz2 -g5c9da8e
+wafbuild
+
+src sord-0.16.5 tar.bz2 http://ardour.org/files/deps/sord-0.16.5-g0fcdb91.tar.bz2 -g0fcdb91
+wafbuild --no-utils
+
+src sratom-0.6.5 tar.bz2 http://ardour.org/files/deps/sratom-0.6.5-g408d194.tar.bz2 -g408d194
+wafbuild
+
+src lilv-0.24.9 tar.bz2 http://ardour.org/files/deps/lilv-0.24.9-ga35e41c.tar.bz2 -ga35e41c
+wafbuild --no-coverage
+
+src suil-0.10.7 tar.bz2 http://ardour.org/files/deps/suil-0.10.7-gf9f63ce.tar.bz2 -gf9f63ce
+wafbuild
+
+
+src curl-7.66.0 tar.bz2 http://curl.haxx.se/download/curl-7.66.0.tar.bz2
+autoconfbuild --without-ssl --with-darwinssl
+
+src libsigc++-2.4.1 tar.xz http://ftp.gnome.org/pub/GNOME/sources/libsigc++/2.4/libsigc++-2.4.1.tar.xz
+autoconfbuild
+
+src glibmm-2.42.0 tar.xz http://ftp.gnome.org/pub/GNOME/sources/glibmm/2.42/glibmm-2.42.0.tar.xz
+autoconfbuild
+
+src cairomm-1.11.2 tar.gz http://cairographics.org/releases/cairomm-1.11.2.tar.gz
+autoconfbuild
+
+src pangomm-2.34.0 tar.xz http://ftp.acc.umu.se/pub/gnome/sources/pangomm/2.34/pangomm-2.34.0.tar.xz
+autoconfbuild
+
+src atkmm-2.22.7 tar.xz http://ftp.gnome.org/pub/GNOME/sources/atkmm/2.22/atkmm-2.22.7.tar.xz
+autoconfbuild
+
+src gtkmm-2.24.4 tar.xz http://ftp.acc.umu.se/pub/GNOME/sources/gtkmm/2.24/gtkmm-2.24.4.tar.xz
+autoconfbuild
+
+src fftw-3.3.8 tar.gz http://fftw.org/fftw-3.3.8.tar.gz
+autoconfbuild --enable-shared --enable-threads
+make clean
+autoconfbuild --enable-shared --enable-single --enable-float --enable-threads
+
+src raptor2-2.0.14 tar.gz http://download.librdf.org/source/raptor2-2.0.14.tar.gz
+ac_cv_header_libinn_h=no \
+autoconfbuild --with-www=none \
+	--with-curl-config=$PREFIX/bin/curl-config \
+	--with-xml2-config=$PREFIX/bin/xml2-config \
+	--with-xstl-config=$PREFIX/bin/xslt-config
+
+src LRDF-0.5.1-rg tar.gz https://github.com/x42/LRDF/archive/0.5.1-rg.tar.gz
+sh ./autogen.sh --build=x86_64-apple-darwin --host=${XHOST}
+autoconfbuild
+
+################################################################################
+src taglib-1.9.1 tar.gz http://taglib.github.io/releases/taglib-1.9.1.tar.gz
+sed -i.bak 's/\~ListPrivate/virtual ~ListPrivate/' taglib/toolkit/tlist.tcc
+rm -rf build/
+mkdir build && cd build
+	cmake \
+		-DCMAKE_INSTALL_PREFIX=$PREFIX -DCMAKE_RELEASE_TYPE=Release \
+		-DCMAKE_C_FLAGS="$GLOBAL_CFLAGS -I${PREFIX}/include/" \
+		-DCMAKE_CXX_FLAGS="$GLOBAL_CXXFLAGS -I${PREFIX}/include/" \
+		-DCMAKE_LINKER_FLAGS="$GLOBAL_LDFLAGS -L ${PREFIX}/lib/" \
+		 -DZLIB_ROOT="$PREFIX" \
+		..
+make $MAKEFLAGS
+make install
+
+
+################################################################################
+#git://liblo.git.sourceforge.net/gitroot/liblo/liblo
+src liblo-0.28 tar.gz http://downloads.sourceforge.net/liblo/liblo-0.28.tar.gz
+CFLAGS=" -Wno-absolute-value" \
+autoconfconf --enable-shared
+ed src/Makefile << EOF
+/noinst_PROGRAMS
+.,+3d
+wq
+EOF
+ed Makefile << EOF
+%s/examples//
+wq
+EOF
+make $MAKEFLAGS
+make install
+
+################################################################################
+src boost_1_68_0 tar.bz2 http://sourceforge.net/projects/boost/files/boost/1.68.0/boost_1_68_0.tar.bz2
+./bootstrap.sh --prefix=$PREFIX --with-libraries=exception,atomic
+sed -i.bak 's/4\.0\.0/0.0.0/' tools/build/src/tools/darwin.jam
+#sed -i 's/using gcc.*$/using gcc : arm : aarch64-linux-gnu-g++ ;/' project-config.jam
+./b2 --prefix=$PREFIX \
+	cflags="$GLOBAL_CFLAGS" cxxflags="$GLOBAL_CXXFLAGS" \
+	variant=release \
+	threading=multi \
+	link=shared \
+	runtime-link=shared \
+	$MAKEFLAGS install
+
+################################################################################
+#download ladspa.h http://www.ladspa.org/ladspa_sdk/ladspa.h.txt
+download ladspa.h http://community.ardour.org/files/ladspa.h
+cp ${SRCDIR}/ladspa.h $PREFIX/include/ladspa.h
+################################################################################
+
+src vamp-plugin-sdk-2.8.0 tar.gz https://code.soundsoftware.ac.uk/attachments/download/2450/vamp-plugin-sdk-2.8.0.tar.gz
+cp $this_script_dir/waf ./waf
+cp $this_script_dir/vamp-wscript ./wscript
+wafbuild
+
+src rubberband-1.8.1 tar.bz2 http://code.breakfastquay.com/attachments/download/34/rubberband-1.8.1.tar.bz2
+cp $this_script_dir/waf ./waf
+cp $this_script_dir/rb-wscript ./wscript
+wafbuild
+
+ed $PREFIX/lib/pkgconfig/rubberband.pc << EOF
+%s/ -lrubberband/ -lrubberband -lfftw3/
+wq
+EOF
+
+src aubio-0.3.2 tar.gz http://aubio.org/pub/aubio-0.3.2.tar.gz
+./bootstrap
+sed -i.bak '/no-long-double/d' ./configure
+ed Makefile.in << EOF
+%s/examples / /
+wq
+EOF
+ac_cv_path_SWIG=no \
+autoconfbuild
+
+ed $PREFIX/lib/pkgconfig/aubio.pc << EOF
+%s/ -laubio/ -laubio -lfftw3f/
+wq
+EOF
+
+################################################################################
+
+src libwebsockets-4.0.15 tar.gz http://ardour.org/files/deps/libwebsockets-4.0.15.tar.gz
+rm -rf build/
+sed -i.bak 's%-Werror%%' CMakeLists.txt
+ed lib/event-libs/glib/glib.c << EOF
+26i
+#ifndef G_SOURCE_FUNC
+#define G_SOURCE_FUNC(f) ((GSourceFunc) (void (*)(void)) (f))
+#endif
+.
+wq
+EOF
+mkdir build && cd build
+cmake -DLWS_WITH_SSL=off -DLWS_WITH_GLIB=YES \
+	-DCMAKE_C_FLAGS="$GLOBAL_CFLAGS -isystem ${PREFIX}/include ${STACKCFLAGS}" \
+	-DCMAKE_SHARED_LINKER_FLAGS="$GLOBAL_LDFLAGS"  \
+	-DLWS_WITHOUT_TEST_SERVER=on -DLWS_WITHOUT_TESTAPPS=on \
+	-DCMAKE_INSTALL_PREFIX=$PREFIX \
+	-DCMAKE_PREFIX_PATH=$PREFIX \
+	-DCMAKE_LIBRARY_PREFIX=$PREFIX \
+	-DCMAKE_BUILD_TYPE=Release \
+	..
+make $MAKEFLAGS && make install
+
+################################################################################
+src libusb-1.0.20 tar.bz2 http://downloads.sourceforge.net/project/libusb/libusb-1.0/libusb-1.0.20/libusb-1.0.20.tar.bz2
+MAKEFLAGS= \
+autoconfbuild --disable-udev
+
+################################################################################
+echo "*** STACK COMPLETE"
+
+cd $this_script_dir
+git log -n 1 --pretty="format:%H" -- x-applearm.sh > ${PREFIX}/.vers
