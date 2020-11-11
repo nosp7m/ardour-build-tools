@@ -309,7 +309,8 @@ defmod 'm4' '1.4.18' "http://ftpmirror.gnu.org/m4/" 'bz2'
 defmod 'autoconf' '2.69' "http://ftpmirror.gnu.org/autoconf/" 'xz'
 defmod 'automake' '1.14.1' "http://ftpmirror.gnu.org/automake/" 'gz'
 defmod 'libtool' '2.4.2' 'http://ftpmirror.gnu.org/libtool/' 'gz'
-defmod 'cmake' '3.18.4' 'http://www.cmake.org/files/v3.18/' 'gz'
+defmod 'cmake' '2.8.12.2' 'http://www.cmake.org/files/v2.8/' 'gz'
+defmod 'cmake3' 'cmake' '3.18.4' 'http://www.cmake.org/files/v3.18/' 'gz' 'cmake-3.18.4'
 defmod 'make' '4.1' 'http://ftpmirror.gnu.org/make/' 'bz2'
 defmod 'flex' '2.5.35' 'http://ardour.org/files/deps/' 'gz'
 defmod 'bison' '3.0' 'http://ftpmirror.gnu.org/bison/' 'xz'
@@ -755,7 +756,11 @@ fi
 
 basic_builder expat
 
+if test "$OSX_TARGET" = "bigsur"; then
+tar xf $MOD_cmake3_local_tarball && (cd $MOD_cmake3_unpacked && ./bootstrap $GLOBAL_PREFIX; make; make install) || die "cmake build failed"
+else
 tar xf $MOD_cmake_local_tarball && (cd $MOD_cmake_unpacked && ./bootstrap $GLOBAL_PREFIX; make; make install) || die "cmake build failed"
+fi
 
 (
 # libxml2 will fail to build python modules if Python is not a system install, so we need to supply --with-python in that case
