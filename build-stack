@@ -510,10 +510,6 @@ if uname -a | grep --silent arwin ; then
             ;;
 
         bigsur)
-            if `uname -m` != "arm64"; then
-                echo "We assume BigSur runs on Apple Silicon"
-                exit 1;
-            fi
             ;;
 
         i386)
@@ -868,7 +864,7 @@ CXXFLAGS="$GLOBAL_CXXFLAGS -I${PREFIX}/include/" \
 	 && make \
 	 && make install \
 	 ) || die libffi build failed
-elif [ "$OSX_TARGET" == "bigsur" ]; then
+elif [ "$OSX_TARGET" == "bigsur" -a `uname -m` == "arm64" ]; then
 	GLOBAL_CONF="$GLOBAL_CONF --host=aarch64-apple-darwin" basic_builder libffi
 else
 	basic_builder libffi
