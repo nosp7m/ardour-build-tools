@@ -365,12 +365,12 @@ defmod aubio 0.3.2 http://aubio.org/pub/ gz
 gitmod rdflib 4.1.2 https://github.com/RDFLib
 gitmod LRDF 0.5.1-rg https://github.com/x42
 defmod pcre 8.36 http://downloads.sourceforge.net/project/pcre/pcre/8.36/ bz2
-defmod serd serd 0.30.5-g5c9da8e http://ardour.org/files/deps/ bz2 serd-0.30.5
-defmod sord sord 0.16.5-g0fcdb91 http://ardour.org/files/deps/ bz2 sord-0.16.5
-defmod sratom sratom 0.6.5-g408d194 http://ardour.org/files/deps/ bz2 sratom-0.6.5
-defmod lilv lilv 0.24.9-ga35e41c http://ardour.org/files/deps/ bz2 lilv-0.24.9
-defmod suil suil 0.10.7-gf9f63ce http://ardour.org/files/deps/ bz2 suil-0.10.7
-defmod lv2 lv2 1.18.1-g32b0708 http://ardour.org/files/deps/ bz2 lv2-1.18.1
+defmod serd serd 0.30.6-gb5d3b9c http://ardour.org/files/deps/ bz2 serd-0.30.6
+defmod sord sord 0.16.6-g3faa8cc http://ardour.org/files/deps/ bz2 sord-0.16.6
+defmod sratom sratom 0.6.6-g85c90e2 http://ardour.org/files/deps/ bz2 sratom-0.6.6
+defmod lilv lilv 0.24.10-g005418a http://ardour.org/files/deps/ bz2 lilv-0.24.10
+defmod suil suil 0.10.8-g05c2afb http://ardour.org/files/deps/ bz2 suil-0.10.8
+defmod lv2 lv2 1.18.1-g9e46d4a http://ardour.org/files/deps/ bz2 lv2-1.18.1
 defmod curl 7.66.0 https://curl.haxx.se/download/ xz
 defmod taglib 1.9.1 http://taglib.github.io/releases/ gz
 defmod libwebsockets 4.0.15 http://ardour.org/files/deps/ gz
