@@ -1085,7 +1085,7 @@ else
     tar xf $MOD_cairo_local_tarball \
     && (
         cd $MOD_cairo_unpacked \
-        && patch -p1 < cairo_quartz_patch \
+        && patch -p1 < $cairo_quartz_patch \
         && CPPFLAGS="$GLOBAL_CPPFLAGS -I${PREFIX}/include" \
            CFLAGS="$GLOBAL_CFLAGS -I${PREFIX}/include" \
            LDFLAGS="$GLOBAL_LDFLAGS -L${PREFIX}/lib" \
