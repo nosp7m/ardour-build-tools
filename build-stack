@@ -736,15 +736,15 @@ if ! uname -a | grep --silent arwin ; then
 		basic_buildonly bison
 	) || die "bison build failed"
 else
-	# Use system-wide Bison for PPC, OS X <= Leopard and Mojave
+	# Use system-wide Bison for PPC, OS X <= Leopard and High Sierra
 	# note that -a has precedence over -o for test(1)
 	# Reasons:
 	# 1. OSX 10.5 gcc-4.0 does endless recursions on #include_next <math.h> provided by bison
-	# 2. buildin Bison 3.0 on Mojave aborts (at least on a VM
+	# 2. buildin Bison 3.0 on Mojave aborts (at least on a VM)
 	# 4. system-wide Bison works for these systems
 
 	if test "$OSX_TARGET" != "ppc" -o $OSX_VERSION -gt 9 ; then
-		if test $OSX_VERSION -le 17; then
+		if test $OSX_VERSION -le 16; then
 			basic_builder bison
 		fi
 	fi
