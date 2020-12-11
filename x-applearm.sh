@@ -34,7 +34,7 @@ pushd "`/usr/bin/dirname \"$0\"`" > /dev/null; this_script_dir="`pwd`"; popd > /
 
 set -e
 
-: ${PREFIX=${BUILDROOT}/stack}
+: ${PREFIX=${BUILDROOT}/gtk/inst}
 : ${BUILDD=${BUILDROOT}/build}
 
 mkdir -p ${SRCDIR}
@@ -175,7 +175,7 @@ CFLAGS=" -O0" CXXFLAGS=" -O0" \
 autoconfbuild --with-threads=no --with-zlib=$PREFIX --without-python
 
 src gettext-0.21 tar.gz http://ftp.gnu.org/pub/gnu/gettext/gettext-0.21.tar.gz
-autoconfbuild --build=arm64
+autoconfbuild --build=arm64 --disable-curses
 
 src libxslt-1.1.33 tar.gz http://xmlsoft.org/sources/libxslt-1.1.33.tar.gz
 autoconfbuild --without-python --with-libxml-prefix=$PREFIX
@@ -210,6 +210,7 @@ src pixman-0.38.4 tar.gz https://www.cairographics.org/releases/pixman-0.38.4.ta
 autoconfbuild
 
 src cairo-1.14.10 tar.xz http://cairographics.org/releases/cairo-1.14.10.tar.xz
+patch -p1 < $this_script_dir/misc-patches/cairo-quartz-surface-ref.patch
 ed Makefile.in << EOF
 %s/ test perf//
 wq
@@ -223,7 +224,7 @@ autoconfbuild
 
 src gettext-0.21 tar.gz http://ftp.gnu.org/pub/gnu/gettext/gettext-0.21.tar.gz
 CFLAGS=" -O2" CXXFLAGS=" -O2" \
-autoconfbuild --build=arm64
+autoconfbuild --build=arm64 --with-included-gettext --with-libiconv-prefix=$PREFIX
 
 ################################################################################
 
@@ -261,6 +262,7 @@ glib_cv_uscore=no \
 glib_cv_rtldglobal_broken=no \
 glib_cv_stack_grows=no \
 ac_cv_type_sig_atomic_t=no \
+GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS -lintl" \
 autoconfbuild --with-pcre=internal --disable-silent-rules --with-libiconv=yes
 
 src harfbuzz-2.6.2 tar.xz http://www.freedesktop.org/software/harfbuzz/release/harfbuzz-2.6.2.tar.xz
@@ -393,13 +395,13 @@ src boost_1_68_0 tar.bz2 http://sourceforge.net/projects/boost/files/boost/1.68.
 ./bootstrap.sh --prefix=$PREFIX --with-libraries=exception,atomic
 sed -i.bak 's/4\.0\.0/0.0.0/' tools/build/src/tools/darwin.jam
 sed -i.bak 's/arch arm/arch arm64/' tools/build/src/tools/darwin.jam
-./b2 --prefix=$PREFIX \
+PATH=/usr/bin:$PATH ./b2 --prefix=$PREFIX \
 	cflags="$GLOBAL_CFLAGS" cxxflags="$GLOBAL_CXXFLAGS" \
 	variant=release \
 	threading=multi \
 	link=shared \
 	runtime-link=shared \
-	$MAKEFLAGS install
+	$MAKEFLAGS install || true
 
 ################################################################################
 #download ladspa.h http://www.ladspa.org/ladspa_sdk/ladspa.h.txt
@@ -466,6 +468,14 @@ make $MAKEFLAGS && make install
 src libusb-1.0.20 tar.bz2 http://downloads.sourceforge.net/project/libusb/libusb-1.0/libusb-1.0.20/libusb-1.0.20.tar.bz2
 MAKEFLAGS= \
 autoconfbuild --disable-udev
+
+
+################################################################################
+# fix-up circular dependency.
+install_name_tool -change /usr/lib/libiconv.2.dylib $PREFIX/lib/libiconv.2.dylib $PREFIX/lib/libxslt.1.dylib
+install_name_tool -change /usr/lib/libiconv.2.dylib $PREFIX/lib/libiconv.2.dylib $PREFIX/lib/libexslt.0.dylib
+install_name_tool -change /usr/lib/libiconv.2.dylib $PREFIX/lib/libiconv.2.dylib $PREFIX/lib/libxml2.2.dylib
+install_name_tool -change /usr/lib/libiconv.2.dylib $PREFIX/lib/libiconv.2.dylib $PREFIX/lib/liblrdf.2.dylib
 
 ################################################################################
 echo "*** STACK COMPLETE"
