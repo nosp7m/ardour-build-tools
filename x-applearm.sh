@@ -92,6 +92,11 @@ rm -rf ${BUILDD}
 mkdir -p ${PREFIX}
 mkdir -p ${BUILDD}
 
+download jack_headers.tar.gz http://robin.linuxaudio.org/jack_headers.tar.gz
+cd "$PREFIX"
+tar xzf ${SRCDIR}/jack_headers.tar.gz
+"$PREFIX"/update_pc_prefix.sh
+
 src xz-5.2.2 tar.bz2 http://tukaani.org/xz/xz-5.2.2.tar.bz2
 autoconfbuild
 
