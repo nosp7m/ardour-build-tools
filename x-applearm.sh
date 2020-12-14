@@ -180,7 +180,7 @@ CFLAGS=" -O0" CXXFLAGS=" -O0" \
 autoconfbuild --with-threads=no --with-zlib=$PREFIX --without-python
 
 src gettext-0.21 tar.gz http://ftp.gnu.org/pub/gnu/gettext/gettext-0.21.tar.gz
-autoconfbuild --build=arm64 --disable-curses
+autoconfbuild --build=arm64 --disable-curses --disable-openmp --without-bzip2 --without-xz
 
 src libxslt-1.1.33 tar.gz http://xmlsoft.org/sources/libxslt-1.1.33.tar.gz
 autoconfbuild --without-python --with-libxml-prefix=$PREFIX
@@ -298,6 +298,7 @@ ed gtk/gtkclipboard-quartz.c << EOF
 .
 wq
 EOF
+patch -p1 < $this_script_dir/current-gtk-patches/gdk-quartz-expose.diff
 sed -i.bak 's/ demos / /g' Makefile
 
 make $MAKEFLAGS
