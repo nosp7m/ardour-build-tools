@@ -431,7 +431,7 @@ wafbuild --no-utils
 src sratom-0.6.7 tar.bz2 http://ardour.org/files/deps/sratom-0.6.7-g02027ee.tar.bz2 -g02027ee
 wafbuild
 
-src lilv-0.24.11 tar.bz2 http://ardour.org/files/deps/lilv-0.24.11-gb43d80f.tar.bz2 -gb43d80f
+src lilv-0.24.11 tar.bz2 http://ardour.org/files/deps/lilv-0.24.11-g1ca6608.tar.bz2 -g1ca6608
 wafbuild --no-coverage
 
 src suil-0.10.8 tar.bz2 http://ardour.org/files/deps/suil-0.10.8-g05c2afb.tar.bz2 -g05c2afb
