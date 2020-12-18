@@ -1,29 +1,20 @@
 #!/bin/bash
 
-### This script currently depends on native tools
-### (pkg-config, autoconf/make, curl, gettext) in $PATH
-### and currently this relies on ./build-stack for those
-###
-### Once it is possible to execute cross-compiled binaries (rosetta
-### on Big Sur) this requirement may go away.
-###
-###############################################################################
-
 : ${CONCURRENCY=-j4}
 
 : ${MAKEFLAGS=$CONCURRENCY}
 : ${STACKCFLAGS="-O2 -g"}
 
 : ${SRCDIR=${HOME}/src/src_cache}
-: ${BUILDROOT=${HOME}/src/stack-arm64}
+: ${BUILDROOT=${HOME}}
 
 ###############################################################################
 
 XHOST=aarch64-apple-darwin
 
 GLOBAL_CPPFLAGS="-Wno-error=unused-command-line-argument"
-GLOBAL_CFLAGS="-arch arm64"
-GLOBAL_CXXFLAGS="-arch arm64 --stdlib=libc++"
+GLOBAL_CFLAGS="-arch arm64 -DMAC_OS_X_VERSION_MAX_ALLOWED=110000 -mmacosx-version-min=11.0"
+GLOBAL_CXXFLAGS="-arch arm64 --stdlib=libc++ -DMAC_OS_X_VERSION_MAX_ALLOWED=110000 -mmacosx-version-min=11.0"
 GLOBAL_LDFLAGS="-headerpad_max_install_names --stdlib=libc++ -arch arm64"
 
 ###############################################################################
@@ -35,7 +26,8 @@ pushd "`/usr/bin/dirname \"$0\"`" > /dev/null; this_script_dir="`pwd`"; popd > /
 set -e
 
 : ${PREFIX=${BUILDROOT}/gtk/inst}
-: ${BUILDD=${BUILDROOT}/build}
+: ${BLDDEP=${BUILDROOT}/gtk/tool}
+: ${BUILDD=${BUILDROOT}/gtk/src}
 
 mkdir -p ${SRCDIR}
 mkdir -p ${PREFIX}
@@ -86,11 +78,132 @@ echo "======= $(pwd) ======="
 	&& ./waf && ./waf install
 }
 
+function nativebuild {
+	set -e
+	PKG_CONFIG_PATH=${BLDDEP}/lib/pkgconfig \
+	CPPFLAGS="-I${BLDDEP}/include $CPPFLAGS" \
+	LDFLAGS="-headerpad_max_install_names -Bsymbolic -L${BLDDEP}/lib $LDFLAGS" \
+	./configure --prefix=$PREFIX $@
+	make $MAKEFLAGS
+	make install
+}
+
+################################################################################
+
 rm -rf ${PREFIX}
 rm -rf ${BUILDD}
+rm -rf ${BLDDEP}
 
 mkdir -p ${PREFIX}
 mkdir -p ${BUILDD}
+mkdir -p ${BLDDEP}
+
+export PATH="${BLDDEP}/bin:$PREFIX/bin:$PATH"
+export ACLOCAL_PATH=$PREFIX/share/aclocal
+
+PYVERS=`python --version 2>&1 | cut -d ' ' -f 2 | cut -b 1-3`
+mkdir -p $BLDDEP/lib/python${PYVERS}/site-packages/
+
+################################################################################
+# tools to build tools
+
+src m4-1.4.18 tar.gz http://ftp.gnu.org/gnu/m4/m4-1.4.18.tar.gz
+PREFIX="${BLDDEP}" nativebuild
+
+src make-4.1 tar.gz http://ftp.gnu.org/gnu/make/make-4.1.tar.gz
+nativebuild
+hash make
+
+src autoconf-2.69 tar.xz http://ftp.gnu.org/gnu/autoconf/autoconf-2.69.tar.gz
+PREFIX="${BLDDEP}" nativebuild
+hash autoconf
+hash autoreconf
+
+src automake-1.14.1 tar.gz http://ftp.gnu.org/gnu/automake/automake-1.14.1.tar.gz
+PREFIX="${BLDDEP}" nativebuild
+hash automake
+
+src libtool-2.4.2 tar.gz http://ftp.gnu.org/gnu/libtool/libtool-2.4.2.tar.gz
+PREFIX="${BLDDEP}" nativebuild
+hash libtoolize
+
+src make-4.1 tar.gz http://ftp.gnu.org/gnu/make/make-4.1.tar.gz
+nativebuild
+hash make
+
+src libiconv-1.16 tar.gz https://ftp.gnu.org/pub/gnu/libiconv/libiconv-1.16.tar.gz
+PREFIX="${BLDDEP}" nativebuild --with-included-gettext --with-libiconv-prefix=${BLDDEP}
+
+src libffi-3.2.1 tar.gz ftp://sourceware.org/pub/libffi/libffi-3.2.1.tar.gz
+PREFIX="${BLDDEP}" nativebuild
+
+src gettext-0.21 tar.gz http://ftp.gnu.org/pub/gnu/gettext/gettext-0.21.tar.gz
+PREFIX="${BLDDEP}" nativebuild --disable-curses --with-included-gettext --with-libiconv-prefix="${BLDDEP}" --disable-openmp --without-bzip2 --without-xz
+
+src glib-2.42.0 tar.xz  http://ftp.gnome.org/pub/gnome/sources/glib/2.42/glib-2.42.0.tar.xz
+LIBFFI_CFLAGS="-I${BLDDEP}/lib/libffi-3.2.1/include" \
+LIBFFI_LIBS="-L${BLDDEP}/lib -lffi" \
+PREFIX="${BLDDEP}" nativebuild --with-pcre=internal --disable-silent-rules --with-libiconv=yes
+
+src pkg-config-0.28 tar.gz http://pkgconfig.freedesktop.org/releases/pkg-config-0.28.tar.gz
+CPPFLAGS="-I${BLDDEP}/include" LDFLAGS="-headerpad_max_install_names -L${BLDDEP}/lib" \
+GLIB_CFLAGS="-I${BLDDEP}/include/glib-2.0 -I${BLDDEP}/lib/glib-2.0/include" GLIB_LIBS="-L${BUILDD}/lib -lglib-2.0 -lintl" \
+./configure --prefix=$PREFIX
+make $MAKEFLAGS
+make install
+hash pkg-config
+
+src cmake-3.18.4 tar.gz http://www.cmake.org/files/v3.18/cmake-3.18.4.tar.gz
+./bootstrap --prefix=${BLDDEP}
+make
+make install
+
+################################################################################
+# deps needed to autoreconf gtk+
+
+src intltool-0.50.2 tar.gz http://launchpad.net/intltool/trunk/0.50.2/+download/intltool-0.50.2.tar.gz
+PREFIX="${BLDDEP}" nativebuild
+
+src libxml2-2.9.2 tar.gz ftp://xmlsoft.org/libxslt/libxml2-2.9.2.tar.gz
+PYTHONPATH=$BLDDEP/lib/python${PYVERS}/site-packages/ \
+PREFIX="${BLDDEP}" CFLAGS=" -O0" CXXFLAGS=" -O0" \
+nativebuild --with-threads=no --with-python --with-python-install-dir=$BLDDEP/lib/python${PYVERS}/site-packages/
+
+src libxslt-1.1.33 tar.gz http://xmlsoft.org/sources/libxslt-1.1.33.tar.gz
+PREFIX="${BLDDEP}" nativebuild --without-python --with-libxml-prefix=$BLDDEP
+
+mv $BLDDEP/bin/xsltproc $BLDDEP/bin/xsltproc.bin
+cat << EOF >$BLDDEP/bin/xsltproc
+#!/bin/sh
+exec xsltproc.bin --nonet "\$@"
+EOF
+chmod a+x $BLDDEP/bin/xsltproc
+
+src itstool-2.0.2 tar.bz2 http://files.itstool.org/itstool/itstool-2.0.2.tar.bz2
+PYTHONPATH=$BLDDEP/lib/python${PYVERS}/site-packages/ \
+PREFIX="${BLDDEP}" nativebuild
+
+src gnome-common-2.34.0 tar.bz2 http://ftp.acc.umu.se/pub/gnome/sources/gnome-common/2.34/gnome-common-2.34.0.tar.bz2
+PREFIX="${BLDDEP}" nativebuild
+
+src gtk-osx-docbook-1.0 tar.gz http://downloads.sourceforge.net/project/gtk-osx/GTK-OSX%20Build/gtk-osx-docbook-1.0.tar.gz
+JHBUILD_PREFIX=${BLDDEP} make install
+
+src gnome-doc-utils-0.20.10 tar.xz http://ftp.acc.umu.se/pub/gnome/sources/gnome-doc-utils/0.20/gnome-doc-utils-0.20.10.tar.xz
+sed -i.bak 's%/usr/bin/python%/usr/bin/env python%' xml2po/xml2po/xml2po.py.in
+
+PKG_CONFIG_PATH=${BLDDEP}/lib/pkgconfig \
+PYTHONPATH=$BLDDEP/lib/python${PYVERS}/site-packages/ \
+PREFIX="${BLDDEP}" MAKEFLAGS="-j1" nativebuild --disable-scrollkeeper
+
+src gtk-doc-1.21 tar.xz http://ftp.gnome.org/pub/GNOME/sources/gtk-doc/1.21/gtk-doc-1.21.tar.xz
+PKG_CONFIG_PATH=${BLDDEP}/lib/pkgconfig \
+PYTHONPATH=$BLDDEP/lib/python${PYVERS}/site-packages/ \
+PREFIX="${BLDDEP}" nativebuild  --with-xml-catalog=$BLDDEP/etc/xml/catalog
+
+################################################################################
+# cross-compile
+################################################################################
 
 download jack_headers.tar.gz http://robin.linuxaudio.org/jack_headers.tar.gz
 cd "$PREFIX"
@@ -487,4 +600,4 @@ install_name_tool -change /usr/lib/libiconv.2.dylib $PREFIX/lib/libiconv.2.dylib
 echo "*** STACK COMPLETE"
 
 cd $this_script_dir
-git log -n 1 --pretty="format:%H" -- x-applearm.sh > ${PREFIX}/.vers
+git log -n 1 --pretty="format:%H" -- x-applearm.sh > ${PREFIX}/../.vers
