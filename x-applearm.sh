@@ -310,7 +310,7 @@ make install
 src lv2-1.18.1 tar.bz2 http://ardour.org/files/deps/lv2-1.18.1-g326ecdf.tar.bz2 -g326ecdf
 wafbuild --no-plugins --copy-headers --lv2dir=$PREFIX/lib/lv2
 
-src serd-0.30.6 tar.bz2 http://ardour.org/files/deps/serd-0.30.6-gb5d3b9c.tar.bz2 -gb5d3b9c
+src serd-0.30.7 tar.bz2 http://ardour.org/files/deps/serd-0.30.7-ga89a3df.tar.bz2 -ga89a3df
 wafbuild
 
 src sord-0.16.7 tar.bz2 http://ardour.org/files/deps/sord-0.16.7-g1411f31.tar.bz2 -g1411f31
