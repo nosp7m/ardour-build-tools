@@ -419,19 +419,19 @@ make install
 
 ################################################################################
 
-src lv2-1.18.1 tar.bz2 http://ardour.org/files/deps/lv2-1.18.1-g64d4a4a.tar.bz2 -g64d4a4a
+src lv2-1.18.1 tar.bz2 http://ardour.org/files/deps/lv2-1.18.1-ga587405.tar.bz2 -ga587405
 wafbuild --no-plugins --copy-headers --lv2dir=$PREFIX/lib/lv2
 
-src serd-0.30.7 tar.bz2 http://ardour.org/files/deps/serd-0.30.7-gfabf711.tar.bz2 -gfabf711
+src serd-0.30.7 tar.bz2 http://ardour.org/files/deps/serd-0.30.7-gafc2c16.tar.bz2 -gafc2c16
 wafbuild
 
-src sord-0.16.7 tar.bz2 http://ardour.org/files/deps/sord-0.16.7-g1411f31.tar.bz2 -g1411f31
+src sord-0.16.7 tar.bz2 http://ardour.org/files/deps/sord-0.16.7-gb6b1156.tar.bz2 -gb6b1156
 wafbuild --no-utils
 
-src sratom-0.6.7 tar.bz2 http://ardour.org/files/deps/sratom-0.6.7-g02027ee.tar.bz2 -g02027ee
+src sratom-0.6.7 tar.bz2 http://ardour.org/files/deps/sratom-0.6.7-g397ddf1.tar.bz2 -g397ddf1
 wafbuild
 
-src lilv-0.24.11 tar.bz2 http://ardour.org/files/deps/lilv-0.24.11-g1ca6608.tar.bz2 -g1ca6608
+src lilv-0.24.11 tar.bz2 http://ardour.org/files/deps/lilv-0.24.11-gb8a07a1.tar.bz2 -gb8a07a1
 wafbuild --no-coverage
 
 src suil-0.10.8 tar.bz2 http://ardour.org/files/deps/suil-0.10.8-g05c2afb.tar.bz2 -g05c2afb
