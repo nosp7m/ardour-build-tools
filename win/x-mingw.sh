@@ -458,7 +458,7 @@ wafbuild
 
 src lilv-0.24.11 tar.bz2 http://ardour.org/files/deps/lilv-0.24.11-gb8a07a1.tar.bz2 -gb8a07a1
 # work around https://github.com/lv2/lilv/issues/42
-sed -i'' '/LILV_DEFAULT_LV2_PATH/d' wscript
+curl https://gitlab.com/lv2/lilv/-/commit/ec10acd92ed8239cb677f9e4158af30c7f1ff5c5.diff | patch -p1
 wafbuild --no-utils
 
 src suil-0.10.8 tar.bz2 http://ardour.org/files/deps/suil-0.10.8-g05c2afb.tar.bz2 -g05c2afb
