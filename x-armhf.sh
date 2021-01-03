@@ -109,7 +109,7 @@ apt-get -y install build-essential \
 apt-get -y install libc6-dev:$WARCH \
 	libx11-dev:$WARCH libxext-dev:$WARCH libxrender-dev:$WARCH libx11-xcb-dev:$WARCH \
 	libxcb-xkb-dev:$WARCH libxcb-render0-dev:$WARCH libxcb-shm0-dev:$WARCH \
-	libasound-dev:$WARCH
+	libasound-dev:$WARCH libudev-dev:$WARCH
 
 #fixup ccache for now
 if test -d /usr/lib/ccache -a -f /usr/bin/ccache; then
