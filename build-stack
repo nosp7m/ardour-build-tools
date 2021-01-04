@@ -1521,17 +1521,17 @@ waf_buildonly lv2 --no-plugins --no-coverage --copy-headers --lv2dir=$PREFIX/lib
 (
 tar xf $MOD_serd_local_tarball && cd $MOD_serd_unpacked || exit
 patch -p1 << EOF
---- a/src/system.c	2020-12-18 14:28:15.132229625 +0100
-+++ b/src/system.c	2020-12-18 14:28:53.340506534 +0100
-@@ -56,7 +56,7 @@
- 	return _aligned_malloc(size, alignment);
- #elif __STDC_VERSION__ >= 201112L && defined(HAVE_ALIGNED_ALLOC)
- 	return aligned_alloc(alignment, size);
--#elif defined(HAVE_POSIX_MEMALIGN)
-+#elif defined(HAVE_POSIX_MEMALIGN) && !defined __ppc__
- 	void*     ptr = NULL;
- 	const int ret = posix_memalign(&ptr, alignment, size);
- 	return ret ? NULL : ptr;
+--- src/system.c	2021-01-04 05:26:55.039166377 +0100
++++ src/system.c	2021-01-04 05:28:46.543527439 +0100
+@@ -57,7 +57,7 @@
+   return _aligned_malloc(size, alignment);
+ #elif USE_ALIGNED_ALLOC
+   return aligned_alloc(alignment, size);
+-#elif USE_POSIX_MEMALIGN
++#elif defined (USE_POSIX_MEMALIGN) && !defined __ppc__
+   void*     ptr = NULL;
+   const int ret = posix_memalign(&ptr, alignment, size);
+   return ret ? NULL : ptr;
 EOF
 waf_buildonly serd --no-coverage
 ) || die
