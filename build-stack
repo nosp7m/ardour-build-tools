@@ -1521,8 +1521,8 @@ waf_buildonly lv2 --no-plugins --no-coverage --copy-headers --lv2dir=$PREFIX/lib
 (
 tar xf $MOD_serd_local_tarball && cd $MOD_serd_unpacked || exit
 patch -p1 << EOF
---- src/system.c	2021-01-04 05:26:55.039166377 +0100
-+++ src/system.c	2021-01-04 05:28:46.543527439 +0100
+--- a/src/system.c	2021-01-04 05:26:55.039166377 +0100
++++ b/src/system.c	2021-01-04 05:28:46.543527439 +0100
 @@ -57,7 +57,7 @@
    return _aligned_malloc(size, alignment);
  #elif USE_ALIGNED_ALLOC
