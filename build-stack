@@ -250,13 +250,13 @@ if uname -a | grep --silent arwin ; then
 
 # Newer versions of OS X require us to specify which C++ stdlib we are using
     case $osx_host in
-        mavericks|yosemite)
+        mavericks)
             GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS --stdlib=libstdc++"
             GLOBAL_CXXFLAGS="$GLOBAL_CXXFLAGS --stdlib=libstdc++ -Wno-error=unused-command-line-argument"
             GLOBAL_CPPFLAGS="$GLOBAL_CPPFLAGS -Wno-error=unused-command-line-argument"
             GLOBAL_CFLAGS="$GLOBAL_CFLAGS -Wno-error=unused-command-line-argument"
             ;;
-        elcapitan|sierra|highsierra|mojave|catalina)
+        yosemite|elcapitan|sierra|highsierra|mojave|catalina)
             GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS --stdlib=libc++"
             GLOBAL_CXXFLAGS="$GLOBAL_CXXFLAGS --stdlib=libc++ -Wno-error=unused-command-line-argument"
             GLOBAL_CPPFLAGS="$GLOBAL_CPPFLAGS -Wno-error=unused-command-line-argument"
@@ -497,13 +497,13 @@ if uname -a | grep --silent arwin ; then
             GLOBAL_CXXFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1060 -mmacosx-version-min=10.6 $GLOBAL_CXXFLAGS"
             ;;
 
-        mavericks|yosemite)
+        mavericks)
             GLOBAL_CFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1090 -mmacosx-version-min=10.8 $GLOBAL_CFLAGS"
             GLOBAL_CXXFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1090 -mmacosx-version-min=10.8 $GLOBAL_CXXFLAGS"
             GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS"
             ;;
 
-        elcapitan|sierra|highsierra|mojave|catalina)
+        yosemite|elcapitan|sierra|highsierra|mojave|catalina)
             GLOBAL_CFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1090 -mmacosx-version-min=10.9 $GLOBAL_CFLAGS"
             GLOBAL_CXXFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1090 -mmacosx-version-min=10.9 $GLOBAL_CXXFLAGS"
             GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS"
@@ -1191,7 +1191,7 @@ sed -i.bak '8 i\
 ' $PREFIX/include/boost/type_traits/detail/has_binary_operator.hpp
 fi
 
-if [ x$OSX != x -a $OSX_VERSION -gt 14 ] ; then
+if [ x$OSX != x -a $OSX_VERSION -ge 14 ] ; then
 	tar xf $MOD_curl_local_tarball \
 		&& (set -e && cd $MOD_curl_unpacked && \
 		GLOBAL_CONF="$GLOBAL_CONF --without-ssl --with-darwinssl" basic_buildonly curl \
