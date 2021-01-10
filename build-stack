@@ -1533,6 +1533,12 @@ patch -p1 << EOF
    const int ret = posix_memalign(&ptr, alignment, size);
    return ret ? NULL : ptr;
 EOF
+
+if test -n "$OSX" -a $OSX_VERSION -le 14; then
+	# Apple LLVM version 6.1.0 is too old for serd's clang features
+	sed -i.bak 's/__clang__/__crap__/' include/serd/serd.h
+fi
+
 waf_buildonly serd --no-coverage
 ) || die
 
