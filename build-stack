@@ -926,6 +926,7 @@ else
  }
 +#pragma GCC diagnostic pop
 EOF
+	GLOBAL_CONF="$GLOBAL_CONF --disable-compile-warnings" \
     basic_buildonly glib
 	) || die
 fi
@@ -1288,7 +1289,7 @@ else
 	cd nss
 	sed -i.bak "s%DSO_LDOPTS\t\t= %DSO_LDOPTS\t\t= -L$PREFIX/lib/ %" coreconf/Linux.mk
 	MAKEFLAGS=-j1 XCFLAGS="-I${PREFIX}/include/" \
-		make nss_build_all BUILD_OPT=1 $NSS64 NSDISTMODE=copy
+		make nss_build_all BUILD_OPT=1 $NSS64 NSDISTMODE=copy NSS_ENABLE_WERROR=0
 	cp -L ../dist/*.OBJ/lib/*.so $PREFIX/lib/
 	cp -L ../dist/*.OBJ/lib/*.a $PREFIX/lib/
 	cp -r ../dist/*.OBJ/include $PREFIX/include/nss3
