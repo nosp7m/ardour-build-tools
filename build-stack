@@ -1152,6 +1152,9 @@ tar xf $MOD_gtk_local_tarball && (
 .
 wq
 EOF
+  if [ "$OSX_TARGET" == "mojave" -o "$OSX_TARGET" == "catalina" -o "$OSX_TARGET" == "bigsur" ]; then
+    patch -p1 < $this_script_dir/current-gtk-patches/gdk-quartz-expose.diff
+  fi
   sed -i.bak 's/ demos / /g' Makefile
   make && make install
 ) || die "GTK build failed"
