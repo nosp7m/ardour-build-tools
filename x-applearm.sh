@@ -411,7 +411,6 @@ ed gtk/gtkclipboard-quartz.c << EOF
 .
 wq
 EOF
-patch -p1 < $this_script_dir/current-gtk-patches/gdk-quartz-expose.diff
 sed -i.bak 's/ demos / /g' Makefile
 
 make $MAKEFLAGS
