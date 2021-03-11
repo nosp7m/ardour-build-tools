@@ -651,7 +651,7 @@ rm ${SRCCACHE}.lock
 
 if [ x$patch != x ] ; then
 
-    cd gtk+
+    cd $MOD_gtk_unpacked
     echo "Testing ($unpatch) patches ... "
 
     if [ x$OSX != x ] ; then
@@ -664,6 +664,7 @@ if [ x$patch != x ] ; then
     fi
 
     for patch in $patches ; do
+	echo "	testing $p ..."
         if patch $unpatch --dry-run -p1 < "$patch" ; then
             :
         else
