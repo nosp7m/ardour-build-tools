@@ -655,7 +655,10 @@ if [ x$patch != x ] ; then
     echo "Testing ($unpatch) patches ... "
 
     if [ x$OSX != x ] ; then
+	# first general patches
         patches=`ls $this_script_dir/current-gtk-patches/*.patch`
+	# now an ordered list of patches that redesign the GDK/Quartz drawing implementation
+        patches="$patches `ls $this_script_dir/current-gtk-patches/gdk-quartz-drawing/*.patch`"
     else
         patches="$this_script_dir/current-gtk-patches/gtkrelocation.patch"
     fi
