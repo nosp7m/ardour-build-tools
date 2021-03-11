@@ -1157,6 +1157,9 @@ tar xf $MOD_gtk_local_tarball && (
 .
 wq
 EOF
+	if [ x$OSX != x -a "$OSX_TARGET" != "ppc" ] ; then
+		patch -p1 < $this_script_dir/current-gtk-patches/gdk-draw-combined.diff
+	fi
   sed -i.bak 's/ demos / /g' Makefile
   make && make install
 ) || die "GTK build failed"
