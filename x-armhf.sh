@@ -990,6 +990,17 @@ for lib in $APPLIB/*.so.[0-9]*.[0-9.]*; do
 done
 mv $APPLIB/libz.so.* $APPLIB/libz.so
 
+# Remove ABI suffix, symlink *.so.
+# This fixes plugins that dynamically open libs.
+# e.g. JUCE option to lazily loading libcurl.so
+(
+cd $APPLIB/
+for lib in *.so.[0-9]*; do
+  link=$(echo $lib | sed 's/\.[0-9]*$//')
+  ln -s $lib $link;
+done
+)
+
 ################################################################################
 # remove "ardourN" subdirs
 mv ${BUNDLEDIR}/lib/ ${BUNDLEDIR}/x-lib/
