@@ -985,17 +985,18 @@ fi
 
 ################################################################################
 # remove ABI suffix a-la ldconfig/ldd
-for lib in $APPLIB/*.so.[0-9]*.[0-9.]*; do
+find $APPLIB/ -name "*.so" -type l -print0 | xargs -0 rm
+
+for lib in $APPLIB/*.so.[0-9]*.[0-9.]* $APPLIB/*/*.so.[0-9]*.[0-9.]*; do
 	mv $lib `echo $lib | sed 's/\.so\.\([0-9]*\).*$/.so.\1/'`
 done
-mv $APPLIB/libz.so.* $APPLIB/libz.so
 
 # Remove ABI suffix, symlink *.so.
 # This fixes plugins that dynamically open libs.
 # e.g. JUCE option to lazily loading libcurl.so
 (
 cd $APPLIB/
-for lib in *.so.[0-9]*; do
+for lib in *.so.[0-9]* */*.so.[0-9]*; do
   link=$(echo $lib | sed 's/\.[0-9]*$//')
   ln -s $lib $link;
 done
