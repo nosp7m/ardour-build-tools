@@ -659,12 +659,11 @@ EOF
 
 src libwebsockets-4.3.0-13 tar.gz http://ardour.org/files/deps/libwebsockets-4.3.0-13.tar.gz
 rm -rf build/
-sed -i.bak 's%-Werror%%' CMakeLists.txt
 mkdir build && cd build
-cmake -DLWS_WITH_SSL=off -DLWS_WITH_GLIB=YES \
+cmake -DLWS_WITH_SSL=OFF -DLWS_WITH_GLIB=ON \
+	-DLWS_WITHOUT_TEST_SERVER=ON -DLWS_WITHOUT_TESTAPPS=ON -DDISABLE_WERROR=ON -DLWS_WITH_EVLIB_PLUGINS=OFF \
 	-DCMAKE_C_FLAGS="-isystem ${PREFIX}/include ${STACKCFLAGS}" \
 	-DCMAKE_C_COMPILER=`which ${XPREFIX}-gcc` \
-	-DLWS_WITHOUT_TEST_SERVER=on -DLWS_WITHOUT_TESTAPPS=on -DLWS_WITH_PLUGINS_BUILTIN=on \
 	-DCMAKE_INSTALL_PREFIX=$PREFIX -DCMAKE_BUILD_TYPE=Release \
 	..
 make $MAKEFLAGS && make install

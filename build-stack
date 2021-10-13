@@ -1582,16 +1582,15 @@ waf_buildonly suil
 tar xf $MOD_libwebsockets_local_tarball && (
 	set -e
 	cd $MOD_libwebsockets_unpacked
-	sed -i.bak 's%-Werror%%' CMakeLists.txt
 	rm -rf build
 	mkdir build
 	cd build
 	if [ "$OSX_TARGET" == "ppc" ]; then
 		export CC=gcc-4.2
 	fi
-	cmake -DLWS_WITH_SSL=off -DLWS_WITH_GLIB=YES \
+	cmake -DLWS_WITH_SSL=OFF -DLWS_WITH_GLIB=ON \
+	-DLWS_WITHOUT_TEST_SERVER=ON -DLWS_WITHOUT_TESTAPPS=ON -DDISABLE_WERROR=ON -DLWS_WITH_EVLIB_PLUGINS=OFF \
 	-DCMAKE_C_FLAGS="$GLOBAL_CFLAGS -isystem $PREFIX/include" -DCMAKE_SHARED_LINKER_FLAGS="$GLOBAL_LDFLAGS"  \
-	-DLWS_WITHOUT_TEST_SERVER=on -DLWS_WITHOUT_TESTAPPS=on -DLWS_WITH_PLUGINS_BUILTIN=on \
 	-DCMAKE_INSTALL_PREFIX=$PREFIX -DCMAKE_BUILD_TYPE=Release \
 	..
 	make
