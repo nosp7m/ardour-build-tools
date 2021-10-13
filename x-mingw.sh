@@ -648,41 +648,41 @@ rm -rf build/
 mkdir build && cd build
 cmake -DLWS_WITH_SSL=OFF -DLWS_WITH_EXTERNAL_POLL=ON \
 	-DLWS_WITHOUT_TEST_SERVER=ON -DLWS_WITHOUT_TESTAPPS=ON -DDISABLE_WERROR=ON -DLWS_WITH_EVLIB_PLUGINS=OFF \
-	-DCMAKE_SYSTEM_NAME=Windows -DCMAKE_C_COMPILER=`which ${XPREFIX}-gcc` -DCMAKE_RC_COMPILER=`which ${XPREFIX}-windres` \
+	-DCMAKE_SYSTEM_NAME=Windows -DCMAKE_C_COMPILER=`which ${XPREFIX}-gcc` -DCMAKE_CXX_COMPILER=`which ${XPREFIX}-g++` -DCMAKE_RC_COMPILER=`which ${XPREFIX}-windres` \
 	-DCMAKE_C_FLAGS="-isystem ${PREFIX}/include ${STACKCFLAGS} -mstackrealign" \
 	-DCMAKE_INSTALL_PREFIX=$PREFIX -DCMAKE_BUILD_TYPE=Release \
 	..
 make $MAKEFLAGS && make install
 
-## libwebsockets CMakeLists.txt only generates this for Unix systems
-
-cat > $PREFIX/lib/pkgconfig/libwebsockets.pc << EOF
-prefix=/home/ardour/win-stack-w64
-exec_prefix=\${prefix}
-libdir=\${exec_prefix}/lib
-includedir=\${prefix}/include
-
-Name: libwebsockets
-Description: Websockets server and client library
-Version: 3.0.99
-
-Libs: -L\${libdir} -lwebsockets
-Cflags: -I\${includedir}
-EOF
-
-cat > $PREFIX/lib/pkgconfig/libwebsockets_static.pc << EOF
-prefix=/home/ardour/win-stack-w64
-exec_prefix=\${prefix}
-libdir=\${exec_prefix}/lib
-includedir=\${prefix}/include
-
-Name: libwebsockets_static
-Description: Websockets server and client static library
-Version: 3.0.99
-
-Libs: -L\${libdir} -lwebsockets_static
-Libs.private:
-Cflags: -I\${includedir}"
+# FIX for mingw/poll
+patch $PREFIX/include/libwebsockets.h << EOF
+--- libwebsockets.h	2021-10-13 16:32:08.271873281 +0200
++++ libwebsockets.h	2021-10-13 16:31:47.012704554 +0200
+@@ -386,11 +386,20 @@
+ typedef HANDLE lws_filefd_type;
+ #endif
+ 
++struct lws_pollfd
++{
++        int fd;                     /* File descriptor to poll.  */
++        short int events;           /* Types of events poller cares about.  */
++        short int revents;          /* Types of events that actually occurred.  */
++};
+ 
+-#define lws_pollfd pollfd
+-#define LWS_POLLHUP	(POLLHUP)
+-#define LWS_POLLIN	(POLLRDNORM | POLLRDBAND)
+-#define LWS_POLLOUT	(POLLWRNORM)
++#define LWS_POLLHUP (FD_CLOSE)
++#define LWS_POLLIN (FD_READ | FD_ACCEPT)
++#define LWS_POLLOUT (FD_WRITE)
++
++#if !defined(pid_t)
++#define pid_t int
++#endif
+ 
+ #else
+ 
 EOF
 
 ################################################################################
