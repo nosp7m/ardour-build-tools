@@ -646,7 +646,7 @@ EOF
 src libwebsockets-4.3.0-13 tar.gz http://ardour.org/files/deps/libwebsockets-4.3.0-13.tar.gz
 rm -rf build/
 mkdir build && cd build
-cmake -DLWS_WITH_SSL=OFF -DLWS_WITH_EXTERNAL_POLL=OFF -DMINGW=ON \
+cmake -DLWS_WITH_SSL=OFF -DLWS_WITH_EXTERNAL_POLL=ON -DMINGW=ON \
 	-DLWS_WITHOUT_TEST_SERVER=ON -DLWS_WITHOUT_TESTAPPS=ON -DDISABLE_WERROR=ON -DLWS_WITH_EVLIB_PLUGINS=OFF \
 	-DCMAKE_SYSTEM_NAME=Windows -DCMAKE_C_COMPILER=`which ${XPREFIX}-gcc` -DCMAKE_CXX_COMPILER=`which ${XPREFIX}-g++` -DCMAKE_RC_COMPILER=`which ${XPREFIX}-windres` \
 	-DCMAKE_C_FLAGS="-isystem ${PREFIX}/include ${STACKCFLAGS} -mstackrealign" \
