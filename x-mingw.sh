@@ -643,7 +643,7 @@ EOF
 
 ################################################################################
 
-src libwebsockets-4.0.15 tar.gz http://ardour.org/files/deps/libwebsockets-4.0.15.tar.gz
+src libwebsockets-4.3.0-13 tar.gz http://ardour.org/files/deps/libwebsockets-4.3.0-13.tar.gz
 rm -rf build/
 sed -i.bak 's%-Werror%%' CMakeLists.txt
 mkdir build && cd build
