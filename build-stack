@@ -374,7 +374,7 @@ defmod suil suil 0.10.8-g05c2afb http://ardour.org/files/deps/ bz2 suil-0.10.8
 defmod lv2 lv2 1.18.2-g611759d http://ardour.org/files/deps/ bz2 lv2-1.18.2
 defmod curl 7.66.0 https://curl.haxx.se/download/ xz
 defmod taglib 1.9.1 http://taglib.github.io/releases/ gz
-defmod libwebsockets 4.3.0-13 http://ardour.org/files/deps/ gz
+defmod libwebsockets 4.3.0-14 http://ardour.org/files/deps/ gz
 defmod vamp vamp-plugin-sdk 2.8.0 https://code.soundsoftware.ac.uk/attachments/download/2450/ gz
 #defmod vamp vamp-plugin-sdk 2.9.0 https://code.soundsoftware.ac.uk/attachments/download/2588/ gz # vamp 2.9 need c++11
 defmod rubberband 1.8.1 http://code.breakfastquay.com/attachments/download/34/ bz2
