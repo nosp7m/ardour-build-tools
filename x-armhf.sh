@@ -696,9 +696,9 @@ fi
 git clone --reference ${SRCDIR}/ardour.git.reference git://git.ardour.org/ardour/ardour.git $ARDOURSRC || true
 
 if test ! -d ${SRCDIR}/gmsynth.lv2.git.reference; then
-	git clone --mirror git://github.com/x42/gmsynth.lv2.git ${SRCDIR}/gmsynth.lv2.git.reference
+	git clone --mirror http://github.com/x42/gmsynth.lv2.git ${SRCDIR}/gmsynth.lv2.git.reference
 fi
-git clone --reference ${SRCDIR}/gmsynth.lv2.git.reference git://github.com/x42/gmsynth.lv2.git ${GMSYNTHSRC} || true
+git clone --reference ${SRCDIR}/gmsynth.lv2.git.reference http://github.com/x42/gmsynth.lv2.git ${GMSYNTHSRC} || true
 
 if test -n "$MIXBUS"; then
 	MIXBUSSRC=${BUILDROOT}/mixbus
