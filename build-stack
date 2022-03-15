@@ -757,7 +757,7 @@ fi
 
 basic_builder expat
 
-if [ "$OSX_TARGET" == "catalina" -o "$OSX_TARGET" == "bigsur" ]; then
+if [ "$OSX_TARGET" == "mojave" -o "$OSX_TARGET" == "catalina" -o "$OSX_TARGET" == "bigsur" ]; then
 tar xf $MOD_cmake3_local_tarball && (cd $MOD_cmake3_unpacked && ./bootstrap $GLOBAL_PREFIX; make; make install) || die "cmake build failed"
 else
 tar xf $MOD_cmake_local_tarball && (cd $MOD_cmake_unpacked && ./bootstrap $GLOBAL_PREFIX; make; make install) || die "cmake build failed"
