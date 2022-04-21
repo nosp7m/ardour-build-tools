@@ -643,7 +643,7 @@ if ! test -d ${SRCCACHE}/jack_headers.git.reference; then
 fi
 
 if test -z "$OSX" -a ! -d ${SRCCACHE}/ardour.git.reference; then
-	git clone --mirror https://git.ardour.org/ardour/ardour.git ${SRCCACHE}/ardour.git.reference
+	git clone --mirror git://git.ardour.org/ardour/ardour.git ${SRCCACHE}/ardour.git.reference
 fi
 
 trap - EXIT

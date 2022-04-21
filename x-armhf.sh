@@ -691,9 +691,9 @@ mkdir -p $ARDOURSRC
 
 # create a git cache to speed up future clones
 if test ! -d ${SRCDIR}/ardour.git.reference; then
-	git clone --mirror https://git.ardour.org/ardour/ardour.git ${SRCDIR}/ardour.git.reference
+	git clone --mirror git://git.ardour.org/ardour/ardour.git ${SRCDIR}/ardour.git.reference
 fi
-git clone --reference ${SRCDIR}/ardour.git.reference https://git.ardour.org/ardour/ardour.git $ARDOURSRC || true
+git clone --reference ${SRCDIR}/ardour.git.reference git://git.ardour.org/ardour/ardour.git $ARDOURSRC || true
 
 if test ! -d ${SRCDIR}/gmsynth.lv2.git.reference; then
 	git clone --mirror http://github.com/x42/gmsynth.lv2.git ${SRCDIR}/gmsynth.lv2.git.reference
@@ -702,7 +702,7 @@ git clone --reference ${SRCDIR}/gmsynth.lv2.git.reference http://github.com/x42/
 
 if test -n "$MIXBUS"; then
 	MIXBUSSRC=${BUILDROOT}/mixbus
-	git clone https://git.ardour.org/harrison/mixbus.git ${BUILDROOT}/mixbus || true
+	git clone git://git.ardour.org/harrison/mixbus.git ${BUILDROOT}/mixbus || true
 	cd ${MIXBUSSRC}
 	if test -z "$NOGITPULL"; then
 		git reset --hard
