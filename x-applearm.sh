@@ -269,6 +269,7 @@ ed Makefile.in << EOF
 %s/ examples regtest tests programs//
 wq
 EOF
+CFLAGS=" -Wno-error=implicit-function-declaration" \
 LDFLAGS="-lFLAC -lvorbis -logg" \
 autoconfbuild
 ed $PREFIX/lib/pkgconfig/sndfile.pc << EOF
