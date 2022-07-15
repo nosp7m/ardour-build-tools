@@ -46,6 +46,7 @@ def configure(conf):
     conf.check_cfg (package='samplerate', uselib_store='SAMPLERATE', args=['--cflags', '--libs'], mandatory=True)
     conf.check_cfg (package='vamp-sdk', uselib_store='Vamp', args=['--cflags', '--libs'], mandatory=True)
 
+    conf.env.append_value('CXXFLAGS', '-std=c++11')
     conf.env.append_value('CXXFLAGS', '-DHAVE_FFTW3')
     conf.env.append_value('CXXFLAGS', '-DHAVE_SNDFILE')
     conf.env.append_value('CXXFLAGS', '-DHAVE_LIBSAMPLERATE')
@@ -56,7 +57,9 @@ def configure(conf):
     conf.env.append_value('CXXFLAGS', '-DNO_THREAD_CHECKS')
 
     if PLATFORM.uname ()[0].lower() == 'darwin' :
+        conf.env.append_value('CXXFLAGS', '-DLACK_SINCOS')
         conf.env.append_value('CXXFLAGS', '-DHAVE_VDSP')
+        conf.env.append_value('LINKFLAGS', ['-framework', 'Accelerate'])
 
     #conf.env.append_value('CXXFLAGS', '-DPROCESS_SAMPLE_TYPE=float')
     #conf.env.append_value('CXXFLAGS', '-DHAVE_POSIX_MEMALIGN');
