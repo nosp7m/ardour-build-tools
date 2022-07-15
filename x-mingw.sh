@@ -51,6 +51,8 @@
 : ${ROOT=/home/ardour} # everything else happens below here :)
                        # src, build and stack-install
 
+pushd "`/usr/bin/dirname \"$0\"`" > /dev/null; this_script_dir="`pwd`"; popd > /dev/null
+
 ###############################################################################
 
 if [ "$(id -u)" != "0" -a -z "$SUDO" ]; then
@@ -615,7 +617,10 @@ wq
 EOF
 
 src rubberband-3.0.0 tar.bz2 https://breakfastquay.com/files/releases/rubberband-3.0.0.tar.bz2
-mesonbuild
+cp $this_script_dir/waf ./waf
+cp $this_script_dir/rb-wscript ./wscript
+wafbuild
+
 ed $PREFIX/lib/pkgconfig/rubberband.pc << EOF
 %s/ -lrubberband/ -lrubberband -lfftw3/
 wq
