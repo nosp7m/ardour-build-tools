@@ -626,7 +626,7 @@ ed $PREFIX/lib/pkgconfig/rubberband.pc << EOF
 wq
 EOF
 # fixup x-compile install
-mv $PREFIX/bin/rubberband-2.dll $PREFIX/lib/librubberband.dll
+cp $PREFIX/bin/rubberband-2.dll $PREFIX/lib/librubberband.dll
 mv $PREFIX/bin/librubberband.dll.a  $PREFIX/lib/
 
 src mingw-libgnurx-2.5.1 tar.gz http://sourceforge.net/projects/mingw/files/Other/UserContributed/regex/mingw-regex-2.5.1/mingw-libgnurx-2.5.1-src.tar.gz

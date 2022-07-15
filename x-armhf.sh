@@ -633,6 +633,13 @@ EOF
 MAKEFLAGS="sdk ${CONCURRENCY}" autoconfbuild
 
 src rubberband-3.0.0 tar.bz2 https://breakfastquay.com/files/releases/rubberband-3.0.0.tar.bz2
+ed src/common/Allocators.h << EOF
+/#include "VectorOps.h"
+.i
+#include <stddef.h>
+.
+wq
+EOF
 cp $this_script_dir/waf ./waf
 cp $this_script_dir/rb-wscript ./wscript
 wafbuild
