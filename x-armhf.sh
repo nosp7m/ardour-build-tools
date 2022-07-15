@@ -632,12 +632,10 @@ wq
 EOF
 MAKEFLAGS="sdk ${CONCURRENCY}" autoconfbuild
 
-src rubberband-1.8.1 tar.bz2 http://code.breakfastquay.com/attachments/download/34/rubberband-1.8.1.tar.bz2
-ed Makefile.in << EOF
-%s/= ar/= ${XPREFIX}-ar/
-wq
-EOF
-autoconfbuild
+src rubberband-3.0.0 tar.bz2 https://breakfastquay.com/files/releases/rubberband-3.0.0.tar.bz2
+cp $this_script_dir/waf ./waf
+cp $this_script_dir/rb-wscript ./wscript
+wafbuild
 ed $PREFIX/lib/pkgconfig/rubberband.pc << EOF
 %s/ -lrubberband/ -lrubberband -lfftw3/
 wq

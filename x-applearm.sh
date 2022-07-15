@@ -536,7 +536,7 @@ cp $this_script_dir/waf ./waf
 cp $this_script_dir/vamp-wscript ./wscript
 wafbuild
 
-src rubberband-1.8.1 tar.bz2 http://code.breakfastquay.com/attachments/download/34/rubberband-1.8.1.tar.bz2
+src rubberband-3.0.0 tar.bz2 https://breakfastquay.com/files/releases/rubberband-3.0.0.tar.bz2
 cp $this_script_dir/waf ./waf
 cp $this_script_dir/rb-wscript ./wscript
 wafbuild

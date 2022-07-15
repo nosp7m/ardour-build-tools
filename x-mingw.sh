@@ -614,13 +614,8 @@ ed $PREFIX/lib/pkgconfig/vamp-hostsdk.pc << EOF
 wq
 EOF
 
-src rubberband-1.8.1 tar.bz2 http://code.breakfastquay.com/attachments/download/34/rubberband-1.8.1.tar.bz2
-ed Makefile.in << EOF
-%s/= ar/= ${XPREFIX}-ar/
-%s|bin/rubberband$|bin/rubberband.exe|
-wq
-EOF
-autoconfbuild
+src rubberband-3.0.0 tar.bz2 https://breakfastquay.com/files/releases/rubberband-3.0.0.tar.bz2
+mesonbuild
 ed $PREFIX/lib/pkgconfig/rubberband.pc << EOF
 %s/ -lrubberband/ -lrubberband -lfftw3/
 wq
