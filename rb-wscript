@@ -42,12 +42,11 @@ def configure(conf):
     conf.load('compiler_cxx')
     conf.check_cfg (package='fftw3', uselib_store='FFTW3', args=['--cflags', '--libs'], mandatory=True)
     conf.check_cfg (package='fftw3f', uselib_store='FFTW3F',  args=['--cflags', '--libs'], mandatory=True)
-    conf.check_cfg (package='sndfile', uselib_store='SNDFILE', args=['--cflags', '--libs'], mandatory=True)
     conf.check_cfg (package='samplerate', uselib_store='SAMPLERATE', args=['--cflags', '--libs'], mandatory=True)
-    conf.check_cfg (package='vamp-sdk', uselib_store='Vamp', args=['--cflags', '--libs'], mandatory=True)
+
+    conf.env.append_value('CXXFLAGS', ['-ffast-math', '-O3', '-ftree-vectorize']);
 
     conf.env.append_value('CXXFLAGS', '-DHAVE_FFTW3')
-    conf.env.append_value('CXXFLAGS', '-DHAVE_SNDFILE')
     conf.env.append_value('CXXFLAGS', '-DHAVE_LIBSAMPLERATE')
     conf.env.append_value('CXXFLAGS', '-DUSE_PTHREADS')
 
@@ -56,6 +55,7 @@ def configure(conf):
     conf.env.append_value('CXXFLAGS', '-DNO_THREAD_CHECKS')
 
     if PLATFORM.uname ()[0].lower() == 'darwin' :
+        conf.env.append_value('CXXFLAGS', '-DHAVE_POSIX_MEMALIGN');
         conf.env.append_value('CXXFLAGS', '-DLACK_SINCOS')
         conf.env.append_value('CXXFLAGS', '-DHAVE_VDSP')
         conf.env.append_value('LINKFLAGS', ['-framework', 'Accelerate'])
@@ -64,7 +64,6 @@ def configure(conf):
         conf.env.append_value('CXXFLAGS', '-std=gnu++11')
 
     #conf.env.append_value('CXXFLAGS', '-DPROCESS_SAMPLE_TYPE=float')
-    #conf.env.append_value('CXXFLAGS', '-DHAVE_POSIX_MEMALIGN');
 
 
 def build(bld):
