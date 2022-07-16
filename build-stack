@@ -1608,11 +1608,9 @@ tar xf $MOD_vamp_local_tarball && (\
   ) || die vamp build failed
 fi
 
-# Rubberband requires the LADSPA header to be available
-cp $this_script_dir/ladspa.h $PREFIX/include || die "cannot copy ladspa header for rubberband build"
-
 if ! built rubberband ; then
-tar xf $MOD_rubberband_local_tarball && (\
+tar xf $MOD_rubberband_local_tarball && (
+	set -e
 	cd $MOD_rubberband_unpacked
 	ed src/common/Allocators.h << EOF
 /#include "VectorOps.h"
@@ -1623,10 +1621,11 @@ wq
 EOF
 	cp $this_script_dir/waf ./waf
 	cp $this_script_dir/rb-wscript ./wscript
-	CXXFLAGS="$GLOBAL_CXXFLAGS" CFLAGS="$GLOBAL_CFLAGS" LINKFLAGS="$GLOBAL_LDFLAGS" ./waf configure --prefix=$PREFIX && ./waf build && ./waf install \
+	CXXFLAGS="$GLOBAL_CXXFLAGS" CFLAGS="$GLOBAL_CFLAGS" LINKFLAGS="$GLOBAL_LDFLAGS" ./waf configure --prefix=$PREFIX
+	./waf build
+	./waf install
 	) || die rubberband build failed
 fi
-rm -f $PREFIX/include/ladspa.h
 
 if [ x$OSX != x ] ; then
 basic_builder cppunit
