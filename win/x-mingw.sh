@@ -460,10 +460,10 @@ unset COMMONPROGRAMFILES
 src curl-7.66.0 tar.bz2 http://curl.haxx.se/download/curl-7.66.0.tar.bz2
 autoconfbuild --with-winssl
 
-src libsigc++-2.10.2 tar.xz http://ftp.gnome.org/pub/GNOME/sources/libsigc++/2.10/libsigc++-2.10.2.tar.xz
+src libsigc++-2.4.1 tar.xz http://ftp.gnome.org/pub/GNOME/sources/libsigc++/2.4/libsigc++-2.4.1.tar.xz
 autoconfbuild
 
-src glibmm-2.46.4 tar.xz https://download.gnome.org/sources/glibmm/2.46/glibmm-2.46.4.tar.xz
+src glibmm-2.44.0 tar.xz https://download.gnome.org/sources/glibmm/2.44/glibmm-2.44.0.tar.xz
 autoconfbuild
 
 src cairomm-1.11.2 tar.gz http://cairographics.org/releases/cairomm-1.11.2.tar.gz
