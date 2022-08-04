@@ -350,7 +350,7 @@ apt-get -y install python gettext libglib2.0-dev # /usr/bin/msgfmt , genmarshall
 #NB. we could apt-get install wine instead and run the exe files in $PREFIX/bin
 ################################################################################
 
-src glib-2.42.0 tar.xz  http://ftp.gnome.org/pub/gnome/sources/glib/2.42/glib-2.42.0.tar.xz
+src glib-2.64.1 tar.xz http://ftp.gnome.org/pub/gnome/sources/glib/2.64/glib-2.64.1.tar.xz
 ed glib/valgrind.h << EOF
 /#include <stdarg.h>
 .i
@@ -470,7 +470,7 @@ autoconfbuild --with-winssl
 src libsigc++-2.4.1 tar.xz http://ftp.gnome.org/pub/GNOME/sources/libsigc++/2.4/libsigc++-2.4.1.tar.xz
 autoconfbuild
 
-src glibmm-2.42.0 tar.xz http://ftp.gnome.org/pub/GNOME/sources/glibmm/2.42/glibmm-2.42.0.tar.xz
+src glibmm-2.62.0 tar.xz http://ftp.gnome.org/pub/GNOME/sources/glibmm/2.62/glibmm-2.62.0.tar.xz
 autoconfbuild
 
 src cairomm-1.11.2 tar.gz http://cairographics.org/releases/cairomm-1.11.2.tar.gz
