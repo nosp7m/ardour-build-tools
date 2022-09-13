@@ -223,7 +223,7 @@ src termcap-1.3.1 tar.gz http://ftpmirror.gnu.org/termcap/termcap-1.3.1.tar.gz
 MAKEFLAGS="CFLAGS=-fPIC CC=${XPREFIX}-gcc AR=${XPREFIX}-ar RANLIB=${XPREFIX}-ranlib" autoconfconf
 make install CC=${XPREFIX}-gcc AR=${XPREFIX}-ar RANLIB=${XPREFIX}-ranlib
 
-src readline-6.3 tar.gz http://ftpmirror.gnu.org/readline/readline-6.3.tar.gz
+src readline-8.1 tar.gz http://ftpmirror.gnu.org/readline/readline-8.1.tar.gz
 MAKEFLAGS="SHLIB_LIBS=-ltermcap" \
 bash_cv_wcwidth_broken=yes \
 autoconfbuild
@@ -272,27 +272,27 @@ EOF
 AUTOMAKE_FLAGS="--gnu --add-missing --copy -f" ./autogen.sh --host=${XPREFIX} --build=x86_64-linux
 autoconfbuild
 
-src expat-2.2.9 tar.xz https://github.com/libexpat/libexpat/releases/download/R_2_2_9/expat-2.2.9.tar.xz
+src expat-2.4.8 tar.xz https://downloads.sourceforge.net/project/expat/expat/2.4.8/expat-2.4.8.tar.xz
 autoconfbuild
 
 src libiconv-1.16 tar.gz https://ftp.gnu.org/pub/gnu/libiconv/libiconv-1.16.tar.gz
 gl_cv_cc_visibility=no \
 autoconfbuild --with-included-gettext --with-libiconv-prefix=$PREFIX
 
-src libxml2-2.9.2 tar.gz ftp://xmlsoft.org/libxslt/libxml2-2.9.2.tar.gz
+src libxml2-2.9.12 tar.gz http://xmlsoft.org/download/libxml2-2.9.12.tar.gz
 CFLAGS=" -O0" CXXFLAGS=" -O0" \
 autoconfbuild --with-threads=no --with-zlib=$PREFIX --without-python
 
-src gettext-0.19.3 tar.gz http://ftp.gnu.org/pub/gnu/gettext/gettext-0.19.3.tar.gz
+src gettext-0.21 tar.gz http://ftp.gnu.org/pub/gnu/gettext/gettext-0.21.tar.gz
 autoconfbuild
 
-src libxslt-1.1.33 tar.gz http://xmlsoft.org/sources/libxslt-1.1.33.tar.gz
+src libxslt-1.1.34 tar.gz http://xmlsoft.org/download//libxslt-1.1.34.tar.gz
 autoconfbuild --without-python --with-libxml-prefix=$PREFIX
 
 src libpng-1.6.37 tar.xz https://downloads.sourceforge.net/project/libpng/libpng16/1.6.37/libpng-1.6.37.tar.xz
 autoconfbuild
 
-src freetype-2.9 tar.gz http://download.savannah.gnu.org/releases/freetype/freetype-2.9.tar.gz
+src freetype-2.9 tar.gz https://downloads.sourceforge.net/project/freetype/freetype2/2.9/freetype-2.9.tar.gz
 autoconfbuild -with-harfbuzz=no
 
 src util-linux-2.34 tar.xz https://mirrors.edge.kernel.org/pub/linux/utils/util-linux/v2.34/util-linux-2.34.tar.xz
@@ -319,7 +319,7 @@ EOF
 autoreconf
 autoconfbuild
 
-src cairo-1.14.10 tar.xz http://cairographics.org/releases/cairo-1.14.10.tar.xz
+src cairo-1.16.0 tar.xz http://cairographics.org/releases/cairo-1.16.0.tar.xz
 ed Makefile.in << EOF
 %s/ test perf//
 wq
@@ -328,10 +328,10 @@ ax_cv_c_float_words_bigendian=no \
 autoconfbuild --disable-gtk-doc-html --enable-gobject=no --disable-valgrind \
 	--enable-interpreter=no --enable-script=no
 
-src libffi-3.2.1 tar.gz ftp://sourceware.org/pub/libffi/libffi-3.2.1.tar.gz
+src libffi-3.4.2 tar.gz https://github.com/libffi/libffi/releases/download/v3.4.2//libffi-3.4.2.tar.gz
 autoconfbuild
 
-src gettext-0.19.3 tar.gz http://ftpmirror.gnu.org/gettext/gettext-0.19.3.tar.gz
+src gettext-0.21 tar.gz http://ftp.gnu.org/pub/gnu/gettext/gettext-0.21.tar.gz
 CFLAGS=" -O2" CXXFLAGS=" -O2" \
 autoconfbuild
 
@@ -406,6 +406,7 @@ EOF
 else
 
 src gtk+-2.24.25 tar.xz http://ftp.gnome.org/pub/gnome/sources/gtk+/2.24/gtk+-2.24.25.tar.xz
+patch -p1 < $this_script_dir/misc-patches/gtk-colorwheel-surface.patch
 # cross-compiling demos does not work
 ed Makefile.in << EOF
 %s/demos / /
@@ -643,6 +644,7 @@ EOF
 cp $this_script_dir/waf ./waf
 cp $this_script_dir/rb-wscript ./wscript
 wafbuild
+
 ed $PREFIX/lib/pkgconfig/rubberband.pc << EOF
 %s/ -lrubberband/ -lrubberband -lfftw3/
 wq

@@ -120,7 +120,7 @@ src automake-1.14.1 tar.gz http://ftp.gnu.org/gnu/automake/automake-1.14.1.tar.g
 PREFIX="${BLDDEP}" nativebuild
 hash automake
 
-src libtool-2.4.2 tar.gz http://ftp.gnu.org/gnu/libtool/libtool-2.4.2.tar.gz
+src libtool-2.4.7 tar.gz http://ftp.gnu.org/gnu/libtool/libtool-2.4.7.tar.gz
 PREFIX="${BLDDEP}" nativebuild
 hash libtoolize
 
@@ -131,7 +131,7 @@ hash make
 src libiconv-1.16 tar.gz https://ftp.gnu.org/pub/gnu/libiconv/libiconv-1.16.tar.gz
 PREFIX="${BLDDEP}" nativebuild --with-included-gettext --with-libiconv-prefix=${BLDDEP}
 
-src libffi-3.2.1 tar.gz ftp://sourceware.org/pub/libffi/libffi-3.2.1.tar.gz
+src libffi-3.4.2 tar.gz https://github.com/libffi/libffi/releases/download/v3.4.2//libffi-3.4.2.tar.gz
 PREFIX="${BLDDEP}" nativebuild
 
 src gettext-0.21 tar.gz http://ftp.gnu.org/pub/gnu/gettext/gettext-0.21.tar.gz
@@ -142,7 +142,7 @@ LIBFFI_CFLAGS="-I${BLDDEP}/lib/libffi-3.2.1/include" \
 LIBFFI_LIBS="-L${BLDDEP}/lib -lffi" \
 PREFIX="${BLDDEP}" nativebuild --with-pcre=internal --disable-silent-rules --with-libiconv=yes
 
-src pkg-config-0.28 tar.gz http://pkgconfig.freedesktop.org/releases/pkg-config-0.28.tar.gz
+src pkg-config-0.29.2 tar.gz http://pkgconfig.freedesktop.org/releases/pkg-config-0.29.2.tar.gz
 CPPFLAGS="-I${BLDDEP}/include" LDFLAGS="-headerpad_max_install_names -L${BLDDEP}/lib" \
 GLIB_CFLAGS="-I${BLDDEP}/include/glib-2.0 -I${BLDDEP}/lib/glib-2.0/include" GLIB_LIBS="-L${BUILDD}/lib -lglib-2.0 -lintl" \
 ./configure --prefix=$PREFIX
@@ -167,12 +167,12 @@ mkdir -p $BLDDEP/lib/python${PYVERS}/site-packages/
 src intltool-0.50.2 tar.gz http://launchpad.net/intltool/trunk/0.50.2/+download/intltool-0.50.2.tar.gz
 PREFIX="${BLDDEP}" nativebuild
 
-src libxml2-2.9.2 tar.gz ftp://xmlsoft.org/libxslt/libxml2-2.9.2.tar.gz
+src libxml2-2.9.12 tar.gz http://xmlsoft.org/download/libxml2-2.9.12.tar.gz
 PYTHONPATH=$BLDDEP/lib/python${PYVERS}/site-packages/ \
 PREFIX="${BLDDEP}" CFLAGS=" -O0" CXXFLAGS=" -O0" \
 nativebuild --with-threads=no --with-python --with-python-install-dir=$BLDDEP/lib/python${PYVERS}/site-packages/
 
-src libxslt-1.1.33 tar.gz http://xmlsoft.org/sources/libxslt-1.1.33.tar.gz
+src libxslt-1.1.34 tar.gz http://xmlsoft.org/download//libxslt-1.1.34.tar.gz
 PREFIX="${BLDDEP}" nativebuild --without-python --with-libxml-prefix=$BLDDEP
 
 mv $BLDDEP/bin/xsltproc $BLDDEP/bin/xsltproc.bin
@@ -182,7 +182,7 @@ exec xsltproc.bin --nonet "\$@"
 EOF
 chmod a+x $BLDDEP/bin/xsltproc
 
-src itstool-2.0.2 tar.bz2 http://files.itstool.org/itstool/itstool-2.0.2.tar.bz2
+src itstool-2.0.7 tar.bz2 http://files.itstool.org/itstool/itstool-2.0.7.tar.bz2
 PYTHONPATH=$BLDDEP/lib/python${PYVERS}/site-packages/ \
 PREFIX="${BLDDEP}" nativebuild
 
@@ -217,7 +217,7 @@ src xz-5.2.2 tar.bz2 http://tukaani.org/xz/xz-5.2.2.tar.bz2
 autoconfbuild
 
 
-src zlib-1.2.7 tar.gz ftp://ftp.simplesystems.org/pub/libpng/png/src/history/zlib/zlib-1.2.7.tar.gz
+src zlib-1.2.12 tar.gz https://zlib.net/zlib-1.2.12.tar.gz
 ./configure --prefix=$PREFIX --archs="-arch arm64"
 make $MAKEFLAGS
 make install
@@ -233,7 +233,7 @@ EOF
 ac_cv_header_stdc=yes autoconfconf
 make install CFLAGS="-fPIC ${GLOBAL_CFLAGS}" oldincludedir=""
 
-src readline-6.3 tar.gz http://ftpmirror.gnu.org/readline/readline-6.3.tar.gz
+src readline-8.1 tar.gz http://ftpmirror.gnu.org/readline/readline-8.1.tar.gz
 ac_cv_sys_tiocgwinsz_in_termios_h=no ac_cv_header_stdc=yes \
 bash_cv_wcwidth_broken=yes \
 MAKEFLAGS="SHLIB_LIBS=-ltermcap" \
@@ -285,27 +285,27 @@ EOF
 AUTOMAKE_FLAGS="--gnu --add-missing --copy -f" ./autogen.sh --build=x86_64-apple-darwin --host=${XHOST}
 autoconfbuild --disable-fftw --disable-sndfile
 
-src expat-2.2.9 tar.xz https://github.com/libexpat/libexpat/releases/download/R_2_2_9/expat-2.2.9.tar.xz
+src expat-2.4.8 tar.xz https://downloads.sourceforge.net/project/expat/expat/2.4.8/expat-2.4.8.tar.xz
 autoconfbuild
 
 src libiconv-1.16 tar.gz https://ftp.gnu.org/pub/gnu/libiconv/libiconv-1.16.tar.gz
 gl_cv_cc_visibility=no \
 autoconfbuild --with-included-gettext --with-libiconv-prefix=$PREFIX
 
-src libxml2-2.9.2 tar.gz ftp://xmlsoft.org/libxslt/libxml2-2.9.2.tar.gz
+src libxml2-2.9.12 tar.gz http://xmlsoft.org/download/libxml2-2.9.12.tar.gz
 CFLAGS=" -O0" CXXFLAGS=" -O0" \
 autoconfbuild --with-threads=no --with-zlib=$PREFIX --without-python
 
 src gettext-0.21 tar.gz http://ftp.gnu.org/pub/gnu/gettext/gettext-0.21.tar.gz
 autoconfbuild --build=arm64 --disable-curses --disable-java --disable-csharp --disable-openmp --without-bzip2 --without-xz
 
-src libxslt-1.1.33 tar.gz http://xmlsoft.org/sources/libxslt-1.1.33.tar.gz
+src libxslt-1.1.34 tar.gz http://xmlsoft.org/download//libxslt-1.1.34.tar.gz
 autoconfbuild --without-python --with-libxml-prefix=$PREFIX
 
 src libpng-1.6.37 tar.xz https://downloads.sourceforge.net/project/libpng/libpng16/1.6.37/libpng-1.6.37.tar.xz
 autoconfbuild
 
-src freetype-2.9 tar.gz http://download.savannah.gnu.org/releases/freetype/freetype-2.9.tar.gz
+src freetype-2.9 tar.gz https://downloads.sourceforge.net/project/freetype/freetype2/2.9/freetype-2.9.tar.gz
 autoconfbuild -with-harfbuzz=no
 
 src uuid-1.6.2 tar.gz http://www.mirrorservice.org/sites/ftp.ossp.org/pkg/lib/uuid/uuid-1.6.2.tar.gz
@@ -331,7 +331,7 @@ autoconfbuild --disable-bsdtar --disable-bsdcat --disable-bsdcpio --without-open
 src pixman-0.38.4 tar.gz https://www.cairographics.org/releases/pixman-0.38.4.tar.gz
 autoconfbuild
 
-src cairo-1.14.10 tar.xz https://cairographics.org/releases/cairo-1.14.10.tar.xz
+src cairo-1.16.0 tar.xz http://cairographics.org/releases/cairo-1.16.0.tar.xz
 patch -p1 < $this_script_dir/misc-patches/cairo-quartz-surface-ref.patch
 ed Makefile.in << EOF
 %s/ test perf//
@@ -341,7 +341,7 @@ ax_cv_c_float_words_bigendian=no \
 autoconfbuild --disable-gtk-doc-html --enable-gobject=no --disable-valgrind \
 	--enable-interpreter=no --enable-script=no
 
-src libffi-3.2.1 tar.gz ftp://sourceware.org/pub/libffi/libffi-3.2.1.tar.gz
+src libffi-3.4.2 tar.gz https://github.com/libffi/libffi/releases/download/v3.4.2//libffi-3.4.2.tar.gz
 autoconfbuild
 
 src gettext-0.21 tar.gz http://ftp.gnu.org/pub/gnu/gettext/gettext-0.21.tar.gz
@@ -400,6 +400,7 @@ src gdk-pixbuf-2.31.1 tar.xz http://ftp.acc.umu.se/pub/GNOME/sources/gdk-pixbuf/
 autoconfbuild --disable-modules --without-gdiplus --with-included-loaders=yes --enable-gio-sniffing=no --enable-introspection=no
 
 src gtk+-2.24.23 tar.bz http://ardour.org/files/deps/gtk+-2.24.23-quartz-ardour6.tar.bz2
+patch -p1 < $this_script_dir/misc-patches/gtk-colorwheel-surface.patch
 aclocal
 autoconf
 automake --add-missing --copy --force-missing

@@ -305,27 +305,27 @@ src termcap-1.3.1 tar.gz http://ftpmirror.gnu.org/termcap/termcap-1.3.1.tar.gz
 autoconfconf
 make install CC=${XPREFIX}-gcc AR=${XPREFIX}-ar RANLIB=${XPREFIX}-ranlib
 
-src readline-8.0-beta2 tar.gz http://ftpmirror.gnu.org/readline/readline-8.0-beta2.tar.gz
+src readline-8.1 tar.gz http://ftpmirror.gnu.org/readline/readline-8.1.tar.gz
 ed rlconf.h << EOF
 %s/#define COLOR_SUPPORT//
 wq
 EOF
 autoconfbuild
 
-src expat-2.1.0 tar.gz http://prdownloads.sourceforge.net/expat/expat-2.1.0.tar.gz
+src expat-2.4.8 tar.xz https://downloads.sourceforge.net/project/expat/expat/2.4.8/expat-2.4.8.tar.xz
 autoconfbuild
 
-src libiconv-1.16 tar.gz http://ftpmirror.gnu.org/libiconv/libiconv-1.16.tar.gz
+src libiconv-1.16 tar.gz https://ftp.gnu.org/pub/gnu/libiconv/libiconv-1.16.tar.gz
 autoconfbuild --with-included-gettext --with-libiconv-prefix=$PREFIX
 
-src libxml2-2.9.2 tar.gz ftp://xmlsoft.org/libxslt/libxml2-2.9.2.tar.gz
+src libxml2-2.9.12 tar.gz http://xmlsoft.org/download/libxml2-2.9.12.tar.gz
 CFLAGS=" -O0" CXXFLAGS=" -O0" \
 autoconfbuild --with-threads=no --with-zlib=$PREFIX --without-python
 
 src libpng-1.6.37 tar.xz https://downloads.sourceforge.net/project/libpng/libpng16/1.6.37/libpng-1.6.37.tar.xz
 autoconfbuild
 
-src freetype-2.9 tar.gz http://download.savannah.gnu.org/releases/freetype/freetype-2.9.tar.gz
+src freetype-2.9 tar.gz https://downloads.sourceforge.net/project/freetype/freetype2/2.9/freetype-2.9.tar.gz
 autoconfbuild -with-harfbuzz=no
 
 src fontconfig-2.13.1 tar.bz2 http://www.freedesktop.org/software/fontconfig/release/fontconfig-2.13.1.tar.bz2
@@ -350,10 +350,10 @@ ax_cv_c_float_words_bigendian=no \
 autoconfbuild --disable-gtk-doc-html --enable-gobject=no --disable-valgrind \
 	--enable-interpreter=no --enable-script=no
 
-src libffi-3.1 tar.gz ftp://sourceware.org/pub/libffi/libffi-3.1.tar.gz
+src libffi-3.4.2 tar.gz https://github.com/libffi/libffi/releases/download/v3.4.2//libffi-3.4.2.tar.gz
 autoconfbuild
 
-src gettext-0.19.3 tar.gz http://ftpmirror.gnu.org/gettext/gettext-0.19.3.tar.gz
+src gettext-0.21 tar.gz http://ftp.gnu.org/pub/gnu/gettext/gettext-0.21.tar.gz
 CFLAGS="-O2 -mstackrealign" CXXFLAGS="-O2 -mstackrealign" \
 	./configure --host=${XPREFIX} --build=${HPREFIX}-linux --prefix=$PREFIX $@
 make $MAKEFLAGS && make install
@@ -383,6 +383,8 @@ autoconfbuild --disable-modules --without-gdiplus --with-included-loaders=yes
 
 # latest: http://ftp.acc.umu.se/pub/GNOME/sources/gtk+/2.24/gtk+-2.24.32.tar.xz
 src gtk+-2.24.25 tar.xz http://ftp.gnome.org/pub/gnome/sources/gtk+/2.24/gtk+-2.24.25.tar.xz
+patch -p1 < $this_script_dir/misc-patches/gtk-colorwheel-surface.patch
+# cross-compiling demos does not work
 ed Makefile.in << EOF
 %s/demos / /
 wq
@@ -592,7 +594,6 @@ download ladspa.h http://community.ardour.org/files/ladspa.h
 cp ${SRCDIR}/ladspa.h $PREFIX/include/ladspa.h
 ################################################################################
 
-#src vamp-plugin-sdk-2.5 tar.gz http://code.soundsoftware.ac.uk/attachments/download/690/vamp-plugin-sdk-2.5.tar.gz
 src vamp-plugin-sdk-2.8.0 tar.gz https://code.soundsoftware.ac.uk/attachments/download/2450/vamp-plugin-sdk-2.8.0.tar.gz
 ed Makefile.in << EOF
 %s/= ar/= ${XPREFIX}-ar/
