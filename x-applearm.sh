@@ -172,8 +172,9 @@ PYTHONPATH=$BLDDEP/lib/python${PYVERS}/site-packages/ \
 PREFIX="${BLDDEP}" CFLAGS=" -O0" CXXFLAGS=" -O0" \
 nativebuild --with-threads=no --with-python --with-python-install-dir=$BLDDEP/lib/python${PYVERS}/site-packages/
 
-src libxslt-1.1.34 tar.gz http://xmlsoft.org/download//libxslt-1.1.34.tar.gz
-PREFIX="${BLDDEP}" nativebuild --without-python --with-libxml-prefix=$BLDDEP
+src libxslt-1.1.34 tar.gz http://xmlsoft.org/download/libxslt-1.1.34.tar.gz
+LDFLAGS=" -lxml2"  \
+PREFIX="${BLDDEP}" nativebuild --with-python=no --with-libxml-prefix=$BLDDEP --with-libxml-include-prefix=$BLDDEP/include/libxml2 --with-libxml-libs-prefix=$BLDDEP/lib
 
 mv $BLDDEP/bin/xsltproc $BLDDEP/bin/xsltproc.bin
 cat << EOF >$BLDDEP/bin/xsltproc
@@ -299,8 +300,9 @@ autoconfbuild --with-threads=no --with-zlib=$PREFIX --without-python
 src gettext-0.21 tar.gz http://ftp.gnu.org/pub/gnu/gettext/gettext-0.21.tar.gz
 autoconfbuild --build=arm64 --disable-curses --disable-java --disable-csharp --disable-openmp --without-bzip2 --without-xz
 
-src libxslt-1.1.34 tar.gz http://xmlsoft.org/download//libxslt-1.1.34.tar.gz
-autoconfbuild --without-python --with-libxml-prefix=$PREFIX
+src libxslt-1.1.34 tar.gz http://xmlsoft.org/download/libxslt-1.1.34.tar.gz
+LDFLAGS=" -lxml2"  \
+autoconfbuild --with-python=no --with-libxml-prefix=$PREFIX --with-libxml-include-prefix=$PREFIX/include/libxml2 --with-libxml-libs-prefix=$PREFIX/lib
 
 src libpng-1.6.37 tar.xz https://downloads.sourceforge.net/project/libpng/libpng16/1.6.37/libpng-1.6.37.tar.xz
 autoconfbuild
