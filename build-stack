@@ -458,7 +458,7 @@ PERLVERSION=`perl -e 'printf "%vd\n", $^V;'`
 # Check Python presence
 if test -n "$PYTHON"; then
 	export PYTHON
-if test -n "`which python2`"; then
+elif test -n "`which python2`"; then
 	export PYTHON=`which python2`;
 elif test -n "`which python3`"; then
 	export PYTHON=`which python3`
