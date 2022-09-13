@@ -243,6 +243,7 @@ if uname -a | grep --silent arwin ; then
         18\.*)    osx_host=mojave ;;
         19\.*)    osx_host=catalina ;;
         20\.*)    osx_host=bigsur ;;
+        21\.*)    osx_host=monterey ;;
         *) ;;
     esac
     OSX_VERSION=`echo $kernel | cut -d. -f 1`
@@ -257,6 +258,12 @@ if uname -a | grep --silent arwin ; then
             GLOBAL_CFLAGS="$GLOBAL_CFLAGS -Wno-error=unused-command-line-argument"
             ;;
         yosemite|elcapitan|sierra|highsierra|mojave|catalina)
+            GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS --stdlib=libc++"
+            GLOBAL_CXXFLAGS="$GLOBAL_CXXFLAGS --stdlib=libc++ -Wno-error=unused-command-line-argument"
+            GLOBAL_CPPFLAGS="$GLOBAL_CPPFLAGS -Wno-error=unused-command-line-argument"
+            GLOBAL_CFLAGS="$GLOBAL_CFLAGS -Wno-error=unused-command-line-argument"
+            ;;
+        bigsur|monterey)
             GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS --stdlib=libc++"
             GLOBAL_CXXFLAGS="$GLOBAL_CXXFLAGS --stdlib=libc++ -Wno-error=unused-command-line-argument"
             GLOBAL_CPPFLAGS="$GLOBAL_CPPFLAGS -Wno-error=unused-command-line-argument"
@@ -308,33 +315,35 @@ defmod 'libarchive' '3.2.1' "http://www.libarchive.org/downloads/" 'gz'
 defmod 'm4' '1.4.18' "http://ftpmirror.gnu.org/m4/" 'bz2'
 defmod 'autoconf' '2.69' "http://ftpmirror.gnu.org/autoconf/" 'xz'
 defmod 'automake' '1.14.1' "http://ftpmirror.gnu.org/automake/" 'gz'
-defmod 'libtool' '2.4.2' 'http://ftpmirror.gnu.org/libtool/' 'gz'
+defmod 'libtool' '2.4.7' 'https://ftp.gnu.org/gnu/libtool/' 'gz'
 defmod 'cmake' '2.8.12.2' 'http://www.cmake.org/files/v2.8/' 'gz'
 defmod 'cmake3' 'cmake' '3.18.4' 'http://www.cmake.org/files/v3.18/' 'gz' 'cmake-3.18.4'
 defmod 'make' '4.1' 'http://ftpmirror.gnu.org/make/' 'bz2'
 defmod 'flex' '2.5.35' 'http://ardour.org/files/deps/' 'gz'
 defmod 'bison' '3.0' 'http://ftpmirror.gnu.org/bison/' 'xz'
 defmod 'glib' '2.42.0' 'http://ftp.gnome.org/pub/gnome/sources/glib/2.42/' 'xz'
-defmod 'pkgconfig' 'pkg-config' '0.28' 'http://pkgconfig.freedesktop.org/releases/' 'gz'
+defmod 'pkgconfig' 'pkg-config' '0.29.2' 'http://pkgconfig.freedesktop.org/releases/' 'gz'
 defmod 'termcap' '1.3.1' 'http://ftpmirror.gnu.org/termcap/' 'gz'
-defmod 'readline' '6.3' 'http://ftpmirror.gnu.org/readline/' 'gz'
-defmod 'zlib' '1.2.7' 'ftp://ftp.simplesystems.org/pub/libpng/png/src/history/zlib/' 'bz2'
-defmod 'libiconv' '1.14' 'http://ftpmirror.gnu.org/libiconv/' 'gz'
+defmod 'readline' '8.1' 'http://ftpmirror.gnu.org/readline/' 'gz'
+defmod 'zlib' '1.2.12' 'https://zlib.net/' 'gz'
+defmod 'libiconv' '1.14' 'https://ftp.gnu.org/pub/gnu/libiconv/' 'gz'
 defmod 'gettext' '0.19.3' 'http://ftpmirror.gnu.org/gettext/' 'gz'
-defmod 'expat' '2.1.0' 'http://prdownloads.sourceforge.net/expat/' 'gz'
-defmod 'libxml2' '2.9.2' 'ftp://xmlsoft.org/libxslt/' 'gz'
-defmod 'libxslt' '1.1.28' 'ftp://xmlsoft.org/libxslt/' 'gz'
+defmod 'expat' '2.4.8' 'https://downloads.sourceforge.net/project/expat/expat/2.4.8/' 'gz'
+defmod 'libxml2' '2.9.12' 'http://xmlsoft.org/download/' 'gz'
+defmod 'libxslt' '1.1.34' 'http://xmlsoft.org/download/' 'gz'
+#defmod 'libxml2' '2.9.2' 'http://xmlsoft.org/download/' 'gz'
+#defmod 'libxslt' '1.1.28' 'http://xmlsoft.org/download/' 'gz'
 defmod 'tiff' '4.0.3' 'http://download.osgeo.org/libtiff/old/' 'gz'
-defmod 'libpng' '1.6.37' 'http://downloads.sourceforge.net/project/libpng/libpng16/1.6.37/' 'xz'
+defmod 'libpng' '1.6.37' 'https://downloads.sourceforge.net/project/libpng/libpng16/1.6.37/' 'xz'
 defmod 'jpeg' 'jpegsrc.v9a' '' 'http://www.ijg.org/files/' 'gz' 'jpeg-9a'
-defmod 'itstool' '2.0.2' 'http://files.itstool.org/itstool/' bz2
+defmod 'itstool' '2.0.7' 'http://files.itstool.org/itstool/' bz2
 defmod 'atk' '2.14.0' 'http://ftp.gnome.org/pub/GNOME/sources/atk/2.14/' 'xz'
 defmod 'gnomecommon' 'gnome-common' '2.34.0' 'http://ftp.acc.umu.se/pub/gnome/sources/gnome-common/2.34/' 'bz2'
 defmod 'gtkdoc' 'gtk-doc' '1.21' 'http://ftp.gnome.org/pub/GNOME/sources/gtk-doc/1.21/' 'xz'
 defmod 'gnomedocutils' 'gnome-doc-utils' '0.20.10' 'http://ftp.acc.umu.se/pub/gnome/sources/gnome-doc-utils/0.20/' 'xz'
 defmod 'pixman' '0.38.4' 'http://www.cairographics.org/releases/' 'gz'
-defmod 'libffi' '3.1' 'ftp://sourceware.org/pub/libffi/' 'gz'
-defmod 'freetype' '2.9' 'http://downloads.sourceforge.net/project/freetype/freetype2/2.9/' 'bz2'
+defmod 'libffi' '3.4.2' 'https://github.com/libffi/libffi/releases/download/v3.4.2/' 'gz'
+defmod 'freetype' '2.9' 'https://downloads.sourceforge.net/project/freetype/freetype2/2.9/' 'bz2'
 defmod 'fontconfig' '2.13.1' 'http://www.freedesktop.org/software/fontconfig/release/' 'bz2'
 defmod 'cairo' '1.14.12' 'http://cairographics.org/releases/' 'xz'
 defmod 'harfbuzz' '0.9.35' 'http://www.freedesktop.org/software/harfbuzz/release/' 'bz2'
@@ -510,7 +519,10 @@ if uname -a | grep --silent arwin ; then
             GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS"
             ;;
 
-        bigsur)
+        bigsur|monterey)
+            GLOBAL_CFLAGS="-arch arm64 -DMAC_OS_X_VERSION_MAX_ALLOWED=110000 -mmacosx-version-min=11.0 $GLOBAL_CFLAGS"
+            GLOBAL_CXXFLAGS="-arch arm64 -DMAC_OS_X_VERSION_MAX_ALLOWED=110000 -mmacosx-version-min=11.0 $GLOBAL_CXXFLAGS"
+            GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS"
             ;;
 
         i386)
@@ -757,7 +769,7 @@ fi
 
 basic_builder expat
 
-if [ "$OSX_TARGET" == "mojave" -o "$OSX_TARGET" == "catalina" -o "$OSX_TARGET" == "bigsur" ]; then
+if [ "$OSX_TARGET" == "mojave" -o "$OSX_TARGET" == "catalina" -o "$OSX_TARGET" == "bigsur"  -o "$OSX_TARGET" == "monterey" ]; then
 tar xf $MOD_cmake3_local_tarball && (cd $MOD_cmake3_unpacked && ./bootstrap $GLOBAL_PREFIX; make; make install) || die "cmake build failed"
 else
 tar xf $MOD_cmake_local_tarball && (cd $MOD_cmake_unpacked && ./bootstrap $GLOBAL_PREFIX; make; make install) || die "cmake build failed"
@@ -803,7 +815,7 @@ EOF
 ) || die "m4 build failed"
 
 
-if [ "$OSX_TARGET" == "catalina" -o "$OSX_TARGET" == "bigsur" ]; then
+if [ "$OSX_TARGET" == "catalina" -o "$OSX_TARGET" == "bigsur"  -o "$OSX_TARGET" == "monterey" ]; then
 	# really Xcode 12
 	ac_cv_sys_tiocgwinsz_in_termios_h=no ac_cv_header_stdc=yes \
 	MAKEFLAGS="SHLIB_LIBS=-ltermcap" \
@@ -988,7 +1000,7 @@ tar xf $MOD_gtkosxdocbook_local_tarball && (cd $MOD_gtkosxdocbook_unpacked && JH
 
 rm -f $PREFIX/bin/python
 
-if [ "$OSX_TARGET" != "ppc" ]; then
+if [ "$OSX_TARGET" != "ppc" -a $OSX_TARGET != "monterey" ]; then
     # only needed for gtk tar ball.
     # gnome-doc-utils is not parallel-build safe so turn off make -j2, also patch for possible non-standard python location
     tar xf $MOD_gnomedocutils_local_tarball && \
@@ -1125,7 +1137,7 @@ GLOBAL_CONF="$GLOBAL_CONF --with-included-loaders=yes"
 basic_builder gdkpixbuf
 ) || die
 
-if [ "$OSX_TARGET" != "ppc" ]; then
+if [ "$OSX_TARGET" != "ppc" -a $OSX_TARGET != "monterey" ]; then
     # only needed for gtk tar ball.
     # if used w/ ppc python we lack /Users/ppc/gtk/inst/bin/python-config
 
@@ -1180,7 +1192,7 @@ tar xf $MOD_boost_local_tarball && \
 		if test "$OSX_TARGET" != "ppc"; then
 		sed -i.bak 's/4\.0\.0/0.0.0/' tools/build/src/tools/darwin.jam
 		fi
-		if test "$OSX_TARGET" = "bigsur"; then
+		if test "$OSX_TARGET" = "bigsur" -o "$OSX_TARGET" = "monterey"; then
 		sed -i.bak 's/arch arm/arch arm64/' tools/build/src/tools/darwin.jam
 		fi
 		./bootstrap.sh --prefix=$PREFIX --with-libraries=exception,atomic
