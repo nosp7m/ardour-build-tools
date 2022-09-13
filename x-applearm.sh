@@ -219,7 +219,7 @@ autoconfbuild
 
 
 src zlib-1.2.12 tar.gz https://zlib.net/zlib-1.2.12.tar.gz
-./configure --prefix=$PREFIX --archs="-arch arm64"
+CFLAGS="-arch arm64" ./configure --prefix=$PREFIX --archs="-arch arm64"
 make $MAKEFLAGS
 make install
 
