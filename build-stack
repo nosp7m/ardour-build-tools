@@ -458,10 +458,10 @@ fi
 PERLVERSION=`perl -e 'printf "%vd\n", $^V;'`
 
 # Check Python presence
-if test -n "`which python3`"; then
-	export PYTHON=/usr/bin/python3
-elif test -n "`which python2`"; then
+if test -n "`which python2`"; then
 	export PYTHON=/usr/bin/python2
+elif test -n "`which python3`"; then
+	export PYTHON=/usr/bin/python3
 else
 	echo "You need at least Python 2.6 or 2.7 to run this script"
 	exit 1
@@ -777,12 +777,12 @@ fi
 
 (
 # libxml2 will fail to build python modules if Python is not a system install, so we need to supply --with-python in that case
-GLOBAL_CONF="$GLOBAL_CONF --libdir=$PREFIX/lib --with-python=$PYTHON --with-zlib=$PREFIX --with-python-install-dir=$PREFIX/lib/python${PYVERS}/site-packages/" \
+GLOBAL_CONF="$GLOBAL_CONF --libdir=$PREFIX/lib --with-python=$PYTHON --with-zlib=$PREFIX --with-python-install-dir=$PREFIX/lib/python${PYVERS}/site-packages" \
 basic_builder libxml2
 ) || die
 
 
-GLOBAL_CONF="$GLOBAL_CONF  --with-libxml-prefix=$PREFIX  --with-libxml-include-prefix=$PREFIX/include --with-libxml-libs-prefix=$PREFIX/lib  --with-python=$PYTHON --with-python-install-dir=$PREFIX/lib/python${PYVERS}/site-packages/" \
+GLOBAL_CONF="$GLOBAL_CONF  --with-libxml-prefix=$PREFIX  --with-libxml-include-prefix=$PREFIX/include/libxml2 --with-libxml-libs-prefix=$PREFIX/lib  --with-python=no" \
 GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS -lxml2"  \
 basic_builder libxslt
 
