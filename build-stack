@@ -186,9 +186,9 @@ function waf_buildonly() {
 	CXXFLAGS="$GLOBAL_CFLAGS $CXXFLAGS" \
 	CFLAGS="$GLOBAL_CFLAGS" \
 	LINKFLAGS="$GLOBAL_LDFLAGS" \
-	./waf configure $GLOBAL_PREFIX $@ \
-	&& ./waf build \
-	&& ./waf install \
+	$PYTHON ./waf configure $GLOBAL_PREFIX $@ \
+	&& $PYTHON ./waf build \
+	&& $PYTHON ./waf install \
 	&& fix_install_name $PREFIX/lib/lib${m}-0.dylib \
     ) || die $m build failed
 }
@@ -449,17 +449,17 @@ fi
 PERLVERSION=`perl -e 'printf "%vd\n", $^V;'`
 
 # Check Python presence
-PYVERS=`python --version 2>&1 | cut -d ' ' -f 2 | cut -b 1-3`
+if test -n "`which python3`"; then
+	export PYTHON=/usr/bin/python3
+elif test -n "`which python2`"; then
+	export PYTHON=/usr/bin/python2
+else
+	echo "You need at least Python 2.6 or 2.7 to run this script"
+	exit 1
+fi
+PYVERS=`$PYTHON --version 2>&1 | cut -d ' ' -f 2 | cut -b 1-3`
 export PYTHONPATH=$PREFIX/lib/python${PYVERS}/site-packages/:${PYTHONPATH:+:$PYTHONPATH}
 mkdir -p $PREFIX/lib/python${PYVERS}/site-packages/
-
-
-if python --version 2>&1 | egrep --silent '(2\.7|2\.6)' ; then
-    :
-else
-    echo "You need at least Python 2.6 or 2.7 to run this script"
-    exit 1
-fi
 
 if uname -a | grep --silent arwin ; then
     # its OS X! run for the hills !!
@@ -765,10 +765,13 @@ fi
 
 (
 # libxml2 will fail to build python modules if Python is not a system install, so we need to supply --with-python in that case
-GLOBAL_CONF="$GLOBAL_CONF --libdir=$PREFIX/lib --with-python --with-zlib=$PREFIX" \
+GLOBAL_CONF="$GLOBAL_CONF --libdir=$PREFIX/lib --with-python=$PYTHON --with-zlib=$PREFIX --with-python-install-dir=$PREFIX/lib/python${PYVERS}/site-packages/" \
 basic_builder libxml2
 ) || die
 
+
+GLOBAL_CONF="$GLOBAL_CONF  --with-libxml-prefix=$PREFIX  --with-libxml-include-prefix=$PREFIX/include --with-libxml-libs-prefix=$PREFIX/lib  --with-python=$PYTHON --with-python-install-dir=$PREFIX/lib/python${PYVERS}/site-packages/" \
+GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS -lxml2"  \
 basic_builder libxslt
 
 # hackety-frakkin-hack ....
@@ -889,7 +892,6 @@ GLOBAL_CONF="$GLOBAL_CONF --with-internal-glib" \
 basic_builder pkgconfig
 ) || die
 
-
 if [ "$OSX_TARGET" == "ppc" ]; then
     # OSX 10.5 compat (no memalign)
     (
@@ -976,6 +978,7 @@ basic_builder libarchive
 ) || die
 
 basic_builder itstool
+
 (
 MAKEFLAGS= \
 basic_builder gnomecommon
@@ -1604,7 +1607,7 @@ tar xf $MOD_vamp_local_tarball && (\
      cd $MOD_vamp_unpacked && \
      cp $this_script_dir/waf ./waf && \
      cp $this_script_dir/vamp-wscript ./wscript && \
-     CXXFLAGS="$GLOBAL_CXXFLAGS" CFLAGS="$GLOBAL_CFLAGS" LINKFLAGS="$GLOBAL_LDFLAGS" ./waf configure --prefix=$PREFIX && ./waf build && ./waf install \
+     CXXFLAGS="$GLOBAL_CXXFLAGS" CFLAGS="$GLOBAL_CFLAGS" LINKFLAGS="$GLOBAL_LDFLAGS" $PYTHON ./waf configure --prefix=$PREFIX && $PYTHON ./waf build && $PYTHON ./waf install \
   ) || die vamp build failed
 fi
 
@@ -1621,9 +1624,9 @@ wq
 EOF
 	cp $this_script_dir/waf ./waf
 	cp $this_script_dir/rb-wscript ./wscript
-	CXXFLAGS="$GLOBAL_CXXFLAGS" CFLAGS="$GLOBAL_CFLAGS" LINKFLAGS="$GLOBAL_LDFLAGS" ./waf configure --prefix=$PREFIX
-	./waf build
-	./waf install
+	CXXFLAGS="$GLOBAL_CXXFLAGS" CFLAGS="$GLOBAL_CFLAGS" LINKFLAGS="$GLOBAL_LDFLAGS" $PYTHON ./waf configure --prefix=$PREFIX
+	$PYTHON ./waf build
+	$PYTHON ./waf install
 	) || die rubberband build failed
 fi
 
