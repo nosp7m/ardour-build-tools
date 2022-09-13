@@ -459,14 +459,17 @@ PERLVERSION=`perl -e 'printf "%vd\n", $^V;'`
 
 # Check Python presence
 if test -n "`which python2`"; then
-	export PYTHON=/usr/bin/python2
+	export PYTHON=`which python2`;
 elif test -n "`which python3`"; then
-	export PYTHON=/usr/bin/python3
+	export PYTHON=`which python3`
+elif test -n "`which python`"; then
+	export PYTHON=`which python`
 else
 	echo "You need at least Python 2.6 or 2.7 to run this script"
 	exit 1
 fi
 PYVERS=`$PYTHON --version 2>&1 | cut -d ' ' -f 2 | cut -b 1-3`
+
 export PYTHONPATH=$PREFIX/lib/python${PYVERS}/site-packages/:${PYTHONPATH:+:$PYTHONPATH}
 mkdir -p $PREFIX/lib/python${PYVERS}/site-packages/
 
@@ -774,6 +777,7 @@ tar xf $MOD_cmake3_local_tarball && (cd $MOD_cmake3_unpacked && ./bootstrap $GLO
 else
 tar xf $MOD_cmake_local_tarball && (cd $MOD_cmake_unpacked && ./bootstrap $GLOBAL_PREFIX; make; make install) || die "cmake build failed"
 fi
+
 
 (
 # libxml2 will fail to build python modules if Python is not a system install, so we need to supply --with-python in that case
