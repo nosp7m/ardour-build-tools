@@ -519,13 +519,13 @@ if uname -a | grep --silent arwin ; then
         yosemite|elcapitan|sierra|highsierra|mojave|catalina)
             GLOBAL_CFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1090 -mmacosx-version-min=10.9 $GLOBAL_CFLAGS"
             GLOBAL_CXXFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1090 -mmacosx-version-min=10.9 $GLOBAL_CXXFLAGS"
-            GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS"
+            GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS -mmacosx-version-min=10.9"
             ;;
 
         bigsur|monterey)
             GLOBAL_CFLAGS="-arch arm64 -DMAC_OS_X_VERSION_MAX_ALLOWED=110000 -mmacosx-version-min=11.0 $GLOBAL_CFLAGS"
             GLOBAL_CXXFLAGS="-arch arm64 -DMAC_OS_X_VERSION_MAX_ALLOWED=110000 -mmacosx-version-min=11.0 $GLOBAL_CXXFLAGS"
-            GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS"
+            GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS -mmacosx-version-min=11.0"
             ;;
 
         i386)
