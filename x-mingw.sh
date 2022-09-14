@@ -355,7 +355,8 @@ autoconfbuild --disable-gtk-doc-html --enable-gobject=no --disable-valgrind \
 src libffi-3.4.2 tar.gz https://github.com/libffi/libffi/releases/download/v3.4.2//libffi-3.4.2.tar.gz
 autoconfbuild
 
-src gettext-0.21 tar.gz http://ftp.gnu.org/pub/gnu/gettext/gettext-0.21.tar.gz
+# for some reason gettext-0.21 does not work $PREFIX/share/locale is not populated
+src gettext-0.20.2 tar.gz http://ftp.gnu.org/pub/gnu/gettext/gettext-0.20.2.tar.gz
 CFLAGS="-O2 -mstackrealign" CXXFLAGS="-O2 -mstackrealign" \
 	./configure --host=${XPREFIX} --build=${HPREFIX}-linux --prefix=$PREFIX $@
 make $MAKEFLAGS && make install
