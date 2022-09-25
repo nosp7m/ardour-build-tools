@@ -314,7 +314,7 @@ EOF
 bash_cv_signal_vintage=no \
 autoconfbuild
 
-src expat-2.4.8 tar.xz https://downloads.sourceforge.net/project/expat/expat/2.4.8/expat-2.4.8.tar.xz
+src expat-2.4.9 tar.xz https://downloads.sourceforge.net/project/expat/expat/2.4.9/expat-2.4.9.tar.xz
 autoconfbuild
 
 src libiconv-1.16 tar.gz https://ftp.gnu.org/pub/gnu/libiconv/libiconv-1.16.tar.gz
