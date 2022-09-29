@@ -924,6 +924,7 @@ if [ "$OSX_TARGET" == "ppc" ]; then
 elif [ x$explicit_intl != x ] ; then
     # still need LDFLAGS in order to find libintl
     (
+    GLOBAL_CFLAGS="$GLOBAL_CFLAGS -Wno-implicit-function-declaration" \
     GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS -lintl" \
     basic_builder glib
     ) || die

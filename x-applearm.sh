@@ -386,6 +386,7 @@ glib_cv_uscore=no \
 glib_cv_rtldglobal_broken=no \
 glib_cv_stack_grows=no \
 ac_cv_type_sig_atomic_t=no \
+GLOBAL_CFLAGS="$GLOBAL_CFLAGS -Wno-implicit-function-declaration" \
 GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS -lintl" \
 autoconfbuild --with-pcre=internal --disable-silent-rules --with-libiconv=yes
 
