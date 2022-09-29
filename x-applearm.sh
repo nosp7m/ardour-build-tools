@@ -90,6 +90,9 @@ function nativebuild {
 
 ################################################################################
 
+export PATH="${BLDDEP}/bin:$PREFIX/bin:$PATH"
+export ACLOCAL_PATH=$PREFIX/share/aclocal
+
 rm -rf ${PREFIX}
 rm -rf ${BUILDD}
 rm -rf ${BLDDEP}
@@ -97,9 +100,6 @@ rm -rf ${BLDDEP}
 mkdir -p ${PREFIX}
 mkdir -p ${BUILDD}
 mkdir -p ${BLDDEP}
-
-export PATH="${BLDDEP}/bin:$PREFIX/bin:$PATH"
-export ACLOCAL_PATH=$PREFIX/share/aclocal
 
 ################################################################################
 # tools to build tools
@@ -382,10 +382,17 @@ EOF
 
 ac_cv_func_posix_getpwuid_r=yes \
 ac_cv_func_posix_getgrgid_r=yes \
+ac_cv_func_printf_unix98=yes \
+ac_cv_func_snprintf_c99=yes \
+ac_cv_func_vsnprintf_c99=yes \
+ac_cv_type_sig_atomic_t=yes \
+ac_cv_type_long_long=yes \
+glib_cv_compliant_posix_memalign=1 \
+glib_cv_have_strlcpy=yes \
+glib_cv_long_long_format=ll \
 glib_cv_uscore=no \
 glib_cv_rtldglobal_broken=no \
 glib_cv_stack_grows=no \
-ac_cv_type_sig_atomic_t=no \
 GLOBAL_CFLAGS="$GLOBAL_CFLAGS -Wno-implicit-function-declaration" \
 GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS -lintl" \
 autoconfbuild --with-pcre=internal --disable-silent-rules --with-libiconv=yes
