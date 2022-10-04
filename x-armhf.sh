@@ -695,7 +695,6 @@ fi  # $NOSTACK
 
 ARDOURSRC=${BUILDROOT}/ardour
 GMSYNTHSRC=${BUILDROOT}/gmsynth.lv2
-WITHOUT_GMSYNTH_BINARY=true
 mkdir -p $ARDOURSRC
 
 # create a git cache to speed up future clones
@@ -1142,8 +1141,9 @@ fi
 
 
 ################################################################################
-# x42-plugins -- only available for WARCH "arm64" "armhf"
-if test x$WITHOUT_GMSYNTH_BINARY != x ; then
+# x42-plugin -- only available for WARCH "arm64" "armhf"
+# usually gmsynth as compiled above is bundled
+if test -n "$WITH_GMSYNTH_BINARY" ; then
 	mkdir -p ${BUNDLEDIR}/lib/LV2
 	echo "Adding x42 Plugins"
 	for proj in x42-gmsynth; do
