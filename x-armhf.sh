@@ -1179,8 +1179,8 @@ if test -z "$WITHOUT_MEDIA" ; then
 		"http://builder.harrisonconsoles.com/pub/share/MixbusBundledMedia.zip"
 		if test -f "${SRCDIR}/MixbusBundledMedia.zip"; then
 			echo "Adding Mixbus Bundled Content"
-			rm -f "${MediaClips}/"*.*
-			unzip -q -o -d "${MediaClips}" "${SRCDIR}/MixbusBundledMedia.zip"
+			rm -f "${BUNDLEDIR}/share/media/"*.*
+			unzip -q -o -d "${BUNDLEDIR}/share/media/" "${SRCDIR}/MixbusBundledMedia.zip"
 		fi
 	else
 		echo "Fetching Ardour bundled content"
@@ -1190,8 +1190,8 @@ if test -z "$WITHOUT_MEDIA" ; then
 			"http://ardour.org/loops/ArdourBundledMedia.zip"
 		if test -f "${SRCDIR}/MixbusBundledMedia.zip"; then
 			echo "Adding Ardour Bundled Content"
-			rm -f "${MediaClips}/"*.*
-			unzip -q -o -d "${MediaClips}" "${SRCDIR}/ArdourBundledMedia.zip"
+			rm -f "${BUNDLEDIR}/share/media/"*.*
+			unzip -q -o -d "${BUNDLEDIR}/share/media/" "${SRCDIR}/ArdourBundledMedia.zip"
 		fi
 	fi
 fi
