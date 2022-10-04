@@ -695,6 +695,7 @@ fi  # $NOSTACK
 
 ARDOURSRC=${BUILDROOT}/ardour
 GMSYNTHSRC=${BUILDROOT}/gmsynth.lv2
+WITHOUT_GMSYNTH_BINARY=true
 mkdir -p $ARDOURSRC
 
 # create a git cache to speed up future clones
@@ -1139,6 +1140,21 @@ if test -n "$MIXBUS"; then
 	chmod +x ${BUNDLEDIR}/lib/harrison_vamp.so
 fi
 
+
+################################################################################
+# x42-plugins -- only available for WARCH "arm64" "armhf"
+if test x$WITHOUT_GMSYNTH_BINARY != x ; then
+	mkdir -p ${BUNDLEDIR}/lib/LV2
+	echo "Adding x42 Plugins"
+	for proj in x42-gmsynth; do
+		X42_VERSION=$(curl -s -S http://x42-plugins.com/x42/linux/${proj}.latest.txt)
+		rsync -a -q --partial \
+			rsync://x42-plugins.com/x42/linux/${proj}-lv2-linux-${WARCH}-${X42_VERSION}.zip \
+			"${SRCDIR}/${proj}-lv2-linux-${WARCH}-${X42_VERSION}.zip"
+		unzip -q -d "${BUNDLEDIR}/lib/LV2/" "${SRCDIR}/${proj}-lv2-linux-${WARCH}-${X42_VERSION}.zip"
+	done
+fi
+
 ################################################################################
 # x42-plugins -- only available for WARCH "arm64" "armhf"
 if test x$WITH_X42_LV2 != x ; then
@@ -1151,6 +1167,32 @@ if test x$WITH_X42_LV2 != x ; then
 			"${SRCDIR}/${proj}-lv2-linux-${WARCH}-${X42_VERSION}.zip"
 		unzip -q -d "${BUNDLEDIR}/lib/LV2/" "${SRCDIR}/${proj}-lv2-linux-${WARCH}-${X42_VERSION}.zip"
 	done
+fi
+
+if test -z "$WITHOUT_MEDIA" ; then
+	if test -n "$MIXBUS"; then
+		echo "Fetching Mixbus bundled content"
+		curl -s -S --fail -#  \
+		-z "${CACHEDIR}/MixbusBundledMedia.zip" \
+		-o "${CACHEDIR}/MixbusBundledMedia.zip" \
+		"http://builder.harrisonconsoles.com/pub/share/MixbusBundledMedia.zip"
+		if test -f "${SRCDIR}/MixbusBundledMedia.zip"; then
+			echo "Adding Mixbus Bundled Content"
+			rm -f "${MediaClips}/"*.*
+			unzip -q -o -d "${MediaClips}" "${SRCDIR}/MixbusBundledMedia.zip"
+		fi
+	else
+		echo "Fetching Ardour bundled content"
+		curl -s -S --fail -#  \
+			-z "${SRCDIR}/ArdourBundledMedia.zip" \
+			-o "${SRCDIR}/ArdourBundledMedia.zip" \
+			"http://ardour.org/loops/ArdourBundledMedia.zip"
+		if test -f "${SRCDIR}/MixbusBundledMedia.zip"; then
+			echo "Adding Ardour Bundled Content"
+			rm -f "${MediaClips}/"*.*
+			unzip -q -o -d "${MediaClips}" "${SRCDIR}/ArdourBundledMedia.zip"
+		fi
+	fi
 fi
 
 ################################################################################
