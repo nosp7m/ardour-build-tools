@@ -1146,7 +1146,7 @@ fi
 # usually gmsynth as compiled above is bundled
 if test -n "$WITH_GMSYNTH_BINARY" ; then
 	mkdir -p ${BUNDLEDIR}/lib/LV2
-	echo "Adding x42 Plugins"
+	echo "  *  Adding x42 gmsynth"
 	for proj in x42-gmsynth; do
 		X42_VERSION=$(curl -s -S http://x42-plugins.com/x42/linux/${proj}.latest.txt)
 		rsync -a -q --partial \
@@ -1160,7 +1160,7 @@ fi
 # x42-plugins -- only available for WARCH "arm64" "armhf"
 if test x$WITH_X42_LV2 != x ; then
 	mkdir -p ${BUNDLEDIR}/lib/LV2
-	echo "Adding x42 Plugins"
+	echo "  *  Adding x42 Plugins"
 	for proj in x42-meters x42-midifilter x42-stereoroute x42-eq setBfree x42-avldrums x42-whirl x42-limiter x42-tuner; do
 		X42_VERSION=$(curl -s -S http://x42-plugins.com/x42/linux/${proj}.latest.txt)
 		rsync -a -q --partial \
@@ -1172,24 +1172,24 @@ fi
 
 if test -z "$WITHOUT_MEDIA" ; then
 	if test -n "$MIXBUS"; then
-		echo "Fetching Mixbus bundled content"
+		echo " * Fetching Mixbus bundled content"
 		curl -s -S --fail -#  \
 		-z "${CACHEDIR}/MixbusBundledMedia.zip" \
 		-o "${CACHEDIR}/MixbusBundledMedia.zip" \
 		"http://builder.harrisonconsoles.com/pub/share/MixbusBundledMedia.zip"
 		if test -f "${SRCDIR}/MixbusBundledMedia.zip"; then
-			echo "Adding Mixbus Bundled Content"
+			echo "  -  Adding Mixbus Bundled Content"
 			rm -f "${BUNDLEDIR}/share/media/"*.*
 			unzip -q -o -d "${BUNDLEDIR}/share/media/" "${SRCDIR}/MixbusBundledMedia.zip"
 		fi
 	else
-		echo "Fetching Ardour bundled content"
+		echo " === Fetching Ardour bundled content"
 		curl -s -S --fail -#  \
 			-z "${SRCDIR}/ArdourBundledMedia.zip" \
 			-o "${SRCDIR}/ArdourBundledMedia.zip" \
 			"http://ardour.org/loops/ArdourBundledMedia.zip"
-		if test -f "${SRCDIR}/MixbusBundledMedia.zip"; then
-			echo "Adding Ardour Bundled Content"
+		if test -f "${SRCDIR}/ArdourBundledMedia.zip"; then
+			echo "  -  Adding Ardour Bundled Content"
 			rm -f "${BUNDLEDIR}/share/media/"*.*
 			unzip -q -o -d "${BUNDLEDIR}/share/media/" "${SRCDIR}/ArdourBundledMedia.zip"
 		fi
