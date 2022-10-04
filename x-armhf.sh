@@ -886,12 +886,13 @@ if test -n "$DBG"; then
   DEBUG=T
 fi
 
-APPDIR=${APPNAME}_${WARCH}-${release_version}
-APP_VER_NAME=${APPNAME}-${release_version}
 if [ x$DEBUG = xT ]; then
-	APPDIR="${APPDIR}-dbg"
-	APP_VER_NAME="${APP_VER_NAME}-dbg"
+	APPDIR=${APPNAME}-${release_version}-dbg-${WARCH}
+	APP_VER_NAME=${APPNAME}-${release_version}-dbg
 	BUILDTYPE="dbg"
+else
+	APPDIR=${APPNAME}-${release_version}-${WARCH}
+	APP_VER_NAME=${APPNAME}-${release_version}
 fi
 
 BUNDLEDIR=$TMPDIR/$APPDIR
