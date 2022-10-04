@@ -1249,4 +1249,12 @@ for file in ${OUTDIR}/*.run; do
 	sha1sum $file | cut -d ' ' -f 1 > ${file}.sha1sum
 done
 
+(
+uname -a
+${XPREFIX}-gcc --version
+echo -n "build-stack: "
+cat ${PREFIX}/.vers
+ls -1 ${BUILDD} | sort -f
+) > ${OUTDIR}/info.txt
+
 date -u "+%F %T UTC" > ${OUTDIR}/build_end.tme
