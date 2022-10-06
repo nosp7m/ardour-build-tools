@@ -888,12 +888,12 @@ fi
 
 if [ x$DEBUG = xT ]; then
 	APPRUN=${APPNAME}-${release_version}-dbg-${WARCH}
-	BUNDLE=${APPNAME}-dbg-${WARCH}-${release_version}
+	BUNDLE=${APPNAME}_${WARCH}-${release_version}
 	APP_VER_NAME=${APPNAME}-${release_version}-dbg
 	BUILDTYPE="dbg"
 else
 	APPRUN=${APPNAME}-${release_version}-${WARCH}
-	BUNDLE=${APPNAME}-${WARCH}-${release_version}
+	BUNDLE=${APPNAME}_${WARCH}-${release_version}
 	APP_VER_NAME=${APPNAME}-${release_version}
 fi
 
