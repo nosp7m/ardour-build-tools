@@ -887,15 +887,17 @@ if test -n "$DBG"; then
 fi
 
 if [ x$DEBUG = xT ]; then
-	APPDIR=${APPNAME}-${release_version}-dbg-${WARCH}
+	APPRUN=${APPNAME}-${release_version}-dbg-${WARCH}
+	BUNDLE=${APPNAME}-dbg-${WARCH}-${release_version}
 	APP_VER_NAME=${APPNAME}-${release_version}-dbg
 	BUILDTYPE="dbg"
 else
-	APPDIR=${APPNAME}-${release_version}-${WARCH}
+	APPRUN=${APPNAME}-${release_version}-${WARCH}
+	BUNDLE=${APPNAME}-${WARCH}-${release_version}
 	APP_VER_NAME=${APPNAME}-${release_version}
 fi
 
-BUNDLEDIR=$TMPDIR/$APPDIR
+BUNDLEDIR=$TMPDIR/$BUNDLE
 APPLIB=${BUNDLEDIR}/lib/ardour${major_version}
 
 rm -rf ${BUNDLEDIR}
@@ -1209,16 +1211,16 @@ chmod a+x ${BUNDLEDIR}/bin/${APP_VER_NAME}.uninstall.sh
 
 echo " === Creating .tar"
 cd $TMPDIR
-rm -f $APPDIR.tar
-tar -cf $APPDIR.tar $APPDIR
-ls -l $TMPDIR/$APPDIR.tar
-( cd ${APPDIR}; find . ) > ${OUTDIR}/file_list.txt
+rm -f $BUNDLE.tar
+tar -cf $BUNDLE.tar $BUNDLE
+ls -l $TMPDIR/$BUNDLE.tar
+( cd ${BUNDLEDIR}; find . ) > ${OUTDIR}/file_list.txt
 
 PACKAGEDIR=`mktemp -d`
 trap "rm -rf ${PACKAGEDIR}" EXIT
 
-mv $TMPDIR/$APPDIR.tar ${PACKAGEDIR}/
-du -sb ${BUNDLEDIR}/  | awk '{print $1}' > ${PACKAGEDIR}/.${APPDIR}.size
+mv $TMPDIR/$BUNDLE.tar ${PACKAGEDIR}/
+du -sb ${BUNDLEDIR}/  | awk '{print $1}' > ${PACKAGEDIR}/.${BUNDLE}.size
 #( cd ${BUNDLEDIR}/ ; find . ) > /tmp/file_list.txt
 
 rm -rf ${BUNDLEDIR}
@@ -1238,9 +1240,9 @@ cp ${ARDOURSRC}/tools/linux_packaging/README ${PACKAGEDIR}/
 #MAKESELFOPTS="--bzip2"
 MAKESELFOPTS="--xz --complevel 9"
 ## makeself [params] archive_dir file_name label startup_script [args]
-makeself ${MAKESELFOPTS} ${PACKAGEDIR}/ $OUTDIR/${APPDIR}.run ${APPNAME} ./install.sh
+makeself ${MAKESELFOPTS} ${PACKAGEDIR}/ $OUTDIR/${APPRUN}.run ${APPNAME} ./install.sh
 
-ls -l $OUTDIR/${APPDIR}.run
+ls -l $OUTDIR/${APPRUN}.run
 
 rm ${OUTDIR}/build_failed
 touch ${OUTDIR}/build_ok
