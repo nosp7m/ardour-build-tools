@@ -900,6 +900,9 @@ fi
 BUNDLEDIR=$TMPDIR/$BUNDLE
 APPLIB=${BUNDLEDIR}/lib/ardour${major_version}
 
+################################################################################
+# install
+
 rm -rf ${BUNDLEDIR}
 DESTDIR=${BUNDLEDIR}/ ./waf install
 
@@ -1144,7 +1147,7 @@ fi
 
 
 ################################################################################
-# x42-plugin -- only available for WARCH "arm64" "armhf"
+# x42-plugins -- only available for WARCH "arm64" "armhf"
 # usually gmsynth as compiled above is bundled
 if test -n "$WITH_GMSYNTH_BINARY" ; then
 	mkdir -p ${BUNDLEDIR}/lib/LV2
@@ -1189,7 +1192,7 @@ if test -z "$WITHOUT_MEDIA" ; then
 		curl -s -S --fail -#  \
 			-z "${SRCDIR}/ArdourBundledMedia.zip" \
 			-o "${SRCDIR}/ArdourBundledMedia.zip" \
-			"http://ardour.org/loops/ArdourBundledMedia.zip"
+			"http://stuff.ardour.org/loops/ArdourBundledMedia.zip"
 		if test -f "${SRCDIR}/ArdourBundledMedia.zip"; then
 			echo "  -  Adding Ardour Bundled Content"
 			rm -f "${BUNDLEDIR}/share/media/"*.*
