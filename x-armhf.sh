@@ -1199,6 +1199,9 @@ if test -z "$WITHOUT_MEDIA" ; then
 			unzip -q -o -d "${BUNDLEDIR}/share/media/" "${SRCDIR}/ArdourBundledMedia.zip"
 		fi
 	fi
+	echo "Setting Bundled Media dir/file permissions"
+	find "${BUNDLEDIR}/share/media" -type d -exec chmod 755 "{}" \;
+	find "${BUNDLEDIR}/share/media" -type f -exec chmod 644 "{}" \;
 fi
 
 ################################################################################
