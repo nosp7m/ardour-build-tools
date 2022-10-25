@@ -244,6 +244,7 @@ if uname -a | grep --silent arwin ; then
         19\.*)    osx_host=catalina ;;
         20\.*)    osx_host=bigsur ;;
         21\.*)    osx_host=monterey ;;
+        22\.*)    osx_host=ventura ;;
         *) ;;
     esac
     OSX_VERSION=`echo $kernel | cut -d. -f 1`
@@ -263,7 +264,7 @@ if uname -a | grep --silent arwin ; then
             GLOBAL_CPPFLAGS="$GLOBAL_CPPFLAGS -Wno-error=unused-command-line-argument"
             GLOBAL_CFLAGS="$GLOBAL_CFLAGS -Wno-error=unused-command-line-argument"
             ;;
-        bigsur|monterey)
+        bigsur|monterey|ventura)
             GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS --stdlib=libc++"
             GLOBAL_CXXFLAGS="$GLOBAL_CXXFLAGS --stdlib=libc++ -Wno-error=unused-command-line-argument"
             GLOBAL_CPPFLAGS="$GLOBAL_CPPFLAGS -Wno-error=unused-command-line-argument"
@@ -522,7 +523,7 @@ if uname -a | grep --silent arwin ; then
             GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS -mmacosx-version-min=10.9"
             ;;
 
-        bigsur|monterey)
+        bigsur|monterey|ventura)
             GLOBAL_CFLAGS="-arch arm64 -DMAC_OS_X_VERSION_MAX_ALLOWED=110000 -mmacosx-version-min=11.0 $GLOBAL_CFLAGS"
             GLOBAL_CXXFLAGS="-arch arm64 -DMAC_OS_X_VERSION_MAX_ALLOWED=110000 -mmacosx-version-min=11.0 $GLOBAL_CXXFLAGS"
             GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS -mmacosx-version-min=11.0"
@@ -772,7 +773,7 @@ fi
 
 basic_builder expat
 
-if [ "$OSX_TARGET" == "mojave" -o "$OSX_TARGET" == "catalina" -o "$OSX_TARGET" == "bigsur"  -o "$OSX_TARGET" == "monterey" ]; then
+if [ "$OSX_TARGET" == "mojave" -o "$OSX_TARGET" == "catalina" -o "$OSX_TARGET" == "bigsur"  -o "$OSX_TARGET" == "monterey"  -o "$OSX_TARGET" == "ventura" ]; then
 tar xf $MOD_cmake3_local_tarball && (cd $MOD_cmake3_unpacked && ./bootstrap $GLOBAL_PREFIX; make; make install) || die "cmake build failed"
 else
 tar xf $MOD_cmake_local_tarball && (cd $MOD_cmake_unpacked && ./bootstrap $GLOBAL_PREFIX; make; make install) || die "cmake build failed"
@@ -819,7 +820,7 @@ EOF
 ) || die "m4 build failed"
 
 
-if [ "$OSX_TARGET" == "catalina" -o "$OSX_TARGET" == "bigsur"  -o "$OSX_TARGET" == "monterey" ]; then
+if [ "$OSX_TARGET" == "catalina" -o "$OSX_TARGET" == "bigsur"  -o "$OSX_TARGET" == "monterey" -o "$OSX_TARGET" == "ventura" ]; then
 	# really Xcode 12
 	ac_cv_sys_tiocgwinsz_in_termios_h=no ac_cv_header_stdc=yes \
 	MAKEFLAGS="SHLIB_LIBS=-ltermcap" \
@@ -1005,7 +1006,7 @@ tar xf $MOD_gtkosxdocbook_local_tarball && (cd $MOD_gtkosxdocbook_unpacked && JH
 
 rm -f $PREFIX/bin/python
 
-if [ "$OSX_TARGET" != "ppc" -a $OSX_TARGET != "monterey" ]; then
+if [ "$OSX_TARGET" != "ppc" -a $OSX_TARGET != "monterey" -a $OSX_TARGET != "ventura" ]; then
     # only needed for gtk tar ball.
     # gnome-doc-utils is not parallel-build safe so turn off make -j2, also patch for possible non-standard python location
     tar xf $MOD_gnomedocutils_local_tarball && \
@@ -1142,7 +1143,7 @@ GLOBAL_CONF="$GLOBAL_CONF --with-included-loaders=yes"
 basic_builder gdkpixbuf
 ) || die
 
-if [ "$OSX_TARGET" != "ppc" -a $OSX_TARGET != "monterey" ]; then
+if [ "$OSX_TARGET" != "ppc" -a $OSX_TARGET != "monterey" -a $OSX_TARGET != "ventura" ]; then
     # only needed for gtk tar ball.
     # if used w/ ppc python we lack /Users/ppc/gtk/inst/bin/python-config
 
@@ -1200,7 +1201,7 @@ tar xf $MOD_boost_local_tarball && \
 		if test "$OSX_TARGET" != "ppc"; then
 		sed -i.bak 's/4\.0\.0/0.0.0/' tools/build/src/tools/darwin.jam
 		fi
-		if test "$OSX_TARGET" = "bigsur" -o "$OSX_TARGET" = "monterey"; then
+		if test "$OSX_TARGET" = "bigsur" -o "$OSX_TARGET" = "monterey" -o "$OSX_TARGET" = "ventura"; then
 		sed -i.bak 's/arch arm/arch arm64/' tools/build/src/tools/darwin.jam
 		fi
 		./bootstrap.sh --prefix=$PREFIX --with-libraries=exception,atomic
