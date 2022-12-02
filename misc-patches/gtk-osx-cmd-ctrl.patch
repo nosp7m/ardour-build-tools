@@ -1,0 +1,251 @@
+diff --git a/gtk/gtkfilechooserdefault.c b/gtk/gtkfilechooserdefault.c
+index 2a75365..90169b0 100644
+--- a/gtk/gtkfilechooserdefault.c
++++ b/gtk/gtkfilechooserdefault.c
+@@ -599,10 +599,15 @@ _gtk_file_chooser_default_class_init (GtkFileChooserDefaultClass *class)
+                                 _gtk_marshal_VOID__VOID,
+                                 G_TYPE_NONE, 0);
+ 
++#ifdef __APPLE__ // see also gtk/gtkentry.c
++#define OS_CTRL (GDK_MOD2_MASK|GDK_META_MASK)
++#else
++#define OS_CTRL GDK_CONTROL_MASK
++#endif
+   binding_set = gtk_binding_set_by_class (class);
+ 
+   gtk_binding_entry_add_signal (binding_set,
+-				GDK_KEY_l, GDK_CONTROL_MASK,
++				GDK_KEY_l, OS_CTRL,
+ 				"location-toggle-popup",
+ 				0);
+ 
+@@ -623,7 +628,7 @@ _gtk_file_chooser_default_class_init (GtkFileChooserDefaultClass *class)
+ #endif
+ 
+   gtk_binding_entry_add_signal (binding_set,
+-				GDK_KEY_v, GDK_CONTROL_MASK,
++				GDK_KEY_v, OS_CTRL,
+ 				"location-popup-on-paste",
+ 				0);
+   gtk_binding_entry_add_signal (binding_set,
+@@ -659,7 +664,7 @@ _gtk_file_chooser_default_class_init (GtkFileChooserDefaultClass *class)
+ 				"desktop-folder",
+ 				0);
+   gtk_binding_entry_add_signal (binding_set,
+-				GDK_KEY_h, GDK_CONTROL_MASK,
++				GDK_KEY_h, OS_CTRL,
+                                 "show-hidden",
+                                 0);
+   gtk_binding_entry_add_signal (binding_set,
+diff --git a/gtk/gtktextview.c b/gtk/gtktextview.c
+index 9ddddec..851ceab 100644
+--- a/gtk/gtktextview.c
++++ b/gtk/gtktextview.c
+@@ -1076,6 +1076,12 @@ gtk_text_view_class_init (GtkTextViewClass *klass)
+    * Key bindings
+    */
+ 
++#ifdef __APPLE__ // also see gtk/gtkentry.c
++#define OS_CTRL (GDK_MOD2_MASK|GDK_META_MASK)
++#else
++#define OS_CTRL GDK_CONTROL_MASK
++#endif
++
+   binding_set = gtk_binding_set_by_class (klass);
+   
+   /* Moving the insertion point */
+@@ -1091,16 +1097,16 @@ gtk_text_view_class_init (GtkTextViewClass *klass)
+   add_move_binding (binding_set, GDK_KP_Left, 0,
+                     GTK_MOVEMENT_VISUAL_POSITIONS, -1);
+   
+-  add_move_binding (binding_set, GDK_Right, GDK_CONTROL_MASK,
++  add_move_binding (binding_set, GDK_Right, OS_CTRL,
+                     GTK_MOVEMENT_WORDS, 1);
+ 
+-  add_move_binding (binding_set, GDK_KP_Right, GDK_CONTROL_MASK,
++  add_move_binding (binding_set, GDK_KP_Right, OS_CTRL,
+                     GTK_MOVEMENT_WORDS, 1);
+   
+-  add_move_binding (binding_set, GDK_Left, GDK_CONTROL_MASK,
++  add_move_binding (binding_set, GDK_Left, OS_CTRL,
+                     GTK_MOVEMENT_WORDS, -1);
+ 
+-  add_move_binding (binding_set, GDK_KP_Left, GDK_CONTROL_MASK,
++  add_move_binding (binding_set, GDK_KP_Left, OS_CTRL,
+                     GTK_MOVEMENT_WORDS, -1);
+   
+   add_move_binding (binding_set, GDK_Up, 0,
+@@ -1115,16 +1121,16 @@ gtk_text_view_class_init (GtkTextViewClass *klass)
+   add_move_binding (binding_set, GDK_KP_Down, 0,
+                     GTK_MOVEMENT_DISPLAY_LINES, 1);
+   
+-  add_move_binding (binding_set, GDK_Up, GDK_CONTROL_MASK,
++  add_move_binding (binding_set, GDK_Up, OS_CTRL,
+                     GTK_MOVEMENT_PARAGRAPHS, -1);
+ 
+-  add_move_binding (binding_set, GDK_KP_Up, GDK_CONTROL_MASK,
++  add_move_binding (binding_set, GDK_KP_Up, OS_CTRL,
+                     GTK_MOVEMENT_PARAGRAPHS, -1);
+   
+-  add_move_binding (binding_set, GDK_Down, GDK_CONTROL_MASK,
++  add_move_binding (binding_set, GDK_Down, OS_CTRL,
+                     GTK_MOVEMENT_PARAGRAPHS, 1);
+ 
+-  add_move_binding (binding_set, GDK_KP_Down, GDK_CONTROL_MASK,
++  add_move_binding (binding_set, GDK_KP_Down, OS_CTRL,
+                     GTK_MOVEMENT_PARAGRAPHS, 1);
+   
+   add_move_binding (binding_set, GDK_Home, 0,
+@@ -1139,16 +1145,16 @@ gtk_text_view_class_init (GtkTextViewClass *klass)
+   add_move_binding (binding_set, GDK_KP_End, 0,
+                     GTK_MOVEMENT_DISPLAY_LINE_ENDS, 1);
+   
+-  add_move_binding (binding_set, GDK_Home, GDK_CONTROL_MASK,
++  add_move_binding (binding_set, GDK_Home, OS_CTRL,
+                     GTK_MOVEMENT_BUFFER_ENDS, -1);
+ 
+-  add_move_binding (binding_set, GDK_KP_Home, GDK_CONTROL_MASK,
++  add_move_binding (binding_set, GDK_KP_Home, OS_CTRL,
+                     GTK_MOVEMENT_BUFFER_ENDS, -1);
+   
+-  add_move_binding (binding_set, GDK_End, GDK_CONTROL_MASK,
++  add_move_binding (binding_set, GDK_End, OS_CTRL,
+                     GTK_MOVEMENT_BUFFER_ENDS, 1);
+ 
+-  add_move_binding (binding_set, GDK_KP_End, GDK_CONTROL_MASK,
++  add_move_binding (binding_set, GDK_KP_End, OS_CTRL,
+                     GTK_MOVEMENT_BUFFER_ENDS, 1);
+   
+   add_move_binding (binding_set, GDK_Page_Up, 0,
+@@ -1163,33 +1169,33 @@ gtk_text_view_class_init (GtkTextViewClass *klass)
+   add_move_binding (binding_set, GDK_KP_Page_Down, 0,
+                     GTK_MOVEMENT_PAGES, 1);
+ 
+-  add_move_binding (binding_set, GDK_Page_Up, GDK_CONTROL_MASK,
++  add_move_binding (binding_set, GDK_Page_Up, OS_CTRL,
+                     GTK_MOVEMENT_HORIZONTAL_PAGES, -1);
+ 
+-  add_move_binding (binding_set, GDK_KP_Page_Up, GDK_CONTROL_MASK,
++  add_move_binding (binding_set, GDK_KP_Page_Up, OS_CTRL,
+                     GTK_MOVEMENT_HORIZONTAL_PAGES, -1);
+   
+-  add_move_binding (binding_set, GDK_Page_Down, GDK_CONTROL_MASK,
++  add_move_binding (binding_set, GDK_Page_Down, OS_CTRL,
+                     GTK_MOVEMENT_HORIZONTAL_PAGES, 1);
+ 
+-  add_move_binding (binding_set, GDK_KP_Page_Down, GDK_CONTROL_MASK,
++  add_move_binding (binding_set, GDK_KP_Page_Down, OS_CTRL,
+                     GTK_MOVEMENT_HORIZONTAL_PAGES, 1);
+ 
+   /* Select all */
+-  gtk_binding_entry_add_signal (binding_set, GDK_a, GDK_CONTROL_MASK,
++  gtk_binding_entry_add_signal (binding_set, GDK_a, OS_CTRL,
+ 				"select-all", 1,
+   				G_TYPE_BOOLEAN, TRUE);
+ 
+-  gtk_binding_entry_add_signal (binding_set, GDK_slash, GDK_CONTROL_MASK,
++  gtk_binding_entry_add_signal (binding_set, GDK_slash, OS_CTRL,
+ 				"select-all", 1,
+   				G_TYPE_BOOLEAN, TRUE);
+   
+   /* Unselect all */
+-  gtk_binding_entry_add_signal (binding_set, GDK_backslash, GDK_CONTROL_MASK,
++  gtk_binding_entry_add_signal (binding_set, GDK_backslash, OS_CTRL,
+ 				 "select-all", 1,
+ 				 G_TYPE_BOOLEAN, FALSE);
+ 
+-  gtk_binding_entry_add_signal (binding_set, GDK_a, GDK_SHIFT_MASK | GDK_CONTROL_MASK,
++  gtk_binding_entry_add_signal (binding_set, GDK_a, GDK_SHIFT_MASK | OS_CTRL,
+ 				 "select-all", 1,
+ 				 G_TYPE_BOOLEAN, FALSE);
+ 
+@@ -1211,48 +1217,48 @@ gtk_text_view_class_init (GtkTextViewClass *klass)
+   gtk_binding_entry_add_signal (binding_set, GDK_BackSpace, GDK_SHIFT_MASK,
+ 				"backspace", 0);
+ 
+-  gtk_binding_entry_add_signal (binding_set, GDK_Delete, GDK_CONTROL_MASK,
++  gtk_binding_entry_add_signal (binding_set, GDK_Delete, OS_CTRL,
+ 				"delete-from-cursor", 2,
+ 				G_TYPE_ENUM, GTK_DELETE_WORD_ENDS,
+ 				G_TYPE_INT, 1);
+ 
+-  gtk_binding_entry_add_signal (binding_set, GDK_KP_Delete, GDK_CONTROL_MASK,
++  gtk_binding_entry_add_signal (binding_set, GDK_KP_Delete, OS_CTRL,
+ 				"delete-from-cursor", 2,
+ 				G_TYPE_ENUM, GTK_DELETE_WORD_ENDS,
+ 				G_TYPE_INT, 1);
+   
+-  gtk_binding_entry_add_signal (binding_set, GDK_BackSpace, GDK_CONTROL_MASK,
++  gtk_binding_entry_add_signal (binding_set, GDK_BackSpace, OS_CTRL,
+ 				"delete-from-cursor", 2,
+ 				G_TYPE_ENUM, GTK_DELETE_WORD_ENDS,
+ 				G_TYPE_INT, -1);
+ 
+-  gtk_binding_entry_add_signal (binding_set, GDK_Delete, GDK_SHIFT_MASK | GDK_CONTROL_MASK,
++  gtk_binding_entry_add_signal (binding_set, GDK_Delete, GDK_SHIFT_MASK | OS_CTRL,
+ 				"delete-from-cursor", 2,
+ 				G_TYPE_ENUM, GTK_DELETE_PARAGRAPH_ENDS,
+ 				G_TYPE_INT, 1);
+ 
+-  gtk_binding_entry_add_signal (binding_set, GDK_KP_Delete, GDK_SHIFT_MASK | GDK_CONTROL_MASK,
++  gtk_binding_entry_add_signal (binding_set, GDK_KP_Delete, GDK_SHIFT_MASK | OS_CTRL,
+ 				"delete-from-cursor", 2,
+ 				G_TYPE_ENUM, GTK_DELETE_PARAGRAPH_ENDS,
+ 				G_TYPE_INT, 1);
+ 
+-  gtk_binding_entry_add_signal (binding_set, GDK_BackSpace, GDK_SHIFT_MASK | GDK_CONTROL_MASK,
++  gtk_binding_entry_add_signal (binding_set, GDK_BackSpace, GDK_SHIFT_MASK | OS_CTRL,
+ 				"delete-from-cursor", 2,
+ 				G_TYPE_ENUM, GTK_DELETE_PARAGRAPH_ENDS,
+ 				G_TYPE_INT, -1);
+ 
+   /* Cut/copy/paste */
+ 
+-  gtk_binding_entry_add_signal (binding_set, GDK_x, GDK_CONTROL_MASK,
++  gtk_binding_entry_add_signal (binding_set, GDK_x, OS_CTRL,
+ 				"cut-clipboard", 0);
+-  gtk_binding_entry_add_signal (binding_set, GDK_c, GDK_CONTROL_MASK,
++  gtk_binding_entry_add_signal (binding_set, GDK_c, OS_CTRL,
+ 				"copy-clipboard", 0);
+-  gtk_binding_entry_add_signal (binding_set, GDK_v, GDK_CONTROL_MASK,
++  gtk_binding_entry_add_signal (binding_set, GDK_v, OS_CTRL,
+ 				"paste-clipboard", 0);
+ 
+   gtk_binding_entry_add_signal (binding_set, GDK_Delete, GDK_SHIFT_MASK,
+ 				"cut-clipboard", 0);
+-  gtk_binding_entry_add_signal (binding_set, GDK_Insert, GDK_CONTROL_MASK,
++  gtk_binding_entry_add_signal (binding_set, GDK_Insert, OS_CTRL,
+ 				"copy-clipboard", 0);
+   gtk_binding_entry_add_signal (binding_set, GDK_Insert, GDK_SHIFT_MASK,
+ 				"paste-clipboard", 0);
+@@ -1268,17 +1274,17 @@ gtk_text_view_class_init (GtkTextViewClass *klass)
+ 				"toggle-cursor-visible", 0);
+ 
+   /* Control-tab focus motion */
+-  gtk_binding_entry_add_signal (binding_set, GDK_Tab, GDK_CONTROL_MASK,
++  gtk_binding_entry_add_signal (binding_set, GDK_Tab, OS_CTRL,
+ 				"move-focus", 1,
+ 				GTK_TYPE_DIRECTION_TYPE, GTK_DIR_TAB_FORWARD);
+-  gtk_binding_entry_add_signal (binding_set, GDK_KP_Tab, GDK_CONTROL_MASK,
++  gtk_binding_entry_add_signal (binding_set, GDK_KP_Tab, OS_CTRL,
+ 				"move-focus", 1,
+ 				GTK_TYPE_DIRECTION_TYPE, GTK_DIR_TAB_FORWARD);
+   
+-  gtk_binding_entry_add_signal (binding_set, GDK_Tab, GDK_SHIFT_MASK | GDK_CONTROL_MASK,
++  gtk_binding_entry_add_signal (binding_set, GDK_Tab, GDK_SHIFT_MASK | OS_CTRL,
+ 				"move-focus", 1,
+ 				GTK_TYPE_DIRECTION_TYPE, GTK_DIR_TAB_BACKWARD);
+-  gtk_binding_entry_add_signal (binding_set, GDK_KP_Tab, GDK_SHIFT_MASK | GDK_CONTROL_MASK,
++  gtk_binding_entry_add_signal (binding_set, GDK_KP_Tab, GDK_SHIFT_MASK | OS_CTRL,
+ 				"move-focus", 1,
+ 				GTK_TYPE_DIRECTION_TYPE, GTK_DIR_TAB_BACKWARD);
+ 
+@@ -4270,7 +4276,7 @@ gtk_text_view_key_press_event (GtkWidget *widget, GdkEventKey *event)
+   else if ((event->keyval == GDK_Tab ||
+             event->keyval == GDK_KP_Tab ||
+             event->keyval == GDK_ISO_Left_Tab) &&
+-           !(event->state & GDK_CONTROL_MASK))
++           !(event->state & OS_CTRL))
+     {
+       /* If the text widget isn't editable overall, or if the application
+        * has turned off "accepts_tab", move the focus instead

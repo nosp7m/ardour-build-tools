@@ -411,6 +411,7 @@ autoconfbuild --disable-modules --without-gdiplus --with-included-loaders=yes --
 
 src gtk+-2.24.23 tar.bz http://ardour.org/files/deps/gtk+-2.24.23-quartz-ardour6.tar.bz2
 patch -p1 < $this_script_dir/misc-patches/gtk-colorwheel-surface.patch
+patch -p1 < $this_script_dir/misc-patches/gtk-osx-cmd-ctrl.patch
 aclocal
 autoconf
 automake --add-missing --copy --force-missing
