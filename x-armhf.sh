@@ -985,7 +985,7 @@ find $APPLIB/ -name "*.so*" -print0 | xargs -0 chmod u+w
 find $APPLIB/ -name "*.so*" -print0 | xargs -0 chmod a+rx
 if [ x$DEBUG = xF ]; then
 	echo " === Stripping all libraries"
-	${XPREFIX}-strip -s ${APPLIB}/ardour-*
+	${XPREFIX}-strip -s ${APPLIB}/ardour-* || true
 	find $APPLIB/ -name "*.so*" -print0 | xargs -0 ${XPREFIX}-strip -s
 fi
 
