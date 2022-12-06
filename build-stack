@@ -387,7 +387,8 @@ defmod vamp vamp-plugin-sdk 2.8.0 https://code.soundsoftware.ac.uk/attachments/d
 #defmod vamp vamp-plugin-sdk 2.9.0 https://code.soundsoftware.ac.uk/attachments/download/2588/ gz # vamp 2.9 need c++11
 defmod rubberband 3.1.0 http://breakfastquay.com/files/releases/ bz2
 defmod cppunit 1.13.2 http://dev-www.libreoffice.org/src/ gz
-defmod libsndfile libsndfile 1.0.27 http://www.mega-nerd.com/libsndfile/files/ gz
+#defmod libsndfile libsndfile 1.0.27 http://www.mega-nerd.com/libsndfile/files/ gz
+defmod libsndfile libsndfile 1.1.0-41-gd8503a66 http://ardour.org/files/deps/ xz libsndfile-1.1.0
 defmod libusb 1.0.20 http://downloads.sourceforge.net/project/libusb/libusb-1.0/libusb-1.0.20/ bz2
 defmod nss nss-3.45-with-nspr-4.21 '' https://ftp.mozilla.org/pub/security/nss/releases/NSS_3_45_RTM/src/ gz nss-3.45
 defmod nsspem nss-pem-1.0.2 '' http://ardour.org/files/deps/ xz
@@ -1469,19 +1470,19 @@ fi
 
 basic_builder libvorbis
 
+basic_builder opus
+
 if [ x$OSX != x ] ; then
     # sndfile-play incorrectly includes <Carbon.h> which no longer works on Lion
     tar xf $MOD_libsndfile_local_tarball \
-    && sed -i.bak 's/ examples regtest tests programs//' $MOD_libsndfile_unpacked/Makefile.in \
-    && sed -i.bak 's/12292/24584/' $MOD_libsndfile_unpacked/src/common.h \
     && sed -i.bak 's/ -Wvla//' $MOD_libsndfile_unpacked/configure \
     && (set -e && cd $MOD_libsndfile_unpacked \
         && CFLAGS="$GLOBAL_CFLAGS -I/System/Library/Frameworks/Carbon.framework/Headers" \
-           LDFLAGS="$GLOBAL_LDFLAGS -L$PREFIX/lib -lFLAC -lvorbis -logg" \
+           LDFLAGS="$GLOBAL_LDFLAGS -L$PREFIX/lib -lFLAC -lvorbis -logg -lopus" \
            CXXFLAGS="$GLOBAL_CXXFLAGS" ./configure $GLOBAL_CONF --disable-silent-rules \
         && make && make install \
        ) || die "sndfile build failed"
-    sed -i.bak 's/ -lsndfile/ -lsndfile -lvorbis -lvorbisenc -lFLAC -logg/' $PREFIX/lib/pkgconfig/sndfile.pc
+    sed -i.bak 's/ -lsndfile/ -lsndfile -lvorbis -lvorbisenc -lFLAC -logg -lopus/' $PREFIX/lib/pkgconfig/sndfile.pc
 
     # samplerate incorrectly includes <Carbon.h> which no longer works on Lion
     tar xf $MOD_libsamplerate_local_tarball \
@@ -1493,9 +1494,7 @@ if [ x$OSX != x ] ; then
         && make && make install
        ) || die "samplerate build failed"
 else
-    #basic_builder libsndfile
     tar xf $MOD_libsndfile_local_tarball \
-    && sed -i.bak 's/12292/24584/' $MOD_libsndfile_unpacked/src/common.h \
     && sed -i.bak 's/ -Wvla//' $MOD_libsndfile_unpacked/configure \
 		&& (set -e && cd $MOD_libsndfile_unpacked  && basic_buildonly sndfile ) || die "sndfile build failed"
 

@@ -251,16 +251,14 @@ wq
 EOF
 autoconfbuild
 
-src libsndfile-1.0.27 tar.gz http://www.mega-nerd.com/libsndfile/files/libsndfile-1.0.27.tar.gz
-sed -i 's/12292/24584/' src/common.h
-ed Makefile.in << EOF
-%s/ examples regtest tests programs//
-wq
-EOF
-LDFLAGS="-lFLAC -lvorbis -logg" \
+src opus-1.3.1 tar.gz https://archive.mozilla.org/pub/opus/opus-1.3.1.tar.gz
+autoconfbuild
+
+src libsndfile-1.1.0 tar.xz  http://ardour.org/files/deps/libsndfile-1.1.0-41-gd8503a66.tar.xz -41-gd8503a66
+LDFLAGS="-lFLAC -lvorbis -logg -lopus" \
 autoconfbuild
 ed $PREFIX/lib/pkgconfig/sndfile.pc << EOF
-%s/ -lsndfile/ -lsndfile -lvorbis -lvorbisenc -lFLAC -logg/
+%s/ -lsndfile/ -lsndfile -lvorbis -lvorbisenc -lFLAC -logg -lopus/
 wq
 EOF
 
