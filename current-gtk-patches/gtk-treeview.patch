@@ -14,7 +14,7 @@
  
 +      /* ARDOUR HACK */
 +
-+      if (g_object_get_data (G_OBJECT(tree_view), "mouse-edits-require-mod1")) {
++      if (g_object_get_data (G_OBJECT(column), "mouse-edits-require-mod1")) {
 +             edits_allowed = (event->state & GDK_MOD1_MASK);
 +      } else {
 +             /* regular GTK design: do edits if none of the default modifiers are active */

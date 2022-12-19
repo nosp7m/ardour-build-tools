@@ -1171,9 +1171,11 @@ tar xf $MOD_gtk_local_tarball && (
   set -e
 	gtk_colorwheel_patch=$this_script_dir/misc-patches/gtk-colorwheel-surface.patch
 	gtk_cmdctrl_patch=$this_script_dir/misc-patches/gtk-osx-cmd-ctrl.patch
+	gtk_treecolumn_patch=$this_script_dir/misc-patches/gtk-treecolumn.patch
   cd $MOD_gtk_unpacked \
 	&& patch -p1 < $gtk_colorwheel_patch \
-	&& patch -p1 < $gtk_cmdctrl_patch
+	&& patch -p1 < $gtk_cmdctrl_patch \
+	&& patch -p1 < $gtk_treecolumn_patch
 
   CXXFLAGS="$GLOBAL_CXXFLAGS" CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" \
     ./configure --enable-maintainer-mode --prefix=$PREFIX --libdir=$PREFIX/lib \

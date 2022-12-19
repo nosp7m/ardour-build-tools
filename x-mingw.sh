@@ -386,6 +386,7 @@ autoconfbuild --disable-modules --without-gdiplus --with-included-loaders=yes
 # latest: http://ftp.acc.umu.se/pub/GNOME/sources/gtk+/2.24/gtk+-2.24.32.tar.xz
 src gtk+-2.24.25 tar.xz http://ftp.gnome.org/pub/gnome/sources/gtk+/2.24/gtk+-2.24.25.tar.xz
 patch -p1 < $this_script_dir/misc-patches/gtk-colorwheel-surface.patch
+patch -p1 < $this_script_dir/misc-patches/gtk-treecolumn.patch
 # cross-compiling demos does not work
 ed Makefile.in << EOF
 %s/demos / /

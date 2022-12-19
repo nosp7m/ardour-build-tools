@@ -1,0 +1,13 @@
+diff --git a/gtk/gtktreeview.c b/gtk/gtktreeview.c
+index e0b4afa..32bd293 100644
+--- a/gtk/gtktreeview.c
++++ b/gtk/gtktreeview.c
+@@ -2701,7 +2701,7 @@ gtk_tree_view_button_press (GtkWidget      *widget,
+ 
+       /* ARDOUR HACK */
+ 
+-      if (g_object_get_data (G_OBJECT(tree_view), "mouse-edits-require-mod1")) {
++      if (g_object_get_data (G_OBJECT(column), "mouse-edits-require-mod1")) {
+              edits_allowed = (event->state & GDK_MOD1_MASK);
+       } else {
+              /* regular GTK design: do edits if none of the default modifiers are active */
