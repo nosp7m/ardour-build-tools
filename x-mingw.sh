@@ -386,7 +386,6 @@ autoconfbuild --disable-modules --without-gdiplus --with-included-loaders=yes
 # latest: http://ftp.acc.umu.se/pub/GNOME/sources/gtk+/2.24/gtk+-2.24.32.tar.xz
 src gtk+-2.24.25 tar.xz http://ftp.gnome.org/pub/gnome/sources/gtk+/2.24/gtk+-2.24.25.tar.xz
 patch -p1 < $this_script_dir/misc-patches/gtk-colorwheel-surface.patch
-patch -p1 < $this_script_dir/misc-patches/gtk-treecolumn.patch
 # cross-compiling demos does not work
 ed Makefile.in << EOF
 %s/demos / /
@@ -424,7 +423,7 @@ patch -p1 << EOF
  
 +      /* ARDOUR HACK */
 +
-+      if (g_object_get_data (G_OBJECT(tree_view), "mouse-edits-require-mod1")) {
++      if (g_object_get_data (G_OBJECT(column), "mouse-edits-require-mod1")) {
 +             edits_allowed = (event->state & GDK_MOD1_MASK);
 +      } else {
 +             /* regular GTK design: do edits if none of the default modifiers are active */

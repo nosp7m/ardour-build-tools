@@ -1171,7 +1171,6 @@ tar xf $MOD_gtk_local_tarball && (
   set -e
 	gtk_colorwheel_patch=$this_script_dir/misc-patches/gtk-colorwheel-surface.patch
 	gtk_cmdctrl_patch=$this_script_dir/misc-patches/gtk-osx-cmd-ctrl.patch
-	gtk_treecolumn_patch=$this_script_dir/misc-patches/gtk-treecolumn.patch
   cd $MOD_gtk_unpacked \
 	&& patch -p1 < $gtk_colorwheel_patch \
 	&& patch -p1 < $gtk_cmdctrl_patch \
@@ -1187,6 +1186,11 @@ tar xf $MOD_gtk_local_tarball && (
 .
 wq
 EOF
+	if [ x$OSX = x ] ; then
+		patch -p1 < $this_script_dir/current-gtk-patches/gtk-treeview.patch
+	else
+		patch -p1 < $this_script_dir/misc-patches/gtk-treecolumn.patch
+	fi
 	if [ x$OSX != x -a "$OSX_TARGET" != "ppc" ] ; then
 		patch -p1 < $this_script_dir/current-gtk-patches/gdk-draw-combined.diff
 	fi
