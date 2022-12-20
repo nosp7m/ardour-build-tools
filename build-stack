@@ -1144,7 +1144,7 @@ GLOBAL_CONF="$GLOBAL_CONF --with-included-loaders=yes"
 basic_builder gdkpixbuf
 ) || die
 
-if [ "$OSX_TARGET" != "ppc" -a $OSX_TARGET != "monterey" -a $OSX_TARGET != "ventura" ]; then
+if test "$OSX_TARGET" != "ppc" -a "$OSX_TARGET" != "monterey" -a "$OSX_TARGET" != "ventura"; then
     # only needed for gtk tar ball.
     # if used w/ ppc python we lack /Users/ppc/gtk/inst/bin/python-config
 
@@ -1174,7 +1174,6 @@ tar xf $MOD_gtk_local_tarball && (
   cd $MOD_gtk_unpacked \
 	&& patch -p1 < $gtk_colorwheel_patch \
 	&& patch -p1 < $gtk_cmdctrl_patch \
-	&& patch -p1 < $gtk_treecolumn_patch
 
   CXXFLAGS="$GLOBAL_CXXFLAGS" CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" \
     ./configure --enable-maintainer-mode --prefix=$PREFIX --libdir=$PREFIX/lib \
