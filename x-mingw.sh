@@ -504,6 +504,52 @@ autoconfbuild --enable-single --enable-float --enable-sse --with-our-malloc --en
 make clean
 autoconfbuild --enable-type-prefix --with-our-malloc --enable-avx --disable-mpi --enable-threads --with-combined-threads --disable-static --enable-shared
 
+src libxslt-1.1.34 tar.gz http://xmlsoft.org/download/libxslt-1.1.34.tar.gz
+LDFLAGS=" -lxml2"  \
+autoconfbuild --with-python=no --with-libxml-prefix=$PREFIX --with-libxml-include-prefix=$PREFIX/include/libxml2 --with-libxml-libs-prefix=$PREFIX/lib 
+
+################################################################################
+src raptor2-2.0.14 tar.gz http://download.librdf.org/source/raptor2-2.0.14.tar.gz
+ed src/CMakeLists.txt << EOF
+/raptor_parse.c
+i
+  raptor_escaped.c
+  raptor_ntriples.c
+.
+wq
+EOF
+ed CMakeLists.txt << EOF
+0i
+set(CMAKE_SYSTEM_NAME Windows)
+set(CMAKE_C_COMPILER ${XPREFIX}-gcc)
+set(CMAKE_CXX_COMPILER ${XPREFIX}-c++)
+set(CMAKE_RC_COMPILER ${XPREFIX}-windres)
+.
+wq
+EOF
+rm -rf build/
+mkdir build && cd build
+  cmake \
+    -DCMAKE_INSTALL_PREFIX=$PREFIX -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_SYSTEM_NAME=Windows -DBUILD_SHARED_LIBS=ON -DRAPTOR_WWW=OFF \
+    ..
+make $MAKEFLAGS && make install
+
+src LRDF-0.5.1-rg tar.gz https://github.com/x42/LRDF/archive/0.5.1-rg.tar.gz
+ed lrdf.h << EOF
+/#include
+i
+#include <stdint.h>
+.
+wq
+EOF
+sh ./autogen.sh --build=${HPREFIX}-linux --host=${XPREFIX}
+autoconfbuild
+
+ed $PREFIX/lib/pkgconfig/lrdf.pc << EOF
+%s/-llrdf/-llrdf -lraptor2/
+wq
+
 ################################################################################
 src taglib-1.9.1 tar.gz http://taglib.github.io/releases/taglib-1.9.1.tar.gz
 ed CMakeLists.txt << EOF
