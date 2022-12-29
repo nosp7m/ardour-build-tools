@@ -549,6 +549,7 @@ autoconfbuild
 ed $PREFIX/lib/pkgconfig/lrdf.pc << EOF
 %s/-llrdf/-llrdf -lraptor2/
 wq
+EOF
 
 ################################################################################
 src taglib-1.9.1 tar.gz http://taglib.github.io/releases/taglib-1.9.1.tar.gz
