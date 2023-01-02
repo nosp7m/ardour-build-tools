@@ -1189,10 +1189,12 @@ EOF
 		patch -p1 < $this_script_dir/current-gtk-patches/gtk-treeview.patch
 	else
 		patch -p1 < $this_script_dir/misc-patches/gtk-treecolumn.patch
-		patch -p1 < $this_script_dir/misc-patches/gtk-mac-ventura-even-workaround.patch
 	fi
 	if [ x$OSX != x -a "$OSX_TARGET" != "ppc" ] ; then
 		patch -p1 < $this_script_dir/current-gtk-patches/gdk-draw-combined.diff
+	fi
+	if [ x$OSX != x ] ; then
+		patch -p1 < $this_script_dir/misc-patches/gtk-mac-ventura-even-workaround.patch
 	fi
   sed -i.bak 's/ demos / /g' Makefile
   make && make install

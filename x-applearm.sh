@@ -411,7 +411,6 @@ src gtk+-2.24.23 tar.bz http://ardour.org/files/deps/gtk+-2.24.23-quartz-ardour6
 patch -p1 < $this_script_dir/misc-patches/gtk-colorwheel-surface.patch
 patch -p1 < $this_script_dir/misc-patches/gtk-osx-cmd-ctrl.patch
 patch -p1 < $this_script_dir/misc-patches/gtk-treecolumn.patch
-patch -p1 < $this_script_dir/misc-patches/gtk-mac-ventura-even-workaround.patch
 aclocal
 autoconf
 automake --add-missing --copy --force-missing
@@ -428,6 +427,7 @@ ed gtk/gtkclipboard-quartz.c << EOF
 wq
 EOF
 patch -p1 < $this_script_dir/current-gtk-patches/gdk-draw-combined.diff
+patch -p1 < $this_script_dir/misc-patches/gtk-mac-ventura-even-workaround.patch
 LC_ALL=C sed -i.bak 's/ demos / /g' Makefile
 
 make $MAKEFLAGS
