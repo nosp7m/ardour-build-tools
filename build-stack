@@ -1155,7 +1155,7 @@ if test "$OSX_TARGET" != "ppc" -a "$OSX_TARGET" != "monterey" -a "$OSX_TARGET" !
         tar xf $MOD_gobjectintrospection_local_tarball \
 	&& ( \
 	  cd $MOD_gobjectintrospection_unpacked \
-	  && CFLAGS="$GLOBAL_CFLAGS" ./configure $GLOBAL_CONF CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS -L$PREFIX/lib -lintl" GIR_CFLAGS="-D_POSIX_C_SOURCE" \
+	  && PYTHON="" CFLAGS="$GLOBAL_CFLAGS" ./configure $GLOBAL_CONF CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS -L$PREFIX/lib -lintl" GIR_CFLAGS="-D_POSIX_C_SOURCE" \
 	  && sed -i.bak 's/realpath = extract_libtool.*$/realpath = os.path.abspath(extract_libtool(self.path))/' giscanner/libtoolimporter.py \
 	  && make INTROSPECTION_SCANNER_ARGS="-I$PREFIX/include -D_POSIX_C_SOURCE -DBYTE_ORDER=LITTLE_ENDIAN" CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" \
 	  && make install \
