@@ -1,0 +1,21 @@
+diff --git a/src/cocoa_in_gtk2.mm b/src/cocoa_in_gtk2.mm
+index 9c6314d..1262dca 100644
+--- a/src/cocoa_in_gtk2.mm
++++ b/src/cocoa_in_gtk2.mm
+@@ -286,13 +286,13 @@
+ 		switch([nsevent type]) {
+ 		case NSEventTypeFlagsChanged:
+ 			[view flagsChanged:nsevent];
+-			return GDK_FILTER_REMOVE;
++			break; // return GDK_FILTER_REMOVE;
+ 		case NSEventTypeMouseEntered:
+ 			[view mouseEntered:nsevent];
+-			return GDK_FILTER_REMOVE;
++			break; // return GDK_FILTER_REMOVE;
+ 		case NSEventTypeMouseExited:
+ 			[view mouseExited:nsevent];
+-			return GDK_FILTER_REMOVE;
++			break; // return GDK_FILTER_REMOVE;
+ 
+ 		/* Explicitly pass though mouse events.  Needed for mouse-drags leaving
+ 		   the window, and mouse-up after that. */

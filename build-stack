@@ -1605,6 +1605,9 @@ fi
 
 (
 tar xf $MOD_suil_local_tarball && cd $MOD_suil_unpacked || exit
+if [ x$OSX != x ] ; then
+patch -p1 < $this_script_dir/misc-patches/suil-macos-event.patch
+fi
 waf_buildonly suil
 ) || die
 
