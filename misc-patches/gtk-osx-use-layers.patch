@@ -1,0 +1,28 @@
+diff --git a/gdk/quartz/GdkQuartzView.c b/gdk/quartz/GdkQuartzView.c
+index 86f5569..550cda7 100644
+--- a/gdk/quartz/GdkQuartzView.c
++++ b/gdk/quartz/GdkQuartzView.c
+@@ -584,6 +584,23 @@
+   return YES;
+ }
+ 
++-(BOOL)wantsUpdateLayer
++{
++  return NO;
++}
++
++#if 0
++-(BOOL)CanDrawSubviewsIntoLayer
++{
++  return YES;
++}
++#endif
++
++-(BOOL)wantsLayers
++{
++  return YES;
++}
++
+ -(BOOL)isOpaque
+ {
+   if (GDK_WINDOW_DESTROYED (gdk_window))

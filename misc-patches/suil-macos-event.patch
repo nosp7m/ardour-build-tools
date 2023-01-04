@@ -1,21 +1,22 @@
 diff --git a/src/cocoa_in_gtk2.mm b/src/cocoa_in_gtk2.mm
-index 9c6314d..1262dca 100644
+index 9c6314d..f24ede3 100644
 --- a/src/cocoa_in_gtk2.mm
 +++ b/src/cocoa_in_gtk2.mm
-@@ -286,13 +286,13 @@
- 		switch([nsevent type]) {
- 		case NSEventTypeFlagsChanged:
- 			[view flagsChanged:nsevent];
--			return GDK_FILTER_REMOVE;
-+			break; // return GDK_FILTER_REMOVE;
- 		case NSEventTypeMouseEntered:
- 			[view mouseEntered:nsevent];
--			return GDK_FILTER_REMOVE;
-+			break; // return GDK_FILTER_REMOVE;
- 		case NSEventTypeMouseExited:
- 			[view mouseExited:nsevent];
--			return GDK_FILTER_REMOVE;
-+			break; // return GDK_FILTER_REMOVE;
+@@ -357,7 +357,7 @@
+ 			wrap->idle_id = 0;
+ 		}
  
- 		/* Explicitly pass though mouse events.  Needed for mouse-drags leaving
- 		   the window, and mouse-up after that. */
+-		gdk_window_remove_filter(wrap->flt_win, event_filter, wrapper->impl);
++		//gdk_window_remove_filter(wrap->flt_win, event_filter, wrapper->impl);
+ 		gtk_object_destroy(GTK_OBJECT(wrap));
+ 	}
+ }
+@@ -402,7 +402,7 @@
+ 
+ 	GdkWindow* window = gtk_widget_get_window(GTK_WIDGET(wrap));
+ 	wrap->flt_win = gtk_widget_get_window(parent);
+-	gdk_window_add_filter(wrap->flt_win, event_filter, wrap);
++	//gdk_window_add_filter(wrap->flt_win, event_filter, wrap);
+ 
+ 	NSView* parent_view = gdk_quartz_window_get_nsview(window);
+ 	suil_add_feature(features, &n_features, LV2_UI__parent, parent_view);

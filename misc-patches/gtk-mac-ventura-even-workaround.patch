@@ -1,9 +1,5 @@
-See https://gitlab.gnome.org/GNOME/gtk/-/merge_requests/5280/diffs
-and https://gitlab.gnome.org/GNOME/gtk/-/issues/5305#note_1598624
-and https://tracker.ardour.org/view.php?id=9187#c27158
-
 diff --git a/gdk/quartz/GdkQuartzView.c b/gdk/quartz/GdkQuartzView.c
-index 6b8d6d0..86f5569 100644
+index 8da253f..86f5569 100644
 --- a/gdk/quartz/GdkQuartzView.c
 +++ b/gdk/quartz/GdkQuartzView.c
 @@ -555,6 +555,9 @@
@@ -16,15 +12,7 @@ index 6b8d6d0..86f5569 100644
        trackingRect = 0;
      }
  
-@@ -657,6 +660,7 @@
-     }
- 
-   impl->in_paint_rect_count++;
-+  /* this essentially generates an expose event */
-   _gdk_window_process_updates_recurse (gdk_window, region);
-   impl->in_paint_rect_count--;
- 
-@@ -683,12 +687,19 @@
+@@ -684,12 +687,19 @@
    GdkWindowImplQuartz *impl = GDK_WINDOW_IMPL_QUARTZ (private->impl);
    NSRect rect;
  
@@ -44,7 +32,7 @@ index 6b8d6d0..86f5569 100644
        trackingRect = 0;
      }
  
-@@ -700,10 +711,20 @@
+@@ -701,10 +711,20 @@
     */
  
    rect = [self bounds];
@@ -65,7 +53,7 @@ index 6b8d6d0..86f5569 100644
  }
  
  -(void)viewDidMoveToWindow
-@@ -719,6 +740,10 @@
+@@ -720,6 +740,10 @@
    if (newWindow == nil && trackingRect)
      {
        [self removeTrackingRect: trackingRect];
@@ -77,18 +65,10 @@ index 6b8d6d0..86f5569 100644
      }
  }
 diff --git a/gdk/quartz/gdkevents-quartz.c b/gdk/quartz/gdkevents-quartz.c
-index ebc50fb..73b37cf 100644
+index ebc50fb..3cbb735 100644
 --- a/gdk/quartz/gdkevents-quartz.c
 +++ b/gdk/quartz/gdkevents-quartz.c
-@@ -452,6 +452,7 @@ get_window_point_from_screen_point (GdkWindow *window,
- 
-   private = (GdkWindowObject *)window;
-   nswindow = ((GdkWindowImplQuartz *)private->impl)->toplevel;
-+	//nswindow = (GdkQuartzNSWindow*)gdk_quartz_window_get_nswindow (window);
- 
-   point = [nswindow convertScreenToBase:screen_point];
- 
-@@ -888,10 +889,46 @@ find_window_for_ns_event (NSEvent *nsevent,
+@@ -888,10 +888,43 @@ find_window_for_ns_event (NSEvent *nsevent,
        /* Only handle our own entered/exited events, not the ones for the
         * titlebar buttons.
         */
@@ -97,9 +77,6 @@ index ebc50fb..73b37cf 100644
          return toplevel;
 -      else
 -        return NULL;
-+
-+      if ([view trackingRect] == nsevent.trackingNumber)
-+          return toplevel;
 +
 +      /* MacOS 13 isn't sending the trackingArea events so we have to
 +       * rely on the cursorRect events that we discarded in earlier
@@ -138,7 +115,7 @@ index ebc50fb..73b37cf 100644
  
      case NSKeyDown:
      case NSKeyUp:
-@@ -1039,12 +1076,9 @@ fill_scroll_event (GdkWindow          *window,
+@@ -1039,12 +1072,9 @@ fill_scroll_event (GdkWindow          *window,
                     GdkScrollDirection  direction)
  {
    GdkWindowObject *private;
@@ -151,31 +128,6 @@ index ebc50fb..73b37cf 100644
    event->any.type = GDK_SCROLL;
    event->scroll.window = window;
    event->scroll.time = get_time_from_ns_event (nsevent);
-diff --git a/gdk/quartz/gdkquartz.h b/gdk/quartz/gdkquartz.h
-index 3c42983..4d666e0 100644
---- a/gdk/quartz/gdkquartz.h
-+++ b/gdk/quartz/gdkquartz.h
-@@ -48,8 +48,18 @@ typedef enum
-   GDK_OSX_SNOW_LEOPARD = 6,
-   GDK_OSX_LION = 7,
-   GDK_OSX_MOUNTAIN_LION = 8,
--  GDK_OSX_CURRENT = 8,
--  GDK_OSX_NEW = 99
-+  GDK_OSX_MAVERICKS = 9,
-+  GDK_OSX_YOSEMITE = 10,
-+  GDK_OSX_EL_CAPITAN = 11,
-+  GDK_OSX_SIERRA = 12,
-+  GDK_OSX_HIGH_SIERRA = 13,
-+  GDK_OSX_MOJAVE = 14,
-+  GDK_OSX_CATALINA = 15,
-+  GDK_OSX_BIGSUR = 16,
-+  GDK_OSX_MONTEREY = 17,
-+  GDK_OSX_VENTURA = 18,
-+  GDK_OSX_CURRENT = 18,
-+	GDK_OSX_NEW = 99
- } GdkOSXVersion;
- 
- NSWindow *gdk_quartz_window_get_nswindow                        (GdkWindow      *window);
 diff --git a/gdk/quartz/gdkglobals-quartz.c b/gdk/quartz/gdkglobals-quartz.c
 index f013f28..764eb10 100644
 --- a/gdk/quartz/gdkglobals-quartz.c
@@ -213,3 +165,26 @@ index f013f28..764eb10 100644
 -    return minor;
 +    return vkey;
  }
+diff --git a/gdk/quartz/gdkquartz.h b/gdk/quartz/gdkquartz.h
+index 3c42983..57f7a7b 100644
+--- a/gdk/quartz/gdkquartz.h
++++ b/gdk/quartz/gdkquartz.h
+@@ -48,7 +48,17 @@ typedef enum
+   GDK_OSX_SNOW_LEOPARD = 6,
+   GDK_OSX_LION = 7,
+   GDK_OSX_MOUNTAIN_LION = 8,
+-  GDK_OSX_CURRENT = 8,
++  GDK_OSX_MAVERICKS = 9,
++  GDK_OSX_YOSEMITE = 10,
++  GDK_OSX_EL_CAPITAN = 11,
++  GDK_OSX_SIERRA = 12,
++  GDK_OSX_HIGH_SIERRA = 13,
++  GDK_OSX_MOJAVE = 14,
++  GDK_OSX_CATALINA = 15,
++  GDK_OSX_BIGSUR = 16,
++  GDK_OSX_MONTEREY = 17,
++  GDK_OSX_VENTURA = 18,
++  GDK_OSX_CURRENT = 18,
+   GDK_OSX_NEW = 99
+ } GdkOSXVersion;
+ 

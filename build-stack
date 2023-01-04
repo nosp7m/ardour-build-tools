@@ -1195,6 +1195,7 @@ EOF
 	fi
 	if [ x$OSX != x ] ; then
 		patch -p1 < $this_script_dir/misc-patches/gtk-mac-ventura-even-workaround.patch
+		#patch -p1 < $this_script_dir/misc-patches/gtk-osx-use-layers.patch
 	fi
   sed -i.bak 's/ demos / /g' Makefile
   make && make install
