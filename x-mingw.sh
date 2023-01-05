@@ -304,11 +304,31 @@ autoconfconf
 make install CC=${XPREFIX}-gcc AR=${XPREFIX}-ar RANLIB=${XPREFIX}-ranlib
 
 src readline-8.2 tar.gz http://ftpmirror.gnu.org/readline/readline-8.2.tar.gz
-ed rlconf.h << EOF
-%s/#define COLOR_SUPPORT//
-wq
+sed -i 's/_POSIXSELECT_H_/RL_TIMEOUT_USE_SELECT/' rlprivate.h
+patch -p1 << EOF
+--- a/input.c	2023-01-05 16:59:35.840285661 +0100
++++ b/input.c	2023-01-05 16:59:41.332070780 +0100
+@@ -151,7 +151,9 @@
+ 
+ int _rl_timeout_init (void);
+ int _rl_timeout_sigalrm_handler (void);
++#if defined (RL_TIMEOUT_USE_SELECT)
+ int _rl_timeout_select (int, fd_set *, fd_set *, fd_set *, const struct timeval *, const sigset_t *);
++#endif
+ 
+ static void _rl_timeout_handle (void);
+ #if defined (RL_TIMEOUT_USE_SIGALRM)
+@@ -818,7 +820,7 @@
+       /* We know at this point that _rl_caught_signal == 0 */
+ 
+ #if defined (__MINGW32__)
+-      if (isatty (fd)
++      if (isatty (fd))
+ 	return (_getch ());	/* "There is no error return." */
+ #endif
+       result = 0;
 EOF
-bash_cv_signal_vintage=no \
+ac_cv_func_setitimer=no ac_cv_func_pselect=no bash_cv_signal_vintage=no bash_cv_posix_signals=no \
 autoconfbuild
 
 src expat-2.5.0 tar.xz https://downloads.sourceforge.net/project/expat/expat/2.5.0/expat-2.5.0.tar.xz
