@@ -223,7 +223,7 @@ src termcap-1.3.1 tar.gz http://ftpmirror.gnu.org/termcap/termcap-1.3.1.tar.gz
 MAKEFLAGS="CFLAGS=-fPIC CC=${XPREFIX}-gcc AR=${XPREFIX}-ar RANLIB=${XPREFIX}-ranlib" autoconfconf
 make install CC=${XPREFIX}-gcc AR=${XPREFIX}-ar RANLIB=${XPREFIX}-ranlib
 
-src readline-8.1 tar.gz http://ftpmirror.gnu.org/readline/readline-8.1.tar.gz
+src readline-8.2 tar.gz http://ftpmirror.gnu.org/readline/readline-8.2.tar.gz
 MAKEFLAGS="SHLIB_LIBS=-ltermcap" \
 bash_cv_wcwidth_broken=yes \
 autoconfbuild

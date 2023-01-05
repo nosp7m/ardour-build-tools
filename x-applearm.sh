@@ -234,7 +234,7 @@ EOF
 ac_cv_header_stdc=yes autoconfconf
 make install CFLAGS="-fPIC ${GLOBAL_CFLAGS}" oldincludedir=""
 
-src readline-8.1 tar.gz http://ftpmirror.gnu.org/readline/readline-8.1.tar.gz
+src readline-8.2 tar.gz http://ftpmirror.gnu.org/readline/readline-8.2.tar.gz
 ac_cv_sys_tiocgwinsz_in_termios_h=no ac_cv_header_stdc=yes \
 bash_cv_wcwidth_broken=yes \
 MAKEFLAGS="SHLIB_LIBS=-ltermcap" \

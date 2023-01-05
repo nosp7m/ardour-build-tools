@@ -303,8 +303,7 @@ src termcap-1.3.1 tar.gz http://ftpmirror.gnu.org/termcap/termcap-1.3.1.tar.gz
 autoconfconf
 make install CC=${XPREFIX}-gcc AR=${XPREFIX}-ar RANLIB=${XPREFIX}-ranlib
 
-# 8.1 has a bug in signal.c sigprocmask is used even if HAVE_POSIX_SIGNALS is not defined
-src readline-8.0-rc1 tar.gz http://ftpmirror.gnu.org/readline/readline-8.0-rc1.tar.gz
+src readline-8.2 tar.gz http://ftpmirror.gnu.org/readline/readline-8.2.tar.gz
 ed rlconf.h << EOF
 %s/#define COLOR_SUPPORT//
 wq
