@@ -378,7 +378,7 @@ autoconfbuild --with-pcre=internal --disable-silent-rules --with-libiconv=yes
 dpkg -P gettext || true
 ################################################################################
 
-src harfbuzz-2.6.2 tar.xz http://www.freedesktop.org/software/harfbuzz/release/harfbuzz-2.6.2.tar.xz
+src harfbuzz-2.6.4 tar.xz https://www.freedesktop.org/software/harfbuzz/release/harfbuzz-2.6.4.tar.xz
 autoconfbuild
 
 src pango-1.40.4 tar.xz http://ftp.gnome.org/pub/GNOME/sources/pango/1.40/pango-1.40.4.tar.xz

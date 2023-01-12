@@ -345,7 +345,7 @@ defmod 'libffi' '3.4.2' 'https://github.com/libffi/libffi/releases/download/v3.4
 defmod 'freetype' '2.9' 'https://downloads.sourceforge.net/project/freetype/freetype2/2.9/' 'bz2'
 defmod 'fontconfig' '2.13.1' 'http://www.freedesktop.org/software/fontconfig/release/' 'bz2'
 defmod 'cairo' '1.16.0' 'http://cairographics.org/releases/' 'xz'
-defmod 'harfbuzz' '0.9.35' 'http://www.freedesktop.org/software/harfbuzz/release/' 'bz2'
+defmod 'harfbuzz' '2.6.4' 'http://www.freedesktop.org/software/harfbuzz/release/' 'xz'
 defmod 'pango' '1.40.4' 'http://ftp.gnome.org/pub/GNOME/sources/pango/1.40/' 'xz'
 defmod 'gdkpixbuf' 'gdk-pixbuf' '2.31.1' 'http://ftp.gnome.org/pub/GNOME/sources/gdk-pixbuf/2.31/' 'xz'
 defmod 'intltool' '0.50.2' 'http://launchpad.net/intltool/trunk/0.50.2/+download/' 'gz'
