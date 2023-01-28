@@ -452,7 +452,7 @@ src lilv-0.24.13 tar.bz2 http://ardour.org/files/deps/lilv-0.24.13-g71a2ff5.tar.
 wafbuild --no-coverage
 
 src suil-0.10.8 tar.bz2 http://ardour.org/files/deps/suil-0.10.8-g05c2afb.tar.bz2 -g05c2afb
-patch -p1 < $this_script_dir/misc-patches/suil-macos-event.patch
+patch -p1 < $this_script_dir/misc-patches/suil-macos-event2.patch
 wafbuild
 
 src curl-7.66.0 tar.bz2 http://curl.haxx.se/download/curl-7.66.0.tar.bz2

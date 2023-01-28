@@ -1,0 +1,20 @@
+diff --git a/src/cocoa_in_gtk2.mm b/src/cocoa_in_gtk2.mm
+index 9c6314d..4d3d4be 100644
+--- a/src/cocoa_in_gtk2.mm
++++ b/src/cocoa_in_gtk2.mm
+@@ -287,6 +287,7 @@
+ 		case NSEventTypeFlagsChanged:
+ 			[view flagsChanged:nsevent];
+ 			return GDK_FILTER_REMOVE;
++#if 0
+ 		case NSEventTypeMouseEntered:
+ 			[view mouseEntered:nsevent];
+ 			return GDK_FILTER_REMOVE;
+@@ -317,6 +318,7 @@
+ 		case NSEventTypeScrollWheel:
+ 			[view scrollWheel:nsevent];
+ 			break;
++#endif
+ 		default:
+ 			break;
+ 		}
