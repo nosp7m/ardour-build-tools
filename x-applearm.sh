@@ -428,6 +428,7 @@ wq
 EOF
 patch -p1 < $this_script_dir/current-gtk-patches/gdk-draw-combined.diff
 patch -p1 < $this_script_dir/misc-patches/gtk-mac-ventura-even-workaround.patch
+patch -p1 < $this_script_dir/misc-patches/gdk-quartz-set_colorspace.diff
 #patch -p1 < $this_script_dir/misc-patches/gtk-osx-use-layers.patch
 LC_ALL=C sed -i.bak 's/ demos / /g' Makefile
 

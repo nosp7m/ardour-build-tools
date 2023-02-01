@@ -1,0 +1,14 @@
+diff --git a/gdk/quartz/GdkQuartzWindow.c b/gdk/quartz/GdkQuartzWindow.c
+index 7c08712..6576b80 100644
+--- a/gdk/quartz/GdkQuartzWindow.c
++++ b/gdk/quartz/GdkQuartzWindow.c
+@@ -240,6 +240,9 @@
+   [self setDelegate:self];
+   [self setReleasedWhenClosed:YES];
+ 
++  NSColorSpace *dcs = [NSColorSpace genericRGBColorSpace];
++  [self setColorSpace:dcs];
++
+   return self;
+ }
+ 
