@@ -507,7 +507,7 @@ echo "Requires: nss" >> $PREFIX/lib/pkgconfig/libcurl.pc
 src libsigc++-2.10.2 tar.xz http://ftp.gnome.org/pub/GNOME/sources/libsigc++/2.10/libsigc++-2.10.2.tar.xz
 autoconfbuild
 
-src glibmm-2.56.1 tar.xz https://download.gnome.org/sources/glibmm/2.54/glibmm-2.54.1.tar.xz
+src glibmm-2.56.1 tar.xz https://download.gnome.org/sources/glibmm/2.56/glibmm-2.56.1.tar.xz
 autoconfbuild
 
 src cairomm-1.12.2 tar.gz http://cairographics.org/releases/cairomm-1.12.2.tar.gz
