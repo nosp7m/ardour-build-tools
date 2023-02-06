@@ -1,3 +1,5 @@
+From: https://gitlab.freedesktop.org/pixman/pixman/-/merge_requests/71
+
 diff --git a/pixman/pixman-arm-asm.h b/pixman/pixman-arm-asm.h
 index ee78541087377907073c02f15ac546e308c39a3f..4b62cf59eedfd87e6a501f8786c41d51c829fed8 100644
 --- a/pixman/pixman-arm-asm.h
