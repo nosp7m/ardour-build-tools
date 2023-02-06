@@ -217,7 +217,6 @@ tar xzf ${SRCDIR}/jack_headers.tar.gz
 src xz-5.2.2 tar.bz2 http://tukaani.org/xz/xz-5.2.2.tar.bz2
 autoconfbuild
 
-
 src zlib-1.2.13 tar.gz https://zlib.net/zlib-1.2.13.tar.gz
 CFLAGS="-arch arm64" ./configure --prefix=$PREFIX --archs="-arch arm64"
 make $MAKEFLAGS
@@ -486,7 +485,6 @@ mkdir build && cd build
 make $MAKEFLAGS
 make install
 
-
 ################################################################################
 #git://liblo.git.sourceforge.net/gitroot/liblo/liblo
 src liblo-0.28 tar.gz http://downloads.sourceforge.net/liblo/liblo-0.28.tar.gz
@@ -573,7 +571,6 @@ make $MAKEFLAGS && make install
 src libusb-1.0.20 tar.bz2 http://downloads.sourceforge.net/project/libusb/libusb-1.0/libusb-1.0.20/libusb-1.0.20.tar.bz2
 MAKEFLAGS= \
 autoconfbuild --disable-udev
-
 
 ################################################################################
 # fix-up circular dependency.

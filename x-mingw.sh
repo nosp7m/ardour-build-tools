@@ -227,7 +227,6 @@ cpu = '$MCPU'
 endian = 'little'
 EOF
 
-
 ###############################################################################
 ## BUILD STARTS HERE
 ###############################################################################
@@ -545,14 +544,16 @@ set(CMAKE_RC_COMPILER ${XPREFIX}-windres)
 .
 wq
 EOF
+
 rm -rf build/
 mkdir build && cd build
-  cmake \
-    -DCMAKE_INSTALL_PREFIX=$PREFIX -DCMAKE_BUILD_TYPE=Release \
-    -DCMAKE_SYSTEM_NAME=Windows -DBUILD_SHARED_LIBS=ON -DRAPTOR_WWW=OFF \
-    ..
+cmake \
+	-DCMAKE_INSTALL_PREFIX=$PREFIX -DCMAKE_BUILD_TYPE=Release \
+	-DCMAKE_SYSTEM_NAME=Windows -DBUILD_SHARED_LIBS=ON -DRAPTOR_WWW=OFF \
+		..
 make $MAKEFLAGS && make install
 
+################################################################################
 src LRDF-0.5.1-rg tar.gz https://github.com/x42/LRDF/archive/0.5.1-rg.tar.gz
 ed lrdf.h << EOF
 /#include
@@ -727,10 +728,8 @@ make $MAKEFLAGS && make install
 
 ################################################################################
 src libusb-1.0.20 tar.bz2 http://downloads.sourceforge.net/project/libusb/libusb-1.0/libusb-1.0.20/libusb-1.0.20.tar.bz2
-(
-  MAKEFLAGS= \
-  autoconfbuild
-)
+MAKEFLAGS= \
+	autoconfbuild
 
 ################################################################################
 # alternative: https://github.com/chriskohlhoff/asio

@@ -1,5 +1,7 @@
 #!/bin/bash
 
+# vim: set expandtab:
+
 #
 # THIS SCRIPT EXISTS FOR THE PURPOSE OF BUILDING THE ENTIRE STACK UP UPON WHICH ARDOUR DEPENDS
 #
@@ -34,10 +36,10 @@ OSX_TARGET=
 SRCCACHE=/var/tmp/src_cache/
 
 if test -d current-gtk-patches -o -f build-stack; then
-	echo "You should not run this script in the same folder."
-	echo "Run this script in a dedicated build directory. eg."
-	echo "mkdir /tmp/build; cd /tmp/build; `pwd`/build-stack"
-	exit
+  echo "You should not run this script in the same folder."
+  echo "Run this script in a dedicated build directory. eg."
+  echo "mkdir /tmp/build; cd /tmp/build; `pwd`/build-stack"
+  exit
 fi
 
 OSX=
@@ -50,7 +52,7 @@ GLOBAL_LDFLAGS=""
 
 # allow to override any of the above on a per-host, per-user basis
 if test -f $HOME/.ardour-build-stack.rc ; then
-	. $HOME/.ardour-build-stack.rc
+  . $HOME/.ardour-build-stack.rc
 fi
 
 pushd "`/usr/bin/dirname \"$0\"`" > /dev/null; this_script_dir="`pwd`"; popd > /dev/null
@@ -136,88 +138,90 @@ function gitmod {
 }
 
 function built() {
-    m=$1
-    built=1 # false in shell terms
+  m=$1
+  built=1 # false in shell terms
 
-    # if it already unpacked, assume it is built
-    eval "if [ -d \$MOD_${m}_unpacked ] ; then \
-            built=0 ;
-          fi"
+  # if it already unpacked, assume it is built
+  eval "if [ -d \$MOD_${m}_unpacked ] ; then
+    built=0 ;
+  fi"
 
-    return $built
+  return $built
 }
 
 function basic_buildonly() {
-    m=$1
-    (
-	CXXFLAGS="$GLOBAL_CXXFLAGS -I${PREFIX}/include/" \
-	CPPFLAGS="$GLOBAL_CPPFLAGS -I${PREFIX}/include/" \
-	CFLAGS="$GLOBAL_CFLAGS -I${PREFIX}/include/" \
-	LDFLAGS="$GLOBAL_LDFLAGS -L${PREFIX}/lib/" \
-	    ./configure $GLOBAL_CONF \
-	&& make $MAKEFLAGS \
-	&& make install \
-    ) || die $m build failed
+  m=$1
+  (
+    set -e
+    CXXFLAGS="$GLOBAL_CXXFLAGS -I${PREFIX}/include/" \
+    CPPFLAGS="$GLOBAL_CPPFLAGS -I${PREFIX}/include/" \
+    CFLAGS="$GLOBAL_CFLAGS -I${PREFIX}/include/" \
+    LDFLAGS="$GLOBAL_LDFLAGS -L${PREFIX}/lib/" \
+      ./configure $GLOBAL_CONF
+    make $MAKEFLAGS
+    make install
+  ) || die $m build failed
 }
 
 
 function basic_builder() {
-    m=$1
+  m=$1
 
-    if built $m ; then
-        return
-    fi
+  if built $m ; then
+    return
+  fi
 
-    echo "=== $m"
-    # get busy ...
-    (
+  echo "=== $m"
+  # get busy ...
+  (
     eval "tar xf \$MOD_${m}_local_tarball && cd \$MOD_${m}_unpacked"
     basic_buildonly $m
-    )
+  )
 }
 
 function waf_buildonly() {
-    # note: for OSX and waf > 1.8 we need to explicily ask for gcc,g++ (waf defaults to clang on OSX)
-    # on for OSX > 10.8, gcc is a symlink to clang, OSX < 10.8 ship an ancient clang
-    m=$1
-    shift
-    (set -e \
-	&&  CC=gcc CXX=g++ \
-	CXXFLAGS="$GLOBAL_CFLAGS $CXXFLAGS" \
-	CFLAGS="$GLOBAL_CFLAGS" \
-	LINKFLAGS="$GLOBAL_LDFLAGS" \
-	$PYTHON ./waf configure $GLOBAL_PREFIX $@ \
-	&& $PYTHON ./waf build \
-	&& $PYTHON ./waf install \
-	&& fix_install_name $PREFIX/lib/lib${m}-0.dylib \
-    ) || die $m build failed
+  # note: for OSX and waf > 1.8 we need to explicily ask for gcc,g++ (waf defaults to clang on OSX)
+  # on for OSX > 10.8, gcc is a symlink to clang, OSX < 10.8 ship an ancient clang
+  m=$1
+  shift
+  (
+    set -e
+    CC=gcc CXX=g++ \
+    CXXFLAGS="$GLOBAL_CFLAGS $CXXFLAGS" \
+    CFLAGS="$GLOBAL_CFLAGS" \
+    LINKFLAGS="$GLOBAL_LDFLAGS" \
+      $PYTHON ./waf configure $GLOBAL_PREFIX $@
+
+    $PYTHON ./waf build
+    $PYTHON ./waf install
+    fix_install_name $PREFIX/lib/lib${m}-0.dylib
+  ) || die $m build failed
 }
 
 function waf_builder() {
-    m=$1
+  m=$1
 
-    if built $m ; then
-        return;
-    fi
+  if built $m ; then
+      return;
+  fi
 
-    (
+  (
     eval "tar xf \$MOD_${m}_local_tarball && cd \$MOD_${m}_unpacked"
     waf_buildonly $@
-    )
+  )
 }
 
-
 function fix_install_name () {
-    #
-    # this is a temporary hack to deal with the fact that the
-    # version of waf used by the LV2 stack does not correctly
-    # set the install name of those libraries. Once that is
-    # fixed in a release version, this function and its
-    # uses can be removed.
-    #
-    if [ x$OSX != x ] ; then
-       test -f "$1" && install_name_tool -id $1 $1 || true
-    fi
+  #
+  # this is a temporary hack to deal with the fact that the
+  # version of waf used by the LV2 stack does not correctly
+  # set the install name of those libraries. Once that is
+  # fixed in a release version, this function and its
+  # uses can be removed.
+  #
+  if [ x$OSX != x ] ; then
+    test -f "$1" && install_name_tool -id $1 $1 || true
+  fi
 }
 
 # END OF FUNCTION DEFINITIONS
@@ -414,14 +418,14 @@ fi
 ################################################################################
 
 if test -n "$CHECKURLS"; then
-	echo "Testing download URLs.."
-	for m in $MODS ; do
-		echo -n "$m "
-		eval "curl --output /dev/null --silent --fail -r 0-1024 \$MOD_${m}_url || die \"downloading $m failed\""
-		echo
-	done
-	echo "Done."
-	exit
+  echo "Testing download URLs.."
+  for m in $MODS ; do
+    echo -n "$m "
+    eval "curl --output /dev/null --silent --fail -r 0-1024 \$MOD_${m}_url || die \"downloading $m failed\""
+    echo
+  done
+  echo "Done."
+  exit
 fi
 
 ################################################################################
@@ -443,16 +447,16 @@ mkdir -p $PREFIX
 export MAKEFLAGS=-j$parallel
 
 if test -n "$overridepath"; then
-	export PATH=$HOME/bin:$PREFIX/bin:/usr/local/git/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+  export PATH=$HOME/bin:$PREFIX/bin:/usr/local/git/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
 else
-	export PATH=$HOME/bin:$PREFIX/bin:$PATH
+  export PATH=$HOME/bin:$PREFIX/bin:$PATH
 fi
 
 if uname -a | grep --silent arwin ; then
-	export PKG_CONFIG_PATH=$PREFIX/lib/pkgconfig
+  export PKG_CONFIG_PATH=$PREFIX/lib/pkgconfig
 else
-	# on linux we pull in XCB support..
-	export PKG_CONFIG_PATH=$PREFIX/lib/pkgconfig:${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}
+  # on linux we pull in XCB support..
+  export PKG_CONFIG_PATH=$PREFIX/lib/pkgconfig:${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}
 fi
 
 # Check Perl
@@ -460,16 +464,16 @@ PERLVERSION=`perl -e 'printf "%vd\n", $^V;'`
 
 # Check Python presence
 if test -n "$PYTHON"; then
-	export PYTHON
+  export PYTHON
 elif test -n "`which python2`"; then
-	export PYTHON=`which python2`;
+  export PYTHON=`which python2`;
 elif test -n "`which python3`"; then
-	export PYTHON=`which python3`
+  export PYTHON=`which python3`
 elif test -n "`which python`"; then
-	export PYTHON=`which python`
+  export PYTHON=`which python`
 else
-	echo "You need at least Python 2.6 or 2.7 to run this script"
-	exit 1
+  echo "You need at least Python 2.6 or 2.7 to run this script"
+  exit 1
 fi
 PYVERS=`$PYTHON --version 2>&1 | cut -d ' ' -f 2 | cut -b 1-3`
 
@@ -576,36 +580,36 @@ else
     # https://gcc.gnu.org/onlinedocs/gcc/C_002b_002b-Dialect-Options.html
     #GLOBAL_CXXFLAGS="-fabi-version=9 -std=gnu++11" // G++ 5.2 ABI compat
 
-		# gettext needs awk, but system-wide awk may not work with
-		# custom libreadline in $LD_LIBRARY_PATH
-		if test -n "`which mawk`"; then
-			export AWK=`which mawk`
-			mkdir -p $PREFIX/bin
-			ln -s `which mawk` $PREFIX/bin/awk || true
-		fi
+    # gettext needs awk, but system-wide awk may not work with
+    # custom libreadline in $LD_LIBRARY_PATH
+    if test -n "`which mawk`"; then
+      export AWK=`which mawk`
+      mkdir -p $PREFIX/bin
+      ln -s `which mawk` $PREFIX/bin/awk || true
+    fi
 
-		# we need libxcb, xcb-shm etc from the OS.
-		PKG_CONFIG_PATH=$PREFIX/lib/pkgconfig/:/usr/lib/i386-linux-gnu/pkgconfig:/usr/lib/x86_64-linux-gnu/pkgconfig:/usr/lib/pkgconfig:/usr/share/pkgconfig/
+    # we need libxcb, xcb-shm etc from the OS.
+    PKG_CONFIG_PATH=$PREFIX/lib/pkgconfig/:/usr/lib/i386-linux-gnu/pkgconfig:/usr/lib/x86_64-linux-gnu/pkgconfig:/usr/lib/pkgconfig:/usr/share/pkgconfig/
 
     # normal linux platforms won't need this
     explicit_intl=
 fi
 
 if test -n "$printversions"; then
-	(
-	for m in $MODS ; do
-		eval "echo -n \$MOD_${m}_name"
-		echo -n " "
-		echo -n "<li><a href=\""
-		eval "echo -n \$MOD_${m}_url"
-		echo -n "\">"
-		eval "echo -n \$MOD_${m}_name"
-		echo -n " "
-		eval "echo -n \$MOD_${m}_version"
-		echo "</a></li>"
-	done
-	) | sort -f | cut -d ' ' -f 2-
-	exit
+  (
+  for m in $MODS ; do
+    eval "echo -n \$MOD_${m}_name"
+    echo -n " "
+    echo -n "<li><a href=\""
+    eval "echo -n \$MOD_${m}_url"
+    echo -n "\">"
+    eval "echo -n \$MOD_${m}_name"
+    echo -n " "
+    eval "echo -n \$MOD_${m}_version"
+    echo "</a></li>"
+  done
+  ) | sort -f | cut -d ' ' -f 2-
+  exit
 fi
 
 ################################################################################
@@ -647,33 +651,33 @@ rm ${SRCCACHE}.lock
 
 if [ x$patch != x ] ; then
 
-    cd $MOD_gtk_unpacked
-    echo "Testing ($unpatch) patches ... "
+  cd $MOD_gtk_unpacked
+  echo "Testing ($unpatch) patches ... "
 
-    if [ x$OSX != x ] ; then
-	# first general patches
-        patches=`ls $this_script_dir/current-gtk-patches/*.patch`
-	# now an ordered list of patches that redesign the GDK/Quartz drawing implementation
-        patches="$patches `ls $this_script_dir/current-gtk-patches/gdk-quartz-drawing/*.patch`"
+  if [ x$OSX != x ] ; then
+    # first general patches
+    patches=`ls $this_script_dir/current-gtk-patches/*.patch`
+    # now an ordered list of patches that redesign the GDK/Quartz drawing implementation
+    patches="$patches `ls $this_script_dir/current-gtk-patches/gdk-quartz-drawing/*.patch`"
+  else
+    patches="$this_script_dir/current-gtk-patches/gtkrelocation.patch"
+  fi
+
+  for patch in $patches ; do
+    echo " * testing $p ..."
+    if patch $unpatch --dry-run -p1 < "$patch" ; then
+      :
     else
-        patches="$this_script_dir/current-gtk-patches/gtkrelocation.patch"
+      echo "$? : Patch $patch no longer applies ($unpatch) cleanly."
+      exit 1
     fi
+  done
 
-    for patch in $patches ; do
-	echo "	testing $p ..."
-        if patch $unpatch --dry-run -p1 < "$patch" ; then
-            :
-        else
-            echo "$? : Patch $patch no longer applies ($unpatch) cleanly."
-            exit 1
-        fi
-    done
-
-    echo "Applying ($unpatch) patches ..."
-    for patch in $patches ; do
-        patch $unpatch -p1 < "$patch"
-    done
-    exit 0
+  echo "Applying ($unpatch) patches ..."
+  for patch in $patches ; do
+    patch $unpatch -p1 < "$patch"
+  done
+  exit 0
 fi
 
 ###################################
@@ -777,7 +781,6 @@ EOF
     basic_buildonly termcap
 ) || die "m4 build failed"
 
-
 if test -n "$OSX" -a $OSX_VERSION -ge 19; then
   # Catalina and above -- really Xcode 12
   ac_cv_sys_tiocgwinsz_in_termios_h=no ac_cv_header_stdc=yes \
@@ -868,7 +871,6 @@ MAKEFLAGS= \
 tar xf $MOD_gtkosxdocbook_local_tarball && (cd $MOD_gtkosxdocbook_unpacked && JHBUILD_PREFIX=$PREFIX make install) || die "gtkdocbook build failed"
 
 rm -f $PREFIX/bin/python ## XXX still needed (was ppc)
-
 
 if [ x$OSX = x ] ; then
   # only needed for gtk tar ball.

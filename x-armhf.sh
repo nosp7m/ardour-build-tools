@@ -448,6 +448,7 @@ wafbuild
 src suil-0.10.8 tar.bz2 http://ardour.org/files/deps/suil-0.10.8-g05c2afb.tar.bz2 -g05c2afb
 wafbuild
 
+################################################################################
 # NSS...
 apt-get -y install libzip-dev
 src nss-3.25 tar.gz https://ftp.mozilla.org/pub/security/nss/releases/NSS_3_25_RTM/src/nss-3.25-with-nspr-4.12.tar.gz -with-nspr-4.12
@@ -499,6 +500,8 @@ EOF
 	make -j1
 	cp libnsspem.so $PREFIX/lib
 )
+
+################################################################################
 
 src curl-7.66.0 tar.bz2 http://curl.haxx.se/download/curl-7.66.0.tar.bz2
 autoconfbuild --without-ssl --with-nss
@@ -826,13 +829,13 @@ CXXFLAGS="$EXTRA_FLAGS" \
 LDFLAGS="-L${PREFIX}/lib" \
 DEPSTACK_ROOT="$PREFIX" \
 ./waf configure \
-  --strict \
-  --cxx11 \
-  --keepflags \
-  --also-include=${PREFIX}/include \
-  --dist-target=${AARCH} \
+	--strict \
+	--cxx11 \
+	--keepflags \
+	--also-include=${PREFIX}/include \
+	--dist-target=${AARCH} \
 	--prefix=/ --configdir=/etc \
-  $ARDOURCFG \
+	$ARDOURCFG \
 2>&1 \
 | tee ${OUTDIR}/build_log.txt
 
@@ -852,8 +855,8 @@ cd tools/linux_packaging/
 cd ../..
 
 if test -n "$DBG"; then
-  # override $DEBUG from define_versions.sh
-  DEBUG=T
+	# override $DEBUG from define_versions.sh
+	DEBUG=T
 fi
 
 if [ x$DEBUG = xT ]; then
@@ -973,7 +976,7 @@ done
 (
 cd $APPLIB/
 for lib in *.so.[0-9]*; do
-  ln -s $lib `echo $lib | sed 's/\.[0-9]*$//'`
+	ln -s $lib `echo $lib | sed 's/\.[0-9]*$//'`
 done
 )
 
@@ -1008,7 +1011,7 @@ rm -rf ${BUNDLEDIR}/bin
 mkdir ${BUNDLEDIR}/bin
 
 if test -f ${BUNDLEDIR}/lib/utils/ardour-util.sh; then
-  cat > ${BUNDLEDIR}/lib/utils/ardour-util.sh << EOF
+	cat > ${BUNDLEDIR}/lib/utils/ardour-util.sh << EOF
 #!/bin/sh
 
 UTIL_DIR=\$(dirname \$(readlink -f \$0))
@@ -1025,7 +1028,7 @@ export VAMP_PATH=\$INSTALL_DIR/lib/\${VAMP_PATH:+:\$VAMP_PATH}
 SELF=\$(basename \$0)
 exec "\$UTIL_DIR/\$SELF" "\$@"
 EOF
-  chmod +x ${BUNDLEDIR}/lib/utils/ardour-util.sh
+	chmod +x ${BUNDLEDIR}/lib/utils/ardour-util.sh
 	for file in ${BUNDLEDIR}/lib/utils/*; do
 		if ! file $file | grep -qs ELF ; then
 			continue
@@ -1052,7 +1055,7 @@ export VAMP_PATH=\$INSTALL_DIR/lib/\${VAMP_PATH:+:\$VAMP_PATH}
 
 exec "\$LIB_DIR/luasession" "\$@"
 EOF
-  chmod +x ${BUNDLEDIR}/bin/${EXENAME}${major_version}-lua
+	chmod +x ${BUNDLEDIR}/bin/${EXENAME}${major_version}-lua
 fi
 
 cat >> ${BUNDLEDIR}/bin/${EXENAME}${major_version} << EOF
@@ -1114,7 +1117,6 @@ if test -n "$MIXBUS"; then
 	chmod +x ${BUNDLEDIR}/lib/ladspa/strip/${CHANNELSTRIP}.so
 	chmod +x ${BUNDLEDIR}/lib/harrison_vamp.so
 fi
-
 
 ################################################################################
 # x42-plugins -- only available for WARCH "arm64" "armhf"
