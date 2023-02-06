@@ -14,7 +14,7 @@ XHOST=aarch64-apple-darwin
 
 GLOBAL_CPPFLAGS="-Wno-error=unused-command-line-argument"
 GLOBAL_CFLAGS="-arch arm64 -DMAC_OS_X_VERSION_MAX_ALLOWED=110000 -mmacosx-version-min=11.0"
-GLOBAL_CXXFLAGS="-arch arm64 --stdlib=libc++ -DMAC_OS_X_VERSION_MAX_ALLOWED=110000 -mmacosx-version-min=11.0"
+GLOBAL_CXXFLAGS="-arch arm64 --stdlib=libc++ -DMAC_OS_X_VERSION_MAX_ALLOWED=110000 -mmacosx-version-min=11.0 -std=c++11"
 GLOBAL_LDFLAGS="-headerpad_max_install_names --stdlib=libc++ -arch arm64"
 
 ###############################################################################
@@ -137,7 +137,7 @@ PREFIX="${BLDDEP}" nativebuild
 src gettext-0.21 tar.gz http://ftp.gnu.org/pub/gnu/gettext/gettext-0.21.tar.gz
 PREFIX="${BLDDEP}" nativebuild --disable-curses --with-included-gettext --with-libiconv-prefix="${BLDDEP}" --disable-java --disable-csharp --disable-openmp --without-bzip2 --without-xz
 
-src glib-2.42.0 tar.xz  http://ftp.gnome.org/pub/gnome/sources/glib/2.42/glib-2.42.0.tar.xz
+src glib-2.56.4 tar.xz https://download.gnome.org/sources/glib/2.56/glib-2.56.4.tar.xz
 LIBFFI_CFLAGS="-I${BLDDEP}/lib/libffi-3.2.1/include" \
 LIBFFI_LIBS="-L${BLDDEP}/lib -lffi" \
 PREFIX="${BLDDEP}" nativebuild --with-pcre=internal --disable-silent-rules --with-libiconv=yes
@@ -351,34 +351,7 @@ autoconfbuild --build=arm64 --with-included-gettext --with-libiconv-prefix=$PREF
 
 ################################################################################
 
-src glib-2.42.0 tar.xz  http://ftp.gnome.org/pub/gnome/sources/glib/2.42/glib-2.42.0.tar.xz
-ed glib/valgrind.h << EOF
-/#include <stdarg.h>
-.i
-#include <stdint.h>
-.
-wq
-EOF
-
-patch -p1 << EOF
---- a/glib/gdate.c
-+++ b/glib/gdate.c
-@@ -2439,6 +2439,8 @@
-  *
-  * Returns: number of characters written to the buffer, or 0 the buffer was too small
-  */
-+#pragma GCC diagnostic push
-+#pragma GCC diagnostic ignored "-Wformat-nonliteral"
- gsize     
- g_date_strftime (gchar       *s, 
-                  gsize        slen, 
-@@ -2549,3 +2551,4 @@
-   return retval;
- #endif
- }
-+#pragma GCC diagnostic pop
-EOF
-
+src glib-2.56.4 tar.xz https://download.gnome.org/sources/glib/2.56/glib-2.56.4.tar.xz
 ac_cv_func_posix_getpwuid_r=yes \
 ac_cv_func_posix_getgrgid_r=yes \
 ac_cv_func_printf_unix98=yes \
@@ -399,7 +372,10 @@ autoconfbuild --with-pcre=internal --disable-silent-rules --with-libiconv=yes
 src harfbuzz-2.6.7 tar.xz https://www.freedesktop.org/software/harfbuzz/release/harfbuzz-2.6.7.tar.xz
 autoconfbuild
 
-src pango-1.40.4 tar.xz http://ftp.gnome.org/pub/GNOME/sources/pango/1.40/pango-1.40.4.tar.xz
+src fribidi-1.0.9 tar.xz https://github.com/fribidi/fribidi/releases/download/v1.0.9/fribidi-1.0.9.tar.xz
+autoconfbuild
+
+src pango-1.42.4 tar.xz http://ftp.gnome.org/pub/GNOME/sources/pango/1.42/pango-1.42.4.tar.xz
 autoconfbuild --with-included-modules=yes --enable-introspection=no --disable-doc-cross-references
 
 src atk-2.14.0 tar.bz2 http://ftp.gnome.org/pub/GNOME/sources/atk/2.14/atk-2.14.0.tar.xz
@@ -464,19 +440,19 @@ rm -f $PREFIX/bin/curl
 src libsigc++-2.10.2 tar.xz http://ftp.gnome.org/pub/GNOME/sources/libsigc++/2.10/libsigc++-2.10.2.tar.xz
 autoconfbuild
 
-src glibmm-2.42.0 tar.xz http://ftp.gnome.org/pub/GNOME/sources/glibmm/2.42/glibmm-2.42.0.tar.xz
+src glibmm-2.56.1 tar.xz https://download.gnome.org/sources/glibmm/2.54/glibmm-2.54.1.tar.xz
 autoconfbuild
 
 src cairomm-1.12.2 tar.gz http://cairographics.org/releases/cairomm-1.12.2.tar.gz
 autoconfbuild
 
-src pangomm-2.34.0 tar.xz http://ftp.acc.umu.se/pub/gnome/sources/pangomm/2.34/pangomm-2.34.0.tar.xz
+src pangomm-2.42.0 tar.xz http://ftp.acc.umu.se/pub/GNOME/sources/pangomm/2.42/pangomm-2.42.0.tar.xz
 autoconfbuild
 
 src atkmm-2.22.7 tar.xz http://ftp.gnome.org/pub/GNOME/sources/atkmm/2.22/atkmm-2.22.7.tar.xz
 autoconfbuild
 
-src gtkmm-2.24.4 tar.xz http://ftp.acc.umu.se/pub/GNOME/sources/gtkmm/2.24/gtkmm-2.24.4.tar.xz
+src gtkmm-2.24.5 tar.xz http://ftp.acc.umu.se/pub/GNOME/sources/gtkmm/2.24/gtkmm-2.24.5.tar.xz
 autoconfbuild
 
 src fftw-3.3.8 tar.gz http://fftw.org/fftw-3.3.8.tar.gz

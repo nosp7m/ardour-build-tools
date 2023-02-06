@@ -168,7 +168,7 @@ echo "======= $(pwd) ======="
 #CPPFLAGS="-I${PREFIX}/include -DDEBUG$CPPFLAGS" \
 	CPPFLAGS="-I${PREFIX}/include$CPPFLAGS" \
 	CFLAGS="-I${PREFIX}/include ${STACKCFLAGS} $CFLAGS" \
-	CXXFLAGS="-I${PREFIX}/include ${STACKCFLAGS} $CXXFLAGS" \
+	CXXFLAGS="-I${PREFIX}/include ${STACKCFLAGS} $CXXFLAGS -std=c++11" \
 	LDFLAGS="-L${PREFIX}/lib $LDFLAGS" \
 	./configure --host=${XPREFIX} --build=x86_64-linux \
 	--prefix=$PREFIX $@
@@ -195,7 +195,7 @@ echo "======= $(pwd) ======="
 	DLLTOOL=${XPREFIX}-dlltool \
 	CPPFLAGS="-I${PREFIX}/include$CPPFLAGS" \
 	CFLAGS="-I${PREFIX}/include ${STACKCFLAGS} $CFLAGS" \
-	CXXFLAGS="-I${PREFIX}/include ${STACKCFLAGS} $CXXFLAGS" \
+	CXXFLAGS="-I${PREFIX}/include ${STACKCFLAGS} $CXXFLAGS -std=c++11" \
 	LDFLAGS="-L${PREFIX}/lib $LDFLAGS" \
 	./waf configure --prefix=$PREFIX $@ \
 	&& ./waf && ./waf install
@@ -333,33 +333,7 @@ autoconfbuild
 apt-get -y install python gettext libglib2.0-dev # /usr/bin/msgfmt , genmarshall
 ################################################################################
 
-src glib-2.42.0 tar.xz  http://ftp.gnome.org/pub/gnome/sources/glib/2.42/glib-2.42.0.tar.xz
-ed glib/valgrind.h << EOF
-/#include <stdarg.h>
-.i
-#include <stdint.h>
-.
-wq
-EOF
-
-patch -p1 << EOF
---- a/glib/gdate.c
-+++ b/glib/gdate.c
-@@ -2439,6 +2439,8 @@
-  *
-  * Returns: number of characters written to the buffer, or 0 the buffer was too small
-  */
-+#pragma GCC diagnostic push
-+#pragma GCC diagnostic ignored "-Wformat-nonliteral"
- gsize     
- g_date_strftime (gchar       *s, 
-                  gsize        slen, 
-@@ -2549,3 +2551,4 @@
-   return retval;
- #endif
- }
-+#pragma GCC diagnostic pop
-EOF
+src glib-2.56.4 tar.xz https://download.gnome.org/sources/glib/2.56/glib-2.56.4.tar.xz
 
 ac_cv_func_posix_getpwuid_r=yes \
 ac_cv_func_posix_getgrgid_r=yes \
@@ -376,7 +350,10 @@ dpkg -P gettext || true
 src harfbuzz-2.6.7 tar.xz https://www.freedesktop.org/software/harfbuzz/release/harfbuzz-2.6.7.tar.xz
 autoconfbuild
 
-src pango-1.40.4 tar.xz http://ftp.gnome.org/pub/GNOME/sources/pango/1.40/pango-1.40.4.tar.xz
+src fribidi-1.0.9 tar.xz https://github.com/fribidi/fribidi/releases/download/v1.0.9/fribidi-1.0.9.tar.xz
+autoconfbuild
+
+src pango-1.42.4 tar.xz http://ftp.gnome.org/pub/GNOME/sources/pango/1.42/pango-1.42.4.tar.xz
 autoconfbuild --with-included-modules=yes
 
 src atk-2.14.0 tar.bz2 http://ftp.gnome.org/pub/GNOME/sources/atk/2.14/atk-2.14.0.tar.xz
@@ -530,19 +507,19 @@ echo "Requires: nss" >> $PREFIX/lib/pkgconfig/libcurl.pc
 src libsigc++-2.10.2 tar.xz http://ftp.gnome.org/pub/GNOME/sources/libsigc++/2.10/libsigc++-2.10.2.tar.xz
 autoconfbuild
 
-src glibmm-2.42.0 tar.xz http://ftp.gnome.org/pub/GNOME/sources/glibmm/2.42/glibmm-2.42.0.tar.xz
+src glibmm-2.56.1 tar.xz https://download.gnome.org/sources/glibmm/2.54/glibmm-2.54.1.tar.xz
 autoconfbuild
 
 src cairomm-1.12.2 tar.gz http://cairographics.org/releases/cairomm-1.12.2.tar.gz
 autoconfbuild
 
-src pangomm-2.34.0 tar.xz http://ftp.acc.umu.se/pub/gnome/sources/pangomm/2.34/pangomm-2.34.0.tar.xz
+src pangomm-2.42.0 tar.xz http://ftp.acc.umu.se/pub/GNOME/sources/pangomm/2.42/pangomm-2.42.0.tar.xz
 autoconfbuild
 
 src atkmm-2.22.7 tar.xz http://ftp.gnome.org/pub/GNOME/sources/atkmm/2.22/atkmm-2.22.7.tar.xz
 autoconfbuild
 
-src gtkmm-2.24.4 tar.xz http://ftp.acc.umu.se/pub/GNOME/sources/gtkmm/2.24/gtkmm-2.24.4.tar.xz
+src gtkmm-2.24.5 tar.xz http://ftp.acc.umu.se/pub/GNOME/sources/gtkmm/2.24/gtkmm-2.24.5.tar.xz
 autoconfbuild
 
 src fftw-3.3.8 tar.gz http://fftw.org/fftw-3.3.8.tar.gz
