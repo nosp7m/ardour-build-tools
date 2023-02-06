@@ -329,7 +329,8 @@ src libarchive-3.6.1 tar.gz http://www.libarchive.org/downloads/libarchive-3.6.1
 autoconfbuild --disable-bsdtar --disable-bsdcat --disable-bsdcpio --without-openssl
 
 src pixman-0.42.2 tar.gz https://www.cairographics.org/releases/pixman-0.42.2.tar.gz
-autoconfbuild --disable-arm-a64-neon
+patch -p1 < $this_script_dir/misc-patches/pixman-42.2-arm64-clang.diff
+autoconfbuild # --disable-arm-a64-neon
 
 src cairo-1.16.0 tar.xz http://cairographics.org/releases/cairo-1.16.0.tar.xz
 patch -p1 < $this_script_dir/misc-patches/cairo-quartz-surface-ref.patch

@@ -1047,9 +1047,17 @@ if [ "$OSX_TARGET" = "ppc" ]; then
 		&& make \
 		&& make install \
 		) || die "pixman build failed"
+elif test "$OSX_TARGET" = "bigsur" -o "$OSX_TARGET" = "monterey" -o "$OSX_TARGET" = "ventura"; then
+	tar xf $MOD_pixman_local_tarball && (
+		echo "=== pixman arm64"
+		set -e
+		cd $MOD_pixman_unpacked
+		patch -p1 < $this_script_dir/misc-patches/pixman-42.2-arm64-clang.diff
+		basic_buildonly pixman
+	)
 else
 	echo "=== pixman"
-	GLOBAL_CONF="$GLOBAL_CONF --disable-arm-a64-neon" basic_builder pixman
+	basic_builder pixman
 fi
 
 if [ x$OSX = x ] ; then
