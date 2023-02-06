@@ -357,7 +357,7 @@ autoconfbuild --enable-libxml2
 src libarchive-3.6.1 tar.gz http://www.libarchive.org/downloads/libarchive-3.6.1.tar.gz
 autoconfbuild --disable-bsdtar --disable-bsdcat --disable-bsdcpio --without-openssl
 
-src pixman-0.38.4 tar.gz https://www.cairographics.org/releases/pixman-0.38.4.tar.gz
+src pixman-0.42.2 tar.gz https://www.cairographics.org/releases/pixman-0.42.2.tar.gz
 autoconfbuild
 
 src cairo-1.16.0 tar.xz http://cairographics.org/releases/cairo-1.16.0.tar.xz
