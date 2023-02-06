@@ -531,29 +531,6 @@ if uname -a | grep --silent arwin ; then
             GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS -mmacosx-version-min=11.0"
             ;;
 
-        i386)
-            GLOBAL_CFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1050 -mmacosx-version-min=10.5 -arch i386 $GLOBAL_CFLAGS"
-            GLOBAL_CXXFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1050 -mmacosx-version-min=10.5 -arch i386 $GLOBAL_CXXFLAGS"
-            GLOBAL_CONF="$GLOBAL_CONF --target=i386-apple-darwin --host=i386-apple-darwin"
-            GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS -arch i386"
-            CMAKE_FLAGS="-DCMAKE_OSX_ARCHITECTURES=i386"
-            PANGO_CONF="--without-x"
-            export ARCHFLAGS="-arch i386"
-            export VERSIONER_PYTHON_PREFER_32_BIT=yes
-            ;;
-
-
-        ppc)
-            GLOBAL_CFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1050 -mmacosx-version-min=10.5 -arch ppc $GLOBAL_CFLAGS"
-            GLOBAL_CXXFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1050 -mmacosx-version-min=10.5 -arch ppc $GLOBAL_CXXFLAGS"
-            GLOBAL_CONF="$GLOBAL_CONF --target=ppc-apple-darwin --host=ppc-apple-darwin"
-            GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS -arch ppc"
-            CMAKE_FLAGS="-DCMAKE_OSX_ARCHITECTURES=ppc"
-            PANGO_CONF="--without-x --with-included-modules=yes"
-            export ARCHFLAGS="-arch ppc"
-            export VERSIONER_PYTHON_PREFER_32_BIT=yes
-            ;;
-
         "") ;;
 
         *) echo "Unknown OS X target ($OSX_TARGET). Use \"tiger\", \"lion\" or \"mountainlion\"" ; exit 1 ;;
@@ -637,14 +614,14 @@ fi
 set -e
 
 if test -f ${SRCCACHE}.lock; then
-	echo "${SRCCACHE}.lock file found."
-	echo "Likley another build-stack script is running."
-	exit
+  echo "${SRCCACHE}.lock file found."
+  echo "Likley another build-stack script is running."
+  exit
 fi
 
 if test -n "$SRCCACHE"; then
-	mkdir -p "$SRCCACHE"
-	chmod 1777 "$SRCCACHE"
+  mkdir -p "$SRCCACHE"
+  chmod 1777 "$SRCCACHE"
 fi
 
 # poor man's flock
@@ -657,11 +634,11 @@ for m in $MODS ; do
 done
 
 if ! test -d ${SRCCACHE}/jack_headers.git.reference; then
-	git clone --mirror http://github.com/jackaudio/headers.git ${SRCCACHE}/jack_headers.git.reference
+  git clone --mirror http://github.com/jackaudio/headers.git ${SRCCACHE}/jack_headers.git.reference
 fi
 
 if test -z "$OSX" -a ! -d ${SRCCACHE}/ardour.git.reference; then
-	git clone --mirror git://git.ardour.org/ardour/ardour.git ${SRCCACHE}/ardour.git.reference
+  git clone --mirror git://git.ardour.org/ardour/ardour.git ${SRCCACHE}/ardour.git.reference
 fi
 
 trap - EXIT
@@ -710,40 +687,23 @@ tar jxf $MOD_tar_local_tarball && (cd $MOD_tar_unpacked && LDFLAGS="-L$PREFIX/li
 # make sure we pick up the new version of tar that we just installed into $PREFIX
 hash tar
 
-tar xf $MOD_m4_local_tarball && (
-	set -e
-	cd $MOD_m4_unpacked
-	patch -p1 < $this_script_dir/misc-patches/m4-glibc.patch
-	basic_buildonly m4
+tar xf $MOD_m4_local_tarball && \
+(
+  set -e
+  cd $MOD_m4_unpacked
+  patch -p1 < $this_script_dir/misc-patches/m4-glibc.patch
+  basic_buildonly m4
 ) || die "m4 build failed"
 
-tar xf $MOD_make_local_tarball && (
-	set -e
-	cd $MOD_make_unpacked
-	patch -p1 < $this_script_dir/misc-patches/make-alloca.patch
-	basic_buildonly make
+tar xf $MOD_make_local_tarball && \
+(
+  set -e
+  cd $MOD_make_unpacked
+  patch -p1 < $this_script_dir/misc-patches/make-alloca.patch
+  basic_buildonly make
 ) || die "m4 build failed"
 
-if [ "$OSX_TARGET" == "i386" ]; then
-	tar xf $MOD_zlib_local_tarball && (
-	  cd $MOD_zlib_unpacked \
-	  && CFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1050 -mmacosx-version-min=10.5" LDFLAGS="-headerpad_max_install_names" \
-	    ./configure --archs="-arch i386" ${GLOBAL_PREFIX} \
-	  && make $MAKEFLAGS \
-	  && make install \
-	) || die "zlib build failed"
-elif [ "$OSX_TARGET" == "ppc" ]; then
-	tar xf $MOD_zlib_local_tarball && (
-	  cd $MOD_zlib_unpacked \
-	  && CFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=1050 -mmacosx-version-min=10.5" LDFLAGS="-headerpad_max_install_names" \
-	    ./configure --archs="-arch ppc" ${GLOBAL_PREFIX} \
-	  && make $MAKEFLAGS \
-	  && make install \
-	) || die "zlib build failed"
-else
-	basic_builder zlib
-fi
-
+basic_builder zlib
 basic_builder autoconf
 basic_builder automake
 basic_builder libtool
@@ -752,46 +712,40 @@ basic_builder make
 ac_cv_header_stdc=yes basic_builder flex
 
 if ! uname -a | grep --silent arwin ; then
-    tar xf $MOD_bison_local_tarball && (
-	set -e
-	cd $MOD_bison_unpacked
-	sed -i.bak 's%defined _IO_ftrylockfile%defined _IO_ftrylockfile || defined _IO_EOF_SEEN%' lib/fseterr.c
-		basic_buildonly bison
-	) || die "bison build failed"
+  tar xf $MOD_bison_local_tarball && \
+  (
+    set -e
+    cd $MOD_bison_unpacked
+    sed -i.bak 's%defined _IO_ftrylockfile%defined _IO_ftrylockfile || defined _IO_EOF_SEEN%' lib/fseterr.c
+    basic_buildonly bison
+  ) || die "bison build failed"
 else
-	# Use system-wide Bison for PPC, OS X <= Leopard and High Sierra
-	# note that -a has precedence over -o for test(1)
-	# Reasons:
-	# 1. OSX 10.5 gcc-4.0 does endless recursions on #include_next <math.h> provided by bison
-	# 2. buildin Bison 3.0 on Mojave aborts (at least on a VM)
-	# 4. system-wide Bison works for these systems
-
-	if test "$OSX_TARGET" != "ppc" -o $OSX_VERSION -gt 9 ; then
-		if test $OSX_VERSION -le 16; then
-			basic_builder bison
-		fi
-	fi
+  # Use system-wide Bison for OS X <= Leopard and High Sierra
+  # Reasons:
+  # 1. OSX 10.5 gcc-4.0 does endless recursions on #include_next <math.h> provided by bison
+  # 2. buildin Bison 3.0 on Mojave aborts (at least on a VM)
+  # 4. system-wide Bison works for these systems
+  if test $OSX_VERSION -gt 9 -a $OSX_VERSION -le 16; then
+      basic_builder bison
+  fi
 fi
 
 basic_builder expat
 
-if [ "$OSX_TARGET" == "mojave" -o "$OSX_TARGET" == "catalina" -o "$OSX_TARGET" == "bigsur"  -o "$OSX_TARGET" == "monterey"  -o "$OSX_TARGET" == "ventura" ]; then
+# on mojave and later, use cmake3
+if test -n "$OSX" -a $OSX_VERSION -ge 18; then
 tar xf $MOD_cmake3_local_tarball && (cd $MOD_cmake3_unpacked && ./bootstrap $GLOBAL_PREFIX; make; make install) || die "cmake build failed"
 else
 tar xf $MOD_cmake_local_tarball && (cd $MOD_cmake_unpacked && ./bootstrap $GLOBAL_PREFIX; make; make install) || die "cmake build failed"
 fi
 
-
-(
 # libxml2 will fail to build python modules if Python is not a system install, so we need to supply --with-python in that case
 GLOBAL_CONF="$GLOBAL_CONF --libdir=$PREFIX/lib --with-python=$PYTHON --with-zlib=$PREFIX --with-python-install-dir=$PREFIX/lib/python${PYVERS}/site-packages" \
-basic_builder libxml2
-) || die
-
+  basic_builder libxml2
 
 GLOBAL_CONF="$GLOBAL_CONF  --with-libxml-prefix=$PREFIX  --with-libxml-include-prefix=$PREFIX/include/libxml2 --with-libxml-libs-prefix=$PREFIX/lib  --with-python=no" \
 GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS -lxml2"  \
-basic_builder libxslt
+  basic_builder libxslt
 
 # hackety-frakkin-hack ....
 # we need to force xsltproc to never rely on network access during this build, so we have to hack up
@@ -808,293 +762,214 @@ fi
 fi
 # now returning you to some semblance of sanity ...
 
-tar xf $MOD_termcap_local_tarball && (
-	set -e
-	cd $MOD_termcap_unpacked
-	ed tparam.c << EOF
+tar xf $MOD_termcap_local_tarball && \
+(
+  set -e
+  cd $MOD_termcap_unpacked
+  ed tparam.c << EOF
 /STDC_HEADERS
 .+1i
 #include <unistd.h>
 .
 wq
 EOF
-	ac_cv_header_stdc=yes MAKEFLAGS="CFLAGS=-fPIC" basic_buildonly termcap
+  ac_cv_header_stdc=yes MAKEFLAGS="CFLAGS=-fPIC" \
+    basic_buildonly termcap
 ) || die "m4 build failed"
 
 
-if [ "$OSX_TARGET" == "catalina" -o "$OSX_TARGET" == "bigsur"  -o "$OSX_TARGET" == "monterey" -o "$OSX_TARGET" == "ventura" ]; then
-	# really Xcode 12
-	ac_cv_sys_tiocgwinsz_in_termios_h=no ac_cv_header_stdc=yes \
-	MAKEFLAGS="SHLIB_LIBS=-ltermcap" \
-	basic_builder readline
+if test -n "$OSX" -a $OSX_VERSION -ge 19; then
+  # Catalina and above -- really Xcode 12
+  ac_cv_sys_tiocgwinsz_in_termios_h=no ac_cv_header_stdc=yes \
+  MAKEFLAGS="SHLIB_LIBS=-ltermcap" \
+    basic_builder readline
 else
-	MAKEFLAGS="SHLIB_LIBS=-ltermcap" \
-	basic_builder readline
+  MAKEFLAGS="SHLIB_LIBS=-ltermcap" \
+    basic_builder readline
 fi
 
 if [ x$explicit_intl != x ] ; then
-    basic_builder libiconv
-    if [ "$OSX_TARGET" == "i386" ]; then
-        (
-        GLOBAL_CONF="$GLOBAL_CONF --with-included-gettext --with-libiconv-prefix=$PREFIX --enable-shared --host=i386 --build=i386" \
-        basic_builder gettext
-        ) || die
-    elif [ "$OSX_TARGET" == "ppc" ]; then
-        (
-        GLOBAL_CONF="$GLOBAL_CONF --with-included-gettext --with-libiconv-prefix=$PREFIX --enable-shared --host=ppc --build=ppc" \
-        basic_builder gettext
-        ) || die
-    else
-        (
-        GLOBAL_CONF="$GLOBAL_CONF --with-included-gettext --with-libiconv-prefix=$PREFIX --enable-shared" \
-        basic_builder gettext
-        ) || die
-    fi
-else
+  basic_builder libiconv
+  GLOBAL_CONF="$GLOBAL_CONF --with-included-gettext --with-libiconv-prefix=$PREFIX --enable-shared" \
     basic_builder gettext
+else
+  basic_builder gettext
 fi
 
 basic_builder intltool
 basic_builder jpeg
 basic_builder libpng
 
-if [ "$OSX_TARGET" == "i386" -o "$OSX_TARGET" == "ppc" ]; then
-	tar xf $MOD_libffi_local_tarball && (
-	  set -e
-	  cd $MOD_libffi_unpacked
-patch -p1 << EOF
---- a/src/x86/win32.S	2014-11-04 21:56:30.000000000 +0100
-+++ b/src/x86/win32.S	2014-11-04 21:57:02.000000000 +0100
-@@ -1142,7 +1142,6 @@
- 
- #if defined(X86_WIN32) && !defined(__OS2__)
- 	.section	.eh_frame,"w"
--#endif
- .Lframe1:
- .LSCIE1:
- 	.long	.LECIE1-.LASCIE1  /* Length of Common Information Entry */
-@@ -1301,6 +1300,7 @@
- 	/* End of DW_CFA_xxx CFI instructions.  */
- 	.align 4
- .LEFDE5:
-+#endif /* defined(X86_WIN32) && !defined(__OS2__), for the eh_frame */
- 
- #endif /* !_MSC_VER */
- 
-EOF
-
-CXXFLAGS="$GLOBAL_CXXFLAGS -I${PREFIX}/include/" \
-	 CPPFLAGS="$GLOBAL_CPPFLAGS -I${PREFIX}/include/" \
-	 CFLAGS="$GLOBAL_CFLAGS -I${PREFIX}/include/" \
-	 LDFLAGS="$GLOBAL_LDFLAGS -L${PREFIX}/lib/" \
-	 ./configure $GLOBAL_CONF \
-	 && make \
-	 && make install \
-	 ) || die libffi build failed
-elif [ "$OSX_TARGET" == "bigsur" -a `uname -m` == "arm64" ]; then
-	GLOBAL_CONF="$GLOBAL_CONF --host=aarch64-apple-darwin" basic_builder libffi
+if [ "$OSX_TARGET" == "bigsur" -a `uname -m` == "arm64" ]; then
+  # XXX big-sur -- x-compile arm64 on intel
+  GLOBAL_CONF="$GLOBAL_CONF --host=aarch64-apple-darwin" 
+    basic_builder libffi
 else
-	basic_builder libffi
+  basic_builder libffi
 fi
 
 if [ x$OSX != x ] ; then
-        (
-        CFLAGS="$GLOBAL_CFLAGS -DHAVE_APPLE_OPENGL_FRAMEWORK" \
-        basic_builder tiff
-        ) || die
+  CFLAGS="$GLOBAL_CFLAGS -DHAVE_APPLE_OPENGL_FRAMEWORK" \
+    basic_builder tiff
 else
-        basic_builder tiff
+  basic_builder tiff
 fi
 
-(
 GLOBAL_CONF="$GLOBAL_CONF --with-internal-glib" \
-basic_builder pkgconfig
-) || die
-
+  basic_builder pkgconfig
 
 if [ x$OSX = x ] ; then
-    tar xf $MOD_util_linux_local_tarball  && \
-        (set -e && cd $MOD_util_linux_unpacked && ./configure --prefix=$PREFIX --disable-all-programs --disable-most-builds --disable-libsmartcols --disable-libfdisk --disable-tls --without-ncurses --enable-libblkid --enable-libmount --enable-libuuid && make && make install) || die "linux utils build failed"
+  tar xf $MOD_util_linux_local_tarball  && \
+  (
+    set -e 
+    cd $MOD_util_linux_unpacked
+    ./configure --prefix=$PREFIX --disable-all-programs --disable-most-builds \
+                                 --disable-libsmartcols --disable-libfdisk --disable-tls --without-ncurses \
+                                   --enable-libblkid --enable-libmount --enable-libuuid 
+    make 
+    make install
+  ) || die "linux utils build failed"
 else
-	tar xf $MOD_uuid_local_tarball && \
-		(
-			set -e
-			cd $MOD_uuid_unpacked
-			patch Makefile.in << EOF
+  tar xf $MOD_uuid_local_tarball && \
+  (
+    set -e
+    cd $MOD_uuid_unpacked
+    patch Makefile.in << EOF
 115c115
 < 	@\$(LIBTOOL) --mode=link \$(CC) -o \$(LIB_NAME) \$(LIB_OBJS) -rpath \$(libdir) \\
 ---
 > 	@\$(LIBTOOL) --mode=link \$(CC) \$(LDFLAGS) -o \$(LIB_NAME) \$(LIB_OBJS) -rpath \$(libdir) \\
 EOF
-			basic_buildonly uuid
-		) || die "uuid build failed"
+    basic_buildonly uuid
+  ) || die "uuid build failed"
 fi
 
-if [ "$OSX_TARGET" == "ppc" ]; then
-    # OSX 10.5 compat (no memalign)
-    (
-    set -e
-    tar xf $MOD_glib_local_tarball && cd $MOD_glib_unpacked
-    # see https://mail.gnome.org/archives/commits-list/2014-December/msg03702.html
-    patch -p1 < $this_script_dir/misc-patches/Fix-g_get_monotonic_time-on-non-Intel-Darwin.patch || exit
-    patch -p1 < $this_script_dir/misc-patches/Bug-724590-GSlice-slab_stack-corruption.patch || exit
-    GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS -lintl" \
-    ac_cv_func_posix_memalign=false \
-    glib_cv_compliant_posix_memalign=false \
-    basic_buildonly glib
-    ) || die
-elif [ x$explicit_intl != x ] ; then
-    # still need LDFLAGS in order to find libintl
-    (
-    GLOBAL_CFLAGS="$GLOBAL_CFLAGS -Wno-implicit-function-declaration" \
-    GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS -lintl" \
-    GLOBAL_CONF="$GLOBAL_CONF --disable-compile-warnings --with-pcre=internal" \
+if [ x$explicit_intl != x ] ; then
+  # still need LDFLAGS in order to find libintl
+  GLOBAL_CFLAGS="$GLOBAL_CFLAGS -Wno-implicit-function-declaration" \
+  GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS -lintl" \
+  GLOBAL_CONF="$GLOBAL_CONF --disable-compile-warnings --with-pcre=internal" \
     basic_builder glib
-    ) || die
 else
-	(
-    set -e
-    tar xf $MOD_glib_local_tarball && cd $MOD_glib_unpacked
-    GLOBAL_CONF="$GLOBAL_CONF --disable-compile-warnings --with-pcre=internal" \
-    basic_buildonly glib
-	) || die
+  GLOBAL_CONF="$GLOBAL_CONF --disable-compile-warnings --with-pcre=internal" \
+    basic_builder glib
 fi
 
 basic_builder atk
 
-if [ "$OSX_TARGET" == "ppc" ]; then
-    PYEXE=`which python$PYVERS`
-    cat > $PREFIX/bin/python << EOF
-#!/bin/bash
-exec arch -ppc $PYEXE "\$@"
-EOF
-    chmod +x $PREFIX/bin/python
-fi
-
-(
 GLOBAL_CONF="$GLOBAL_CONF --disable-bsdtar --disable-bsdcat --disable-bsdcpio --without-openssl" \
-basic_builder libarchive
-) || die
+  basic_builder libarchive
 
 basic_builder itstool
 
-(
 MAKEFLAGS= \
-basic_builder gnomecommon
-) || die
+  basic_builder gnomecommon
 
 tar xf $MOD_gtkosxdocbook_local_tarball && (cd $MOD_gtkosxdocbook_unpacked && JHBUILD_PREFIX=$PREFIX make install) || die "gtkdocbook build failed"
 
-rm -f $PREFIX/bin/python
+rm -f $PREFIX/bin/python ## XXX still needed (was ppc)
 
-if [ "$OSX_TARGET" != "ppc" -a $OSX_TARGET != "monterey" -a $OSX_TARGET != "ventura" ]; then
-    # only needed for gtk tar ball.
-    # gnome-doc-utils is not parallel-build safe so turn off make -j2, also patch for possible non-standard python location
-    tar xf $MOD_gnomedocutils_local_tarball && \
-      (cd $MOD_gnomedocutils_unpacked && sed -i.bak 's%/usr/bin/python%/usr/bin/env python%' xml2po/xml2po/xml2po.py.in) && \
-      (cd $MOD_gnomedocutils_unpacked && CFLAGS=$GLOBAL_CFLAGS LDFLAGS="$GLOBAL_LDFLAGS" ./configure $GLOBAL_CONF --disable-scrollkeeper && MAKEFLAGS= make && MAKEFLAGS= make install) || die "gnome-doc-utils build failed"
+
+if [ x$OSX = x ] ; then
+  # only needed for gtk tar ball.
+  # gnome-doc-utils is not parallel-build safe so turn off make -j2, also patch for possible non-standard python location
+  tar xf $MOD_gnomedocutils_local_tarball && \
+    (cd $MOD_gnomedocutils_unpacked && sed -i.bak 's%/usr/bin/python%/usr/bin/env python%' xml2po/xml2po/xml2po.py.in) && \
+    (cd $MOD_gnomedocutils_unpacked && CFLAGS=$GLOBAL_CFLAGS LDFLAGS="$GLOBAL_LDFLAGS" ./configure $GLOBAL_CONF --disable-scrollkeeper && MAKEFLAGS= make && MAKEFLAGS= make install) || die "gnome-doc-utils build failed"
     
-    (
-    GLOBAL_CONF="$GLOBAL_CONF --disable-scrollkeeper --with-xml-catalog=$PREFIX/etc/xml/catalog" \
+  GLOBAL_CONF="$GLOBAL_CONF --disable-scrollkeeper --with-xml-catalog=$PREFIX/etc/xml/catalog" \
     basic_builder gtkdoc
-    ) || die
 fi
 
-if [ "$OSX_TARGET" = "ppc" ]; then
-	tar xf $MOD_pixman_local_tarball && (
-	echo "=== pixman ppc"
-	cd $MOD_pixman_unpacked \
-		&& sed -i.bak 's/vector unsigned int tmp/unsigned int tmp[4]/g' pixman/pixman-vmx.c \
-		&& CFLAGS=$GLOBAL_CFLAGS LDFLAGS="$GLOBAL_LDFLAGS" sh ./configure --prefix=$PREFIX \
-		&& make \
-		&& make install \
-		) || die "pixman build failed"
-elif test "$OSX_TARGET" = "bigsur" -o "$OSX_TARGET" = "monterey" -o "$OSX_TARGET" = "ventura"; then
-	tar xf $MOD_pixman_local_tarball && (
-		echo "=== pixman arm64"
-		set -e
-		cd $MOD_pixman_unpacked
-		patch -p1 < $this_script_dir/misc-patches/pixman-42.2-arm64-clang.diff
-		basic_buildonly pixman
-	)
+if test -n "$OSX" -a $OSX_VERSION -ge 20; then
+  # bigsur and above, really apple/arm64
+  tar xf $MOD_pixman_local_tarball && \
+  (
+    echo "=== pixman arm64"
+    set -e
+    cd $MOD_pixman_unpacked
+    patch -p1 < $this_script_dir/misc-patches/pixman-42.2-arm64-clang.diff
+    basic_buildonly pixman
+  )
 else
-	echo "=== pixman"
-	basic_builder pixman
+  basic_builder pixman
 fi
 
 if [ x$OSX = x ] ; then
-	echo "=== freetype"
-	tar xf $MOD_freetype_local_tarball && \
-		(
-			set -e
-			cd $MOD_freetype_unpacked
-			# see misc-patches/freetype-bytecode.patch (sed delete works for various FT versions)
-			sed -i.bak '/#define TT_CONFIG_OPTION_BYTECODE_INTERPRETER/d' include/freetype/config/ftoption.h
-			sed -i.bak '/#define TT_CONFIG_OPTION_BYTECODE_INTERPRETER/d' ./devel/ftoption.h
-			MAKEFLAGS="-j1" basic_buildonly freetype
-		) || die "freetype build failed"
+  echo "=== freetype (w/bytecode patch)"
+  tar xf $MOD_freetype_local_tarball && \
+  (
+    set -e
+    cd $MOD_freetype_unpacked
+    # see misc-patches/freetype-bytecode.patch (sed delete works for various FT versions)
+    sed -i.bak '/#define TT_CONFIG_OPTION_BYTECODE_INTERPRETER/d' include/freetype/config/ftoption.h
+    sed -i.bak '/#define TT_CONFIG_OPTION_BYTECODE_INTERPRETER/d' ./devel/ftoption.h
+    MAKEFLAGS="-j1" basic_buildonly freetype
+  ) || die "freetype build failed"
 else
     MAKEFLAGS="-j1" basic_builder freetype
 fi
 
 if test "$OSX_TARGET" = "bigsur"; then
-tar xf $MOD_fontconfig_local_tarball && \
-(
-	# ignore error during install (fc-cache fails)
-	cd $MOD_fontconfig_unpacked
-	CXXFLAGS="$GLOBAL_CXXFLAGS -I${PREFIX}/include/" \
-	CPPFLAGS="$GLOBAL_CPPFLAGS -I${PREFIX}/include/" \
-	CFLAGS="$GLOBAL_CFLAGS -I${PREFIX}/include/" \
-	LDFLAGS="$GLOBAL_LDFLAGS -L${PREFIX}/lib/" \
-	    ./configure $GLOBAL_CONF --disable-docs --enable-libxml2 \
-	&& make $MAKEFLAGS \
-	&& make install -i
-)
+  tar xf $MOD_fontconfig_local_tarball && \
+  (
+    set -e
+    cd $MOD_fontconfig_unpacked
+    CXXFLAGS="$GLOBAL_CXXFLAGS -I${PREFIX}/include/" \
+    CPPFLAGS="$GLOBAL_CPPFLAGS -I${PREFIX}/include/" \
+    CFLAGS="$GLOBAL_CFLAGS -I${PREFIX}/include/" \
+    LDFLAGS="$GLOBAL_LDFLAGS -L${PREFIX}/lib/" \
+      ./configure $GLOBAL_CONF --disable-docs --enable-libxml2
+    make $MAKEFLAGS
+    # ignore error during install (fc-cache fails)
+    make install -i
+  )
 else
-(
-GLOBAL_CONF="$GLOBAL_CONF --disable-docs --enable-libxml2" \
-basic_builder fontconfig || true
-) || die
+  GLOBAL_CONF="$GLOBAL_CONF --disable-docs --enable-libxml2" \
+    basic_builder fontconfig || true
 fi
 
 if [ x$OSX = x ] ; then
-    #
-    # some linux nvidia drivers have buggy support for gradients. this patch
-    # lets the user set an environment variable that will force a Cairo workaround
-    # to the issue.
-    #
-    # --enable-gtk-doc is required so that make dist will work, which we need to be able to run for GPL compliance
-    #
-    cairo_gradient_patch=$this_script_dir/misc-patches/cairo-gradients.patch
-    tar xf $MOD_cairo_local_tarball \
-    && (
-        cd $MOD_cairo_unpacked \
-        && patch -p0 < $cairo_gradient_patch \
-        && CPPFLAGS="$GLOBAL_CPPFLAGS -I${PREFIX}/include" \
-           CFLAGS="$GLOBAL_CFLAGS -I${PREFIX}/include" \
-           LDFLAGS="$GLOBAL_LDFLAGS -L${PREFIX}/lib" \
-           ./configure $GLOBAL_CONF $CAIRO_CONF $GTK_DOC_MODE \
-        && make && make install \
-    ) || die "cairo build failed"
+  #
+  # some linux nvidia drivers have buggy support for gradients. this patch
+  # lets the user set an environment variable that will force a Cairo workaround
+  # to the issue.
+  #
+  # --enable-gtk-doc is required so that make dist will work, which we need to be able to run for GPL compliance
+  #
+  tar xf $MOD_cairo_local_tarball && \
+  (
+    set -e
+    cd $MOD_cairo_unpacked
+    patch -p0 < $this_script_dir/misc-patches/cairo-gradients.patch
+    CPPFLAGS="$GLOBAL_CPPFLAGS -I${PREFIX}/include" \
+    CFLAGS="$GLOBAL_CFLAGS -I${PREFIX}/include" \
+    LDFLAGS="$GLOBAL_LDFLAGS -L${PREFIX}/lib" \
+      ./configure $GLOBAL_CONF $CAIRO_CONF $GTK_DOC_MODE
+    make
+    make install
+  ) || die "cairo build failed"
 else
-    cairo_quartz_patch=$this_script_dir/misc-patches/cairo-quartz-surface-ref.patch
-    tar xf $MOD_cairo_local_tarball \
-    && (
-        cd $MOD_cairo_unpacked \
-        && patch -p1 < $cairo_quartz_patch \
-        && CPPFLAGS="$GLOBAL_CPPFLAGS -I${PREFIX}/include" \
-           CFLAGS="$GLOBAL_CFLAGS -I${PREFIX}/include" \
-           LDFLAGS="$GLOBAL_LDFLAGS -L${PREFIX}/lib" \
-           ./configure $GLOBAL_CONF $CAIRO_CONF \
-        && make && make install \
-    ) || die "cairo build failed"
+  tar xf $MOD_cairo_local_tarball && \
+  (
+    set -e
+    cd $MOD_cairo_unpacked
+    patch -p1 < $this_script_dir/misc-patches/cairo-quartz-surface-ref.patch
+    CPPFLAGS="$GLOBAL_CPPFLAGS -I${PREFIX}/include" \
+    CFLAGS="$GLOBAL_CFLAGS -I${PREFIX}/include" \
+    LDFLAGS="$GLOBAL_LDFLAGS -L${PREFIX}/lib" \
+      ./configure $GLOBAL_CONF $CAIRO_CONF
+    make 
+    make install
+  ) || die "cairo build failed"
 fi
 
-tar xf $MOD_harfbuzz_local_tarball && (
+tar xf $MOD_harfbuzz_local_tarball && \
+(
   set -e
-	cd $MOD_harfbuzz_unpacked
-	# work around clang Werror,Wunused-but-set-variable
-	patch -p1 << EOF
+  cd $MOD_harfbuzz_unpacked
+  # work around clang Werror,Wunused-but-set-variable
+  patch -p1 << EOF
 diff --git a/src/hb-subset-cff1.cc b/src/hb-subset-cff1.cc
 index f3ed518..029ccf6 100644
 --- a/src/hb-subset-cff1.cc
@@ -1122,175 +997,147 @@ index f3ed518..029ccf6 100644
      }
      supp_codes.fini ();
 EOF
-	basic_buildonly harfbuzz
-)
+
+  basic_buildonly harfbuzz
+) || die "harfbuzz build failed"
 
 basic_builder fribidi
 
+GLOBAL_CONF="$GLOBAL_CONF $PANGO_CONF --with-included-modules=yes" \
+  basic_builder pango
 
-if [ "$OSX_TARGET" != "ppc" ]; then
-(
-	GLOBAL_CONF="$GLOBAL_CONF $PANGO_CONF --with-included-modules=yes"
-	basic_builder pango
-) || die
-else
-	# CFStringIsSurrogateHighCharacter is 10.6 or later
-	tar xf $MOD_pango_local_tarball && \
-		(
-			set -e
-			cd $MOD_pango_unpacked
-			sed -i.bak 's/CFStringIsSurrogateHighCharacter/UCIsSurrogateHighCharacter/g' pango/pangocoretext-shape.c
-			GLOBAL_CONF="$GLOBAL_CONF $PANGO_CONF --with-included-modules=yes"
-			basic_buildonly pango
-		) || die
-fi
+GLOBAL_CONF="$GLOBAL_CONF --with-included-loaders=yes" \
+  basic_builder gdkpixbuf
 
-(
-GLOBAL_CONF="$GLOBAL_CONF --with-included-loaders=yes"
-basic_builder gdkpixbuf
-) || die
-
-if test "$OSX_TARGET" != "ppc" -a "$OSX_TARGET" != "monterey" -a "$OSX_TARGET" != "ventura"; then
-    # only needed for gtk tar ball.
-    # if used w/ ppc python we lack /Users/ppc/gtk/inst/bin/python-config
-
-    if [ x$explicit_intl != x ] ; then
-        # gobject-introspection uses #include <libintl.h> and there's no way to force the "scanner" to look outside the system tree
-        # g-ir-scanner will also go looking for <libintl.h> which means we need to inject -I$PREFIX/include into it
-        # Also on Catalina, dlopen() of relative paths is not allowed (hardedned runtime)
-        tar xf $MOD_gobjectintrospection_local_tarball \
-	&& ( \
-	  cd $MOD_gobjectintrospection_unpacked \
-	  && PYTHON="" CFLAGS="$GLOBAL_CFLAGS" ./configure $GLOBAL_CONF CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS -L$PREFIX/lib -lintl" GIR_CFLAGS="-D_POSIX_C_SOURCE" \
-	  && sed -i.bak 's/realpath = extract_libtool.*$/realpath = os.path.abspath(extract_libtool(self.path))/' giscanner/libtoolimporter.py \
-	  && make INTROSPECTION_SCANNER_ARGS="-I$PREFIX/include -D_POSIX_C_SOURCE -DBYTE_ORDER=LITTLE_ENDIAN" CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" \
-	  && make install \
-	) || die "gobject-introspection build failed"
-    else
-        basic_builder gobjectintrospection
-    fi
+if [ x$OSX = x ] ; then
+  # only needed for gtk tar ball.
+  basic_builder gobjectintrospection
 fi
 
 # now gtk itself
 # --enable-gtk-doc is required so that make dist will work, which we need to be able to run for GPL compliance
-tar xf $MOD_gtk_local_tarball && (
+tar xf $MOD_gtk_local_tarball && \
+(
   set -e
-	gtk_colorwheel_patch=$this_script_dir/misc-patches/gtk-colorwheel-surface.patch
-	gtk_cmdctrl_patch=$this_script_dir/misc-patches/gtk-osx-cmd-ctrl.patch
-  cd $MOD_gtk_unpacked \
-	&& patch -p1 < $gtk_colorwheel_patch \
-	&& patch -p1 < $gtk_cmdctrl_patch \
+  gtk_colorwheel_patch=$this_script_dir/misc-patches/gtk-colorwheel-surface.patch
+  gtk_cmdctrl_patch=$this_script_dir/misc-patches/gtk-osx-cmd-ctrl.patch
+  cd $MOD_gtk_unpacked
+  patch -p1 < $gtk_colorwheel_patch
+  patch -p1 < $gtk_cmdctrl_patch
 
   CXXFLAGS="$GLOBAL_CXXFLAGS" CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" \
     ./configure --enable-maintainer-mode --prefix=$PREFIX --libdir=$PREFIX/lib \
     --disable-cups --disable-papi --disable-introspection --enable-relocation $GTK_DOC_MODE \
     --with-gdktarget=$GTK_BACKEND
+
   ed gtk/gtkclipboard-quartz.c << EOF
 26i
 #include "gdk/quartz/gdkquartz.h"
 .
 wq
 EOF
-	if [ x$OSX = x ] ; then
-		patch -p1 < $this_script_dir/current-gtk-patches/gtk-treeview.patch
-	else
-		patch -p1 < $this_script_dir/misc-patches/gtk-treecolumn.patch
-	fi
-	if [ x$OSX != x -a "$OSX_TARGET" != "ppc" ] ; then
-		patch -p1 < $this_script_dir/current-gtk-patches/gdk-draw-combined.diff
-	fi
-	if [ x$OSX != x ] ; then
-		patch -p1 < $this_script_dir/misc-patches/gtk-mac-ventura-even-workaround.patch
-		patch -p1 < $this_script_dir/misc-patches/gdk-quartz-set_colorspace.diff
-		#patch -p1 < $this_script_dir/misc-patches/gtk-osx-use-layers.patch
-	fi
+
+  if [ x$OSX = x ] ; then
+    patch -p1 < $this_script_dir/current-gtk-patches/gtk-treeview.patch
+  else
+    patch -p1 < $this_script_dir/misc-patches/gtk-treecolumn.patch
+  fi
+
+  if [ x$OSX != x ] ; then
+    patch -p1 < $this_script_dir/current-gtk-patches/gdk-draw-combined.diff
+    patch -p1 < $this_script_dir/misc-patches/gtk-mac-ventura-even-workaround.patch
+    patch -p1 < $this_script_dir/misc-patches/gdk-quartz-set_colorspace.diff
+    #patch -p1 < $this_script_dir/misc-patches/gtk-osx-use-layers.patch
+  fi
+
   sed -i.bak 's/ demos / /g' Makefile
+
   make && make install
 ) || die "GTK build failed"
 
-(tar xf $MOD_gtkengines_local_tarball && cd $MOD_gtkengines_unpacked && CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" ./configure --prefix=$PREFIX/lib --libdir=$PREFIX/lib && make && make install) || die "GTK-engines build failed"
+tar xf $MOD_gtkengines_local_tarball && \
+(
+  set -e
+  cd $MOD_gtkengines_unpacked 
+  CFLAGS="$GLOBAL_CFLAGS" \
+  LDFLAGS="$GLOBAL_LDFLAGS" \
+    ./configure --prefix=$PREFIX/lib --libdir=$PREFIX/lib 
+    make 
+    make install
+) || die "GTK-engines build failed"
 
 ### phew, GTK is done, END OF PART ONE
 
-# use libtool from system: /usr/bin (apple's version support '-static')
 tar xf $MOD_boost_local_tarball && \
-	(
-		set -e
-		cd $MOD_boost_unpacked
-		if test "$OSX_TARGET" != "ppc"; then
-		sed -i.bak 's/4\.0\.0/0.0.0/' tools/build/src/tools/darwin.jam
-		fi
-		if test "$OSX_TARGET" = "bigsur" -o "$OSX_TARGET" = "monterey" -o "$OSX_TARGET" = "ventura"; then
-		sed -i.bak 's/arch arm/arch arm64/' tools/build/src/tools/darwin.jam
-		fi
-		./bootstrap.sh --prefix=$PREFIX --with-libraries=exception,atomic
-		PATH=/usr/bin:$PATH ./b2 \
-			cflags="$GLOBAL_CFLAGS" cxxflags="$GLOBAL_CXXFLAGS" \
-			variant=release \
-			threading=multi \
-			link=shared \
-			runtime-link=shared \
-			$MAKEFLAGS install
-	) || die "boost build failed"
+(
+  set -e
+  cd $MOD_boost_unpacked
+
+  sed -i.bak 's/4\.0\.0/0.0.0/' tools/build/src/tools/darwin.jam
+  if test -n "$OSX" -a $OSX_VERSION -ge 20; then
+    # bigsur and above, really apple/arm64
+    sed -i.bak 's/arch arm/arch arm64/' tools/build/src/tools/darwin.jam
+  fi
+
+  ./bootstrap.sh --prefix=$PREFIX --with-libraries=exception,atomic
+
+  # use libtool from system: /usr/bin (apple's version support '-static')
+  PATH=/usr/bin:$PATH ./b2 \
+    cflags="$GLOBAL_CFLAGS" cxxflags="$GLOBAL_CXXFLAGS" \
+    variant=release \
+    threading=multi \
+    link=shared \
+    runtime-link=shared \
+    $MAKEFLAGS install
+) || die "boost build failed"
 
 #BOOST 0.49 issue on GNU/LINUX with new libc
 sed -i.bak 's/TIME_UTC/TIME_UTC_/' $PREFIX/include/boost/thread/xtime.hpp
 
-if test "$OSX_TARGET" == "ppc" -a ${SW_VERS} -lt 6; then
-# OSX/carbon/?? defines "check"
-sed -i.bak '8 i\
-#undef check
-' $PREFIX/include/boost/type_traits/detail/has_binary_operator.hpp
-fi
 
 if [ x$OSX != x -a $OSX_VERSION -ge 14 ] ; then
-	tar xf $MOD_curl_local_tarball \
-		&& (set -e && cd $MOD_curl_unpacked && \
-		GLOBAL_CONF="$GLOBAL_CONF --without-ssl --with-darwinssl" basic_buildonly curl \
-		) || die "curl build failed"
+  # yosemite and later: use DarwinSSL
+  tar xf $MOD_curl_local_tarball && \
+  (
+    set -e 
+    cd $MOD_curl_unpacked
+    GLOBAL_CONF="$GLOBAL_CONF --without-ssl --with-darwinssl" \
+      basic_buildonly curl
+  ) || die "curl build failed"
 
 elif [ x$OSX != x ] ; then
 
-	# NSS first
-	tar xf $MOD_nss_local_tarball && \
-	(
-	set -e
-	cd $MOD_nss_unpacked
-	cd nss
+  # OSX, NSS first
+  tar xf $MOD_nss_local_tarball && \
+  (
+    set -e
+    cd $MOD_nss_unpacked
+    cd nss
 
-	if [ "$OSX_TARGET" == "i386" ]; then
-		NSSCONF="$GLOBAL_CONF"
-		NSSOPT=CPU_ARCH=i386
-		# gcc4.1/2 doesn't support -mpclmul -maes, nor offer intrinsics
-		# skip gcm-x86.c
-		sed -i.bak "s#i386 x386 x86##" lib/freebl/Makefile
-	elif [ "$OSX_TARGET" == "ppc" ]; then
-		NSSCONF="$GLOBAL_CONF"
-		NSSOPT=CPU_ARCH=ppc
-	else
-		NSSCONF="$GLOBAL_CONF -enable-64bit"
-		NSSOPT=USE_64=1
-		# see above
-		sed -i.bak "s# x86 x86_64##" lib/freebl/Makefile
-	fi
-	sed -i.bak "s#XCFLAGS)#XCFLAGS) -std=gnu99#" ./coreconf/command.mk
-	sed -i.bak "s#@executable_path#$PREFIX/lib/#" coreconf/Darwin.mk
-	sed -i.bak "s#@executable_path#$PREFIX/lib/#g" lib/freebl/config.mk
-	sed -i.bak "s#@executable_path#$PREFIX/lib/#" ../nspr/configure
-	sed -i.bak "s#@executable_path#$PREFIX/lib/#" ../nspr/pr/src/linking/prlink.c
-	sed -i.bak '799i \
+    NSSCONF="$GLOBAL_CONF -enable-64bit"
+    NSSOPT=USE_64=1
+    # see above
+    sed -i.bak "s# x86 x86_64##" lib/freebl/Makefile
+    
+    sed -i.bak "s#XCFLAGS)#XCFLAGS) -std=gnu99#" ./coreconf/command.mk
+    sed -i.bak "s#@executable_path#$PREFIX/lib/#" coreconf/Darwin.mk
+    sed -i.bak "s#@executable_path#$PREFIX/lib/#g" lib/freebl/config.mk
+    sed -i.bak "s#@executable_path#$PREFIX/lib/#" ../nspr/configure
+    sed -i.bak "s#@executable_path#$PREFIX/lib/#" ../nspr/pr/src/linking/prlink.c
+    sed -i.bak '799i \
 strstr(name, "@executable_path") != NULL ||
 ' ../nspr/pr/src/linking/prlink.c
 
-	MAKEFLAGS=-j1 XCFLAGS="-I${PREFIX}/include/" \
-		make nss_build_all BUILD_OPT=1 $NSSOPT NSDISTMODE=copy NSS_DISABLE_GTESTS=1 NSPR_CONFIGURE_OPTS="$NSSCONF"
-	chmod -R u+w ../dist/*.OBJ/
-	cp -L ../dist/*.OBJ/lib/*.dylib $PREFIX/lib/
-	cp -L ../dist/*.OBJ/lib/*.a $PREFIX/lib/
-	cp -r ../dist/*.OBJ/include $PREFIX/include/nss3
-	cp -r ../dist/public/nss $PREFIX/include/nss3api
-	cp -r ../dist/private/nss $PREFIX/include/nss3private
-	cat > $PREFIX/lib/pkgconfig/nss.pc << EOF
+    MAKEFLAGS=-j1 XCFLAGS="-I${PREFIX}/include/" \
+      make nss_build_all BUILD_OPT=1 $NSSOPT NSDISTMODE=copy NSS_DISABLE_GTESTS=1 NSPR_CONFIGURE_OPTS="$NSSCONF"
+
+    chmod -R u+w ../dist/*.OBJ/
+    cp -L ../dist/*.OBJ/lib/*.dylib $PREFIX/lib/
+    cp -L ../dist/*.OBJ/lib/*.a $PREFIX/lib/
+    cp -r ../dist/*.OBJ/include $PREFIX/include/nss3
+    cp -r ../dist/public/nss $PREFIX/include/nss3api
+    cp -r ../dist/private/nss $PREFIX/include/nss3private
+    cat > $PREFIX/lib/pkgconfig/nss.pc << EOF
 prefix=$PREFIX
 exec_prefix=\${prefix}
 libdir=\${exec_prefix}/lib
@@ -1301,49 +1148,50 @@ Description: Network Security S
 Libs: -L\${libdir} -lssl3 -lsmime3 -lnss3 -lplds4 -lplc4 -lnspr4 -lnssutil3 -lpthread -ldl
 Cflags: -I\${includedir}/nss3 -I\${includedir}/nss3api -I\${includedir}/nss3private
 EOF
-	) || die
+  ) || die "NSS build failed"
 
-	tar xf $MOD_nsspem_local_tarball && \
-	(
-	set -e
-	cd $MOD_nsspem_unpacked
-	sed -i.bak 's/set_target_properties.*$//' src/CMakeLists.txt
-	mkdir build
-	cd build
-	cmake ../src -DCMAKE_C_FLAGS="$GLOBAL_CFLAGS" -DCMAKE_SHARED_LINKER_FLAGS="$GLOBAL_LDFLAGS"
-	make -j1
-	cp libnsspem.dylib $PREFIX/lib
-	) || die
+  tar xf $MOD_nsspem_local_tarball && \
+  (
+    set -e
+    cd $MOD_nsspem_unpacked
+    sed -i.bak 's/set_target_properties.*$//' src/CMakeLists.txt
+    mkdir build
+    cd build
+    cmake ../src -DCMAKE_C_FLAGS="$GLOBAL_CFLAGS" -DCMAKE_SHARED_LINKER_FLAGS="$GLOBAL_LDFLAGS"
+    make -j1
+    cp libnsspem.dylib $PREFIX/lib
+  ) || die "NSS-PEM build failed"
 
-	tar xf $MOD_curl_local_tarball \
-		&& sed -i.bak 's/__powerpc__/__POWERPC__/g' $MOD_curl_unpacked/include/curl/system.h \
-		&& sed -i.bak 's#libnsspem.so#@executable_path/../lib/libnsspem.dylib#' $MOD_curl_unpacked/lib/vtls/nss.c \
-		&& sed -i.bak 's#libnssckbi.so#@executable_path/../lib/libnssckbi.dylib#' $MOD_curl_unpacked/lib/vtls/nss.c \
-		&& (set -e && cd $MOD_curl_unpacked && \
-		GLOBAL_CONF="$GLOBAL_CONF --without-ssl --with-nss" basic_buildonly curl \
-		) || die "curl build failed"
+  tar xf $MOD_curl_local_tarball && \
+  (
+    set -e
+    sed -i.bak 's/__powerpc__/__POWERPC__/g' $MOD_curl_unpacked/include/curl/system.h
+    sed -i.bak 's#libnsspem.so#@executable_path/../lib/libnsspem.dylib#' $MOD_curl_unpacked/lib/vtls/nss.c
+    sed -i.bak 's#libnssckbi.so#@executable_path/../lib/libnssckbi.dylib#' $MOD_curl_unpacked/lib/vtls/nss.c
+    cd $MOD_curl_unpacked
+    GLOBAL_CONF="$GLOBAL_CONF --without-ssl --with-nss" \
+      basic_buildonly curl
+  ) || die "curl build failed"
 
 else
-	# NSS first
-	tar xf $MOD_nss_local_tarball && \
-		(
-	if uname -m | grep --silent x86_64 ; then
-		NSS64=USE_64=1
-	else
-		NSS64=
-	fi
-	set -e
-	cd $MOD_nss_unpacked
-	cd nss
-	sed -i.bak "s%DSO_LDOPTS\t\t= %DSO_LDOPTS\t\t= -L$PREFIX/lib/ %" coreconf/Linux.mk
-	MAKEFLAGS=-j1 XCFLAGS="-I${PREFIX}/include/" \
-		make nss_build_all BUILD_OPT=1 $NSS64 NSDISTMODE=copy NSS_ENABLE_WERROR=0
-	cp -L ../dist/*.OBJ/lib/*.so $PREFIX/lib/
-	cp -L ../dist/*.OBJ/lib/*.a $PREFIX/lib/
-	cp -r ../dist/*.OBJ/include $PREFIX/include/nss3
-	cp -r ../dist/public/nss $PREFIX/include/nss3api
-	cp -r ../dist/private/nss $PREFIX/include/nss3private
-	cat > $PREFIX/lib/pkgconfig/nss.pc << EOF
+  # Linux, NSS first
+  tar xf $MOD_nss_local_tarball && \
+  (
+    set -e
+    cd $MOD_nss_unpacked
+    cd nss
+    NSS64=USE_64=1
+
+    sed -i.bak "s%DSO_LDOPTS\t\t= %DSO_LDOPTS\t\t= -L$PREFIX/lib/ %" coreconf/Linux.mk
+    MAKEFLAGS=-j1 XCFLAGS="-I${PREFIX}/include/" \
+      make nss_build_all BUILD_OPT=1 $NSS64 NSDISTMODE=copy NSS_ENABLE_WERROR=0
+
+    cp -L ../dist/*.OBJ/lib/*.so $PREFIX/lib/
+    cp -L ../dist/*.OBJ/lib/*.a $PREFIX/lib/
+    cp -r ../dist/*.OBJ/include $PREFIX/include/nss3
+    cp -r ../dist/public/nss $PREFIX/include/nss3api
+    cp -r ../dist/private/nss $PREFIX/include/nss3private
+    cat > $PREFIX/lib/pkgconfig/nss.pc << EOF
 prefix=$PREFIX
 exec_prefix=\${prefix}
 libdir=\${exec_prefix}/lib
@@ -1354,332 +1202,319 @@ Description: Network Security S
 Libs: -L\${libdir} -lssl3 -lsmime3 -lnss3 -lplds4 -lplc4 -lnspr4 -lnssutil3 -lpthread -ldl
 Cflags: -I\${includedir}/nss3 -I\${includedir}/nss3api -I\${includedir}/nss3private
 EOF
-	) || die
-	tar xf $MOD_nsspem_local_tarball && \
-	(
-	set -e
-	cd $MOD_nsspem_unpacked
-	mkdir build
-	cd build
-	cmake ../src
-	make -j1
-	cp libnsspem.so $PREFIX/lib
-	) || die
-	(
-	GLOBAL_CONF="$GLOBAL_CONF --without-ssl --with-nss"
-	basic_builder curl
-	) || die
+  ) || die "NSS build failed"
+
+  tar xf $MOD_nsspem_local_tarball && \
+  (
+    set -e
+    cd $MOD_nsspem_unpacked
+    mkdir build
+    cd build
+    cmake ../src
+    make -j1
+    cp libnsspem.so $PREFIX/lib
+  ) || die "NSS-pem build failed"
+
+  GLOBAL_CONF="$GLOBAL_CONF --without-ssl --with-nss" \
+    basic_builder curl
 fi
 
-if test "$OSX_TARGET" == "ppc" -a ${SW_VERS} -lt 6; then
-    tar xf $MOD_fftw_local_tarball && \
-      (set -e && cd $MOD_fftw_unpacked \
-        && patch configure << EOF
-15224c15224
-<         if test "\$host_vendor" = "apple"; then
----
->         if test "\$host_vendor" = "appleintel"; then
-EOF
-           CXXFLAGS="$GLOBAL_CXXFLAGS" \
-           CFLAGS="$GLOBAL_CFLAGS" \
-           LDFLAGS="$GLOBAL_LDFLAGS" \
-           ./configure $GLOBAL_CONF --enable-shared --enable-threads \
-        && make && make install \
-        && make clean \
-        && CXXFLAGS="$GLOBAL_CXXFLAGS" \
-           CFLAGS="$GLOBAL_CFLAGS" \
-           LDFLAGS="$GLOBAL_LDFLAGS" \
-           ./configure $GLOBAL_CONF --enable-shared --enable-single --enable-float --enable-threads \
-        && make && make install \
-    ) || die "fftw build failed"
-else
-    tar xf $MOD_fftw_local_tarball && \
-      (set -e && cd $MOD_fftw_unpacked \
-        && CXXFLAGS="$GLOBAL_CXXFLAGS" \
-           CFLAGS="$GLOBAL_CFLAGS" \
-           LDFLAGS="$GLOBAL_LDFLAGS" \
-           ./configure $GLOBAL_CONF --enable-shared --enable-threads \
-        && make && make install \
-        && make clean \
-        && CXXFLAGS="$GLOBAL_CXXFLAGS" \
-           CFLAGS="$GLOBAL_CFLAGS" \
-           LDFLAGS="$GLOBAL_LDFLAGS" \
-           ./configure $GLOBAL_CONF --enable-shared --enable-single --enable-float --enable-threads \
-        && make && make install \
-    ) || die "fftw build failed"
-fi
+# great. curl/nss done
+
+tar xf $MOD_fftw_local_tarball && \
+(
+  set -e 
+  cd $MOD_fftw_unpacked
+  CXXFLAGS="$GLOBAL_CXXFLAGS" \
+  CFLAGS="$GLOBAL_CFLAGS" \
+  LDFLAGS="$GLOBAL_LDFLAGS" \
+    ./configure $GLOBAL_CONF --enable-shared --enable-threads
+  make
+  make install
+
+  make clean
+
+  CXXFLAGS="$GLOBAL_CXXFLAGS" \
+  CFLAGS="$GLOBAL_CFLAGS" \
+  LDFLAGS="$GLOBAL_LDFLAGS" \
+    ./configure $GLOBAL_CONF --enable-shared --enable-single --enable-float --enable-threads
+  make
+  make install
+) || die "fftw build failed"
 
 basic_builder libsigcpp
 
 tar xf $MOD_glibmm_local_tarball && \
-	(
-		set -e
-		cd $MOD_glibmm_unpacked
-		sed -i.bak 's%return gobject_;%return \&gobject_;%' glib/glibmm/threads.h
-		basic_buildonly glibmm
-	) || die "glibmm build failed"
+(
+  set -e
+  cd $MOD_glibmm_unpacked
+  sed -i.bak 's%return gobject_;%return \&gobject_;%' glib/glibmm/threads.h
+  basic_buildonly glibmm
+) || die "glibmm build failed"
 
 basic_builder cairomm
 basic_builder pangomm
 basic_builder atkmm
 basic_builder gtkmm
 
-(
-GLOBAL_CONF="$GLOBAL_CONF --with-www=none"
-basic_builder raptor2
-) || die
+GLOBAL_CONF="$GLOBAL_CONF --with-www=none" \
+  basic_builder raptor2
+
 basic_builder rasqal
 basic_builder libogg
 
-# 'LO_MARKER' patch:  https://sourceforge.net/p/liblo/bugs/39/
 tar xf $MOD_liblo_local_tarball && \
-   (set -e && cd $MOD_liblo_unpacked \
-    && sed -i.bak 's/ -stdlib=libc++//g' configure \
-    && sed -i.bak 's/define LO_MARKER\(.*\)$/define LO_MARKER\1LU/g' lo/lo_macros.h \
-    && CXXFLAGS="$GLOBAL_CXXFLAGS" \
-       CFLAGS="$GLOBAL_CFLAGS" \
-       LDFLAGS="$GLOBAL_LDFLAGS" ./configure $GLOBAL_CONF \
-    && make && make install
-   ) || die "liblo build failed"
+(
+  set -e 
+  cd $MOD_liblo_unpacked
+  sed -i.bak 's/ -stdlib=libc++//g' configure
+  # 'LO_MARKER' patch:  https://sourceforge.net/p/liblo/bugs/39/
+  sed -i.bak 's/define LO_MARKER\(.*\)$/define LO_MARKER\1LU/g' lo/lo_macros.h
+  CXXFLAGS="$GLOBAL_CXXFLAGS" \
+   CFLAGS="$GLOBAL_CFLAGS" \
+   LDFLAGS="$GLOBAL_LDFLAGS" \
+     ./configure $GLOBAL_CONF
+  make
+  make install
+) || die "liblo build failed"
 
 # Add --with-virtuoso=no to redland's configure options, to avoid: http://mail-index.netbsd.org/pkgsrc-bugs/2011/05/16/msg042991.html
-(
 GLOBAL_CONF="$GLOBAL_CONF --with-virtuoso=no" \
 MAKEFLAGS="-j1" \
-basic_builder redland
-) || die
+  basic_builder redland
 
 # FLAC will not build correctly on OS X Lion with asm optimization enabled, so lets at least force SSE
 if [ x$OSX != x ] ; then
-    if [ "$OSX_TARGET" == "i386" ]; then
-        tar xf $MOD_flac_local_tarball \
-        && (set -e && cd $MOD_flac_unpacked \
-            && CXXFLAGS="$GLOBAL_CXXFLAGS" \
-               CPPFLAGS="$GLOBAL_CPPFLAGS -I${PREFIX}/include/" \
-               CFLAGS="$GLOBAL_CFLAGS" \
-               LDFLAGS="$GLOBAL_LDFLAGS" ./configure $GLOBAL_CONF --disable-cpplibs --disable-asm-optimizations --enable-sse --disable-debug \
-            && sed -i.bak 's/compiler_flags=$/compiler_flags="-arch i386"/' libtool \
-            && make && make install \
-           ) || die "flac build failed"
-    elif [ "$OSX_TARGET" == "ppc" ]; then
-        tar xf $MOD_flac_local_tarball \
-        && (set -e && cd $MOD_flac_unpacked \
-            && CXXFLAGS="$GLOBAL_CXXFLAGS" \
-               CPPFLAGS="$GLOBAL_CPPFLAGS -I${PREFIX}/include/" \
-               CFLAGS="$GLOBAL_CFLAGS" \
-               LDFLAGS="$GLOBAL_LDFLAGS" ./configure $GLOBAL_CONF --disable-cpplibs --disable-asm-optimizations --enable-sse --disable-debug \
-            && sed -i.bak 's/compiler_flags=$/compiler_flags="-arch ppc"/' libtool \
-            && make && make install \
-           ) || die "flac build failed"
-    else
-    (
-         GLOBAL_CONF="$GLOBAL_CONF --disable-cpplibs --disable-asm-optimizations --enable-sse --disable-debug" \
-         basic_builder flac
-    ) || die
-    fi
+  GLOBAL_CONF="$GLOBAL_CONF --disable-cpplibs --disable-asm-optimizations --enable-sse --disable-debug" \
+    basic_builder flac
 else
-    (
-     GLOBAL_CONF="$GLOBAL_CONF --disable-cpplibs --disable-debug" \
-     basic_builder flac
-    ) || die
+  GLOBAL_CONF="$GLOBAL_CONF --disable-cpplibs --disable-debug" \
+    basic_builder flac
 fi
 
 basic_builder libvorbis
-
 basic_builder opus
 
 if [ x$OSX != x ] ; then
-    # sndfile-play incorrectly includes <Carbon.h> which no longer works on Lion
-    tar xf $MOD_libsndfile_local_tarball \
-    && sed -i.bak 's/ -Wvla//' $MOD_libsndfile_unpacked/configure \
-    && (set -e && cd $MOD_libsndfile_unpacked \
-        && CFLAGS="$GLOBAL_CFLAGS -I/System/Library/Frameworks/Carbon.framework/Headers" \
-           LDFLAGS="$GLOBAL_LDFLAGS -L$PREFIX/lib -lFLAC -lvorbis -logg -lopus" \
-           CXXFLAGS="$GLOBAL_CXXFLAGS" ./configure $GLOBAL_CONF --disable-silent-rules \
-        && make && make install \
-       ) || die "sndfile build failed"
-    sed -i.bak 's/ -lsndfile/ -lsndfile -lvorbis -lvorbisenc -lFLAC -logg -lopus/' $PREFIX/lib/pkgconfig/sndfile.pc
+  # sndfile-play incorrectly includes <Carbon.h> which no longer works on Lion
+  tar xf $MOD_libsndfile_local_tarball && \
+  (
+    set -e
+    cd $MOD_libsndfile_unpacked
+    sed -i.bak 's/ -Wvla//' configure
 
-    # samplerate incorrectly includes <Carbon.h> which no longer works on Lion
-    tar xf $MOD_libsamplerate_local_tarball \
-    && sed -i.bak 's/ examples tests//' $MOD_libsamplerate_unpacked/Makefile.in \
-    && (set -e && cd $MOD_libsamplerate_unpacked \
-        && CFLAGS="$GLOBAL_CFLAGS -I/System/Library/Frameworks/Carbon.framework/Headers" \
-           LDFLAGS="$GLOBAL_LDFLAGS" \
-           CXXFLAGS="$GLOBAL_CXXFLAGS" ./configure $GLOBAL_CONF \
-        && make && make install
-       ) || die "samplerate build failed"
+    CFLAGS="$GLOBAL_CFLAGS -I/System/Library/Frameworks/Carbon.framework/Headers" \
+    LDFLAGS="$GLOBAL_LDFLAGS -L$PREFIX/lib -lFLAC -lvorbis -logg -lopus" \
+    CXXFLAGS="$GLOBAL_CXXFLAGS" \
+      ./configure $GLOBAL_CONF --disable-silent-rules
+    make
+    make install
+ ) || die "sndfile build failed"
+
+  sed -i.bak 's/ -lsndfile/ -lsndfile -lvorbis -lvorbisenc -lFLAC -logg -lopus/' $PREFIX/lib/pkgconfig/sndfile.pc
+
+  # samplerate incorrectly includes <Carbon.h> which no longer works on Lion
+  tar xf $MOD_libsamplerate_local_tarball &&
+  (
+    set -e
+    cd $MOD_libsamplerate_unpacked
+    sed -i.bak 's/ examples tests//' Makefile.in
+    CFLAGS="$GLOBAL_CFLAGS -I/System/Library/Frameworks/Carbon.framework/Headers" \
+    LDFLAGS="$GLOBAL_LDFLAGS" \
+    CXXFLAGS="$GLOBAL_CXXFLAGS" \
+      ./configure $GLOBAL_CONF
+    make
+    make install
+  ) || die "samplerate build failed"
 else
-    tar xf $MOD_libsndfile_local_tarball \
-    && sed -i.bak 's/ -Wvla//' $MOD_libsndfile_unpacked/configure \
-		&& (set -e && cd $MOD_libsndfile_unpacked  && basic_buildonly sndfile ) || die "sndfile build failed"
+  tar xf $MOD_libsndfile_local_tarball && \
+  (
+    set -e
+    cd $MOD_libsndfile_unpacked 
+    sed -i.bak 's/ -Wvla//' configure
+    basic_buildonly sndfile
+  ) || die "sndfile build failed"
 
-    tar xf $MOD_libsamplerate_local_tarball \
-    && sed -i.bak 's/ examples tests//' $MOD_libsamplerate_unpacked/Makefile.in \
-    && (set -e && cd $MOD_libsamplerate_unpacked && basic_buildonly libsamplerate ) || die "SRC build failed"
+  tar xf $MOD_libsamplerate_local_tarball && \
+  (
+    set -e
+    cd $MOD_libsamplerate_unpacked 
+    sed -i.bak 's/ examples tests//' Makefile.in
+    basic_buildonly libsamplerate
+  ) || die "SRC build failed"
 fi
 
-tar xf $MOD_aubio_local_tarball &&
-    (set -e && cd $MOD_aubio_unpacked \
-     && sed -i.bak '/no-long-double/d' ./configure \
-     && chmod +x ./configure \
-     && CPPFLAGS="$GLOBAL_CPPFLAGS -I${PREFIX}/include/" \
-        CFLAGS="$GLOBAL_CFLAGS -I$PREFIX" \
-        LDFLAGS="$GLOBAL_LDFLAGS -lm" ./configure $GLOBAL_CONF \
-        ac_cv_path_SWIG=no \
-     && make && MAKEFLAGS=-j1 make install\
-    ) || die "aubio build failed"
-
-# fails to download python dependencies during build since 2016-7-16 on OSX 10.6 (python 2.6.1)
-# says it needs setuptool > version 18 -- we install 6.1 below :)
-# what was this needed for anyway?
-#tar xf $MOD_rdflib_local_tarball && \
-#    (cd $MOD_rdflib_unpacked && unset MACOSX_DEPLOYMENT_TARGET && python ./setup.py build && python ./setup.py install --prefix=$PREFIX) || die "rdflib build failed"
-#tar xf $MOD_setuptools_local_tarball && \
-#    (cd $MOD_setuptools_unpacked && unset MACOSX_DEPLOYMENT_TARGET && python ./setup.py build && python ./setup.py install --prefix=$PREFIX) || die "setuptools build failed"
-#tar xf $MOD_isodate_local_tarball && \
-#    (cd $MOD_isodate_unpacked && unset MACOSX_DEPLOYMENT_TARGET && python ./setup.py build && python ./setup.py install --prefix=$PREFIX) || die "isodate build failed"
+tar xf $MOD_aubio_local_tarball && \
+(
+  set -e
+  cd $MOD_aubio_unpacked
+  sed -i.bak '/no-long-double/d' configure
+  chmod +x ./configure
+  CPPFLAGS="$GLOBAL_CPPFLAGS -I${PREFIX}/include/" \
+  CFLAGS="$GLOBAL_CFLAGS -I$PREFIX" \
+  LDFLAGS="$GLOBAL_LDFLAGS -lm" \
+    ./configure $GLOBAL_CONF ac_cv_path_SWIG=no
+  make
+  MAKEFLAGS=-j1 make install
+) || die "aubio build failed"
 
 tar xf $MOD_LRDF_local_tarball && \
-    (set -e && cd $MOD_LRDF_unpacked \
-     && sed -i.bak 's/glibtoolize/libtoolize/g' autogen.sh \
-     && CFLAGS="$GLOBAL_CFLAGS -I$PREFIX/include" \
-        LDFLAGS="$GLOBAL_LDFLAGS" \
-        sh ./autogen.sh $GLOBAL_CONF \
-     && make && make install \
-    ) || die "LRDF build failed"
+(
+  set -e
+  cd $MOD_LRDF_unpacked
+  sed -i.bak 's/glibtoolize/libtoolize/g' autogen.sh
+  CFLAGS="$GLOBAL_CFLAGS -I$PREFIX/include" \
+  LDFLAGS="$GLOBAL_LDFLAGS" \
+    sh ./autogen.sh $GLOBAL_CONF
+  make
+  make install
+) || die "LRDF build failed"
 
 basic_builder pcre
 
 if [ x$OSX != x ] ; then
   MAKEFLAGS= \
-  basic_builder libusb
+    basic_builder libusb
 else
-(
   MAKEFLAGS= \
   GLOBAL_CONF="$GLOBAL_CONF --disable-udev" \
-  basic_builder libusb
-) || die
+    basic_builder libusb
 fi
 
 (
-unset MACOSX_DEPLOYMENT_TARGET
-tar xf $MOD_lv2_local_tarball && cd $MOD_lv2_unpacked || exit
-waf_buildonly lv2 --no-plugins --no-coverage --copy-headers --lv2dir=$PREFIX/lib/lv2
-) || die
+  unset MACOSX_DEPLOYMENT_TARGET
+  set -e
+  tar xf $MOD_lv2_local_tarball
+  cd $MOD_lv2_unpacked
+  waf_buildonly lv2 --no-plugins --no-coverage --copy-headers --lv2dir=$PREFIX/lib/lv2
+) || die "LV2 SDK failed"
 
+tar xf $MOD_serd_local_tarball && \
 (
-tar xf $MOD_serd_local_tarball && cd $MOD_serd_unpacked || exit
-patch -p1 << EOF
---- a/src/system.c	2021-01-04 05:26:55.039166377 +0100
-+++ b/src/system.c	2021-01-04 05:28:46.543527439 +0100
-@@ -57,7 +57,7 @@
-   return _aligned_malloc(size, alignment);
- #elif USE_ALIGNED_ALLOC
-   return aligned_alloc(alignment, size);
--#elif USE_POSIX_MEMALIGN
-+#elif defined (USE_POSIX_MEMALIGN) && !defined __ppc__
-   void*     ptr = NULL;
-   const int ret = posix_memalign(&ptr, alignment, size);
-   return ret ? NULL : ptr;
-EOF
+  set -e
+  cd $MOD_serd_unpacked
 
-if test -n "$OSX" -a $OSX_VERSION -le 14; then
-	# Apple LLVM version 6.1.0 is too old for serd's clang features
-	sed -i.bak 's/__clang__/__crap__/' include/serd/serd.h
-fi
+  if test -n "$OSX" -a $OSX_VERSION -le 14; then
+    # Apple LLVM version 6.1.0 is too old for serd's clang features
+    sed -i.bak 's/__clang__/__crap__/' include/serd/serd.h
+  fi
 
-waf_buildonly serd --no-coverage
-) || die
+  waf_buildonly serd --no-coverage
+) || die "serd build failed"
 
+tar xf $MOD_sord_local_tarball && \
 (
-tar xf $MOD_sord_local_tarball && cd $MOD_sord_unpacked || exit
-waf_buildonly sord --no-coverage
-) || die
+  set -e
+  cd $MOD_sord_unpacked
+  waf_buildonly sord --no-coverage
+) || die "sord build failed"
 
+tar xf $MOD_sratom_local_tarball && \
 (
-tar xf $MOD_sratom_local_tarball && cd $MOD_sratom_unpacked || exit
-waf_buildonly sratom --no-coverage
-) || die
+  set -e
+  cd $MOD_sratom_unpacked
+  waf_buildonly sratom --no-coverage
+) || die "sratom build failed"
 
+tar xf $MOD_lilv_local_tarball && \
 (
-tar xf $MOD_lilv_local_tarball && cd $MOD_lilv_unpacked || exit
-if [ x$OSX != x ] ; then
-    waf_buildonly lilv --no-coverage
-else
-    waf_buildonly lilv --default-lv2-path='~/.lv2:/usr/local/lib/lv2:/usr/local/lib64/lv2:/usr/lib/lv2:/usr/lib64/lv2'
-fi
-) || die
+  set -e
+  cd $MOD_lilv_unpacked
+  if [ x$OSX != x ] ; then
+      waf_buildonly lilv --no-coverage
+  else
+      waf_buildonly lilv --default-lv2-path='~/.lv2:/usr/local/lib/lv2:/usr/local/lib64/lv2:/usr/lib/lv2:/usr/lib64/lv2'
+  fi
+) || die "liblilv build failed"
 
+tar xf $MOD_suil_local_tarball && \
 (
-tar xf $MOD_suil_local_tarball && cd $MOD_suil_unpacked || exit
-if [ x$OSX != x ] ; then
-patch -p1 < $this_script_dir/misc-patches/suil-macos-event2.patch
-fi
-waf_buildonly suil
-) || die
+  set -e
+  cd $MOD_suil_unpacked
+  if [ x$OSX != x ] ; then
+    patch -p1 < $this_script_dir/misc-patches/suil-macos-event2.patch
+  fi
+  waf_buildonly suil
+) || die "libsuil build failed"
 
-# work around duplicate symbols on OSX with flat namespace. e.g. NI Maschine2 has a "StringPrivate" too.
-(tar xf $MOD_taglib_local_tarball && cd $MOD_taglib_unpacked && sed -i.bak 's/\~ListPrivate/virtual ~ListPrivate/' taglib/toolkit/tlist.tcc && find . -type f -exec sed -i.bak 's/StringPrivate/MyPrivateString/g' {} \; && cmake -DCMAKE_INSTALL_PREFIX=$PREFIX -DCMAKE_RELEASE_TYPE=Release -DCMAKE_C_FLAGS="$GLOBAL_CFLAGS -I${PREFIX}/include/" -DCMAKE_CXX_FLAGS="$GLOBAL_CXXFLAGS -I${PREFIX}/include/" -DCMAKE_LINKER_FLAGS="$GLOBAL_LDFLAGS -L ${PREFIX}/lib/" -DZLIB_ROOT="$PREFIX"  $CMAKE_FLAGS . && make && make install) || die "Building taglib failed"
+tar xf $MOD_taglib_local_tarball && \
+(
+  set -e
+  cd $MOD_taglib_unpacked 
+  # work around duplicate symbols on OSX with flat namespace. e.g. NI Maschine2 has a "StringPrivate" too.
+  sed -i.bak 's/\~ListPrivate/virtual ~ListPrivate/' taglib/toolkit/tlist.tcc
+  find . -type f -exec sed -i.bak 's/StringPrivate/MyPrivateString/g' {} \; 
+
+  cmake -DCMAKE_INSTALL_PREFIX=$PREFIX -DCMAKE_RELEASE_TYPE=Release -DCMAKE_C_FLAGS="$GLOBAL_CFLAGS -I${PREFIX}/include/" -DCMAKE_CXX_FLAGS="$GLOBAL_CXXFLAGS -I${PREFIX}/include/" -DCMAKE_LINKER_FLAGS="$GLOBAL_LDFLAGS -L ${PREFIX}/lib/" -DZLIB_ROOT="$PREFIX"  $CMAKE_FLAGS .
+  make
+  make install
+) || die "Building taglib failed"
 
 
-tar xf $MOD_libwebsockets_local_tarball && (
-	set -e
-	cd $MOD_libwebsockets_unpacked
-	rm -rf build
-	mkdir build
-	cd build
-	if [ "$OSX_TARGET" == "ppc" ]; then
-		export CC=gcc-4.2
-	fi
-	cmake -DLWS_WITH_SSL=OFF -DLWS_WITH_GLIB=ON \
-	-DLWS_WITHOUT_TEST_SERVER=ON -DLWS_WITHOUT_TESTAPPS=ON -DDISABLE_WERROR=ON -DLWS_WITH_EVLIB_PLUGINS=OFF \
-	-DCMAKE_C_FLAGS="$GLOBAL_CFLAGS -isystem $PREFIX/include" -DCMAKE_SHARED_LINKER_FLAGS="$GLOBAL_LDFLAGS"  \
-	-DCMAKE_INSTALL_PREFIX=$PREFIX -DCMAKE_BUILD_TYPE=Release \
-	..
-	make
-	make install
+tar xf $MOD_libwebsockets_local_tarball && \
+(
+  set -e
+  cd $MOD_libwebsockets_unpacked
+  rm -rf build
+  mkdir build
+  cd build
+  cmake -DLWS_WITH_SSL=OFF -DLWS_WITH_GLIB=ON \
+  -DLWS_WITHOUT_TEST_SERVER=ON -DLWS_WITHOUT_TESTAPPS=ON -DDISABLE_WERROR=ON -DLWS_WITH_EVLIB_PLUGINS=OFF \
+  -DCMAKE_C_FLAGS="$GLOBAL_CFLAGS -isystem $PREFIX/include" -DCMAKE_SHARED_LINKER_FLAGS="$GLOBAL_LDFLAGS"  \
+  -DCMAKE_INSTALL_PREFIX=$PREFIX -DCMAKE_BUILD_TYPE=Release \
+  ..
+  make
+  make install
 ) || die "cmake build failed"
 
 
 # VAMP and rubberband do not come with a portable build system, so we provide one using waf
-if ! built vamp ; then
-tar xf $MOD_vamp_local_tarball && (\
-     cd $MOD_vamp_unpacked && \
-     cp $this_script_dir/waf ./waf && \
-     cp $this_script_dir/vamp-wscript ./wscript && \
-     CXXFLAGS="$GLOBAL_CXXFLAGS" CFLAGS="$GLOBAL_CFLAGS" LINKFLAGS="$GLOBAL_LDFLAGS" $PYTHON ./waf configure --prefix=$PREFIX && $PYTHON ./waf build && $PYTHON ./waf install \
-  ) || die vamp build failed
-fi
+tar xf $MOD_vamp_local_tarball && \
+(
+  set -e
+  cd $MOD_vamp_unpacked
+  cp $this_script_dir/waf ./waf
+  cp $this_script_dir/vamp-wscript ./wscript
 
-if ! built rubberband ; then
-tar xf $MOD_rubberband_local_tarball && (
-	set -e
-	cd $MOD_rubberband_unpacked
-	ed src/common/Allocators.h << EOF
+  CXXFLAGS="$GLOBAL_CXXFLAGS" \
+  CFLAGS="$GLOBAL_CFLAGS" \
+  LINKFLAGS="$GLOBAL_LDFLAGS" \
+    $PYTHON ./waf configure --prefix=$PREFIX
+
+  $PYTHON ./waf build 
+  $PYTHON ./waf install
+) || die vamp build failed
+
+tar xf $MOD_rubberband_local_tarball && \
+(
+  set -e
+  cd $MOD_rubberband_unpacked
+  ed src/common/Allocators.h << EOF
 /#include "VectorOps.h"
 .i
 #include <stddef.h>
 .
 wq
 EOF
-	cp $this_script_dir/waf ./waf
-	cp $this_script_dir/rb-wscript ./wscript
-	CXXFLAGS="$GLOBAL_CXXFLAGS" CFLAGS="$GLOBAL_CFLAGS" LINKFLAGS="$GLOBAL_LDFLAGS" $PYTHON ./waf configure --prefix=$PREFIX
-	$PYTHON ./waf build
-	$PYTHON ./waf install
-	) || die rubberband build failed
+  cp $this_script_dir/waf ./waf
+  cp $this_script_dir/rb-wscript ./wscript
+
+  CXXFLAGS="$GLOBAL_CXXFLAGS" \
+  CFLAGS="$GLOBAL_CFLAGS" \
+  LINKFLAGS="$GLOBAL_LDFLAGS" \
+    $PYTHON ./waf configure --prefix=$PREFIX
+
+  $PYTHON ./waf build
+  $PYTHON ./waf install
+) || die rubberband build failed
+
+if [ x$OSX != x ] ; then
+  basic_builder cppunit
 fi
 
 if [ x$OSX != x ] ; then
-basic_builder cppunit
-fi
-
-if [ x$OSX != x ] ; then
-#
 # this is only needed on OS X where some Carbon headers define nil
-#
-cat <<EOFA | patch -d $PREFIX -p1
+  cat <<EOFA | patch -d $PREFIX -p1
 --- ../include/sigc++-2.0/sigc++/functors/functor_trait.h~
 +++ ../include/sigc++-2.0/sigc++/functors/functor_trait.h
 @@ -4,6 +4,10 @@
@@ -1697,22 +1532,25 @@ EOFA
 fi
 
 if [ x$OSX != x -o x$weakjack != x ] ; then
-	(
-	  set -e
-		cd $PREFIX
-		git clone \
-			--reference ${SRCCACHE}/jack_headers.git.reference \
-			http://github.com/jackaudio/headers.git \
-			jack_headers
-		cd jack_headers;
-		git reset --hard 23c29914806edefb496af098e937cc09e472bbbe
-		cd $PREFIX
-		rm -rf include/jack/
-		mkdir -p include/jack/
-		cp jack_headers/*.h include/jack
-		rm -rf jack_headers
-		mkdir -p lib/pkgconfig/
-		cat > lib/pkgconfig/jack.pc << EOF
+(
+  set -e
+  cd $PREFIX
+
+  git clone \
+    --reference ${SRCCACHE}/jack_headers.git.reference \
+    http://github.com/jackaudio/headers.git \
+    jack_headers
+
+  cd jack_headers;
+  git reset --hard 23c29914806edefb496af098e937cc09e472bbbe
+  cd $PREFIX
+
+  rm -rf include/jack/
+  mkdir -p include/jack/
+  cp jack_headers/*.h include/jack
+  rm -rf jack_headers
+  mkdir -p lib/pkgconfig/
+  cat > lib/pkgconfig/jack.pc << EOF
 prefix=$PREFIX
 exec_prefix=\${prefix}
 libdir=\${exec_prefix}/lib
@@ -1724,15 +1562,15 @@ Version: 2.0.0
 Libs:
 Cflags: -I\${includedir}
 EOF
-	) || die "failed to deploy jack headers"
+) || die "failed to deploy jack headers"
 fi
 
 if [ x$explicit_intl != x -a x$OSX != x ] ; then
-	# fix-up circular dependency.
-	install_name_tool -change /usr/lib/libiconv.2.dylib $PREFIX/lib/libiconv.2.dylib $PREFIX/lib/libxslt.1.dylib
-	install_name_tool -change /usr/lib/libiconv.2.dylib $PREFIX/lib/libiconv.2.dylib $PREFIX/lib/libexslt.0.dylib
-	install_name_tool -change /usr/lib/libiconv.2.dylib $PREFIX/lib/libiconv.2.dylib $PREFIX/lib/libxml2.2.dylib
-	install_name_tool -change /usr/lib/libiconv.2.dylib $PREFIX/lib/libiconv.2.dylib $PREFIX/lib/liblrdf.2.dylib
+  # fix-up circular dependency.
+  install_name_tool -change /usr/lib/libiconv.2.dylib $PREFIX/lib/libiconv.2.dylib $PREFIX/lib/libxslt.1.dylib
+  install_name_tool -change /usr/lib/libiconv.2.dylib $PREFIX/lib/libiconv.2.dylib $PREFIX/lib/libexslt.0.dylib
+  install_name_tool -change /usr/lib/libiconv.2.dylib $PREFIX/lib/libiconv.2.dylib $PREFIX/lib/libxml2.2.dylib
+  install_name_tool -change /usr/lib/libiconv.2.dylib $PREFIX/lib/libiconv.2.dylib $PREFIX/lib/liblrdf.2.dylib
 fi
 
 echo "Success."
