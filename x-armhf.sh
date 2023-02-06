@@ -294,7 +294,7 @@ autoconfbuild
 src freetype-2.9 tar.gz https://downloads.sourceforge.net/project/freetype/freetype2/2.9/freetype-2.9.tar.gz
 autoconfbuild -with-harfbuzz=no
 
-src util-linux-2.38.1 tar.xz https://mirrors.edge.kernel.org/pub/linux/utils/util-linux/v2.34/util-linux-2.38.1.tar.xz
+src util-linux-2.38.1 tar.xz https://mirrors.edge.kernel.org/pub/linux/utils/util-linux/v2.38/util-linux-2.38.1.tar.xz
 scanf_cv_alloc_modifier=as autoconfconf --disable-all-programs --disable-most-builds \
 	--disable-libsmartcols --disable-libfdisk --disable-tls --without-ncurses \
 	--enable-libblkid --enable-libuuid --enable-libmount
