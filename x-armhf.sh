@@ -294,10 +294,10 @@ autoconfbuild
 src freetype-2.9 tar.gz https://downloads.sourceforge.net/project/freetype/freetype2/2.9/freetype-2.9.tar.gz
 autoconfbuild -with-harfbuzz=no
 
-src util-linux-2.34 tar.xz https://mirrors.edge.kernel.org/pub/linux/utils/util-linux/v2.34/util-linux-2.34.tar.xz
-scanf_cv_alloc_modifier=as autoconfconf --disable-all-programs \
-	--disable-libblkid --disable-libmount --disable-libsmartcols --disable-libfdisk \
-	--disable-tls --without-ncurses --enable-libuuid
+src util-linux-2.38.1 tar.xz https://mirrors.edge.kernel.org/pub/linux/utils/util-linux/v2.34/util-linux-2.38.1.tar.xz
+scanf_cv_alloc_modifier=as autoconfconf --disable-all-programs --disable-most-builds \
+	--disable-libsmartcols --disable-libfdisk --disable-tls --without-ncurses \
+	--enable-libuuid --enable-libmount
 make && make install
 
 src fontconfig-2.13.1 tar.bz2 http://www.freedesktop.org/software/fontconfig/release/fontconfig-2.13.1.tar.bz2

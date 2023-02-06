@@ -395,7 +395,7 @@ defmod nss nss-3.45-with-nspr-4.21 '' https://ftp.mozilla.org/pub/security/nss/r
 defmod nsspem nss-pem-1.0.2 '' http://ardour.org/files/deps/ xz
 
 if ! uname -a | grep --silent arwin ; then
-    defmod util_linux util-linux 2.21 http://www.kernel.org/pub/linux/utils/util-linux/v2.21/ xz
+    defmod util_linux util-linux 2.38.1 http://www.kernel.org/pub/linux/utils/util-linux/v2.38/ xz
 else
     defmod uuid 1.6.2 http://www.mirrorservice.org/sites/ftp.ossp.org/pkg/lib/uuid/ gz
 fi
@@ -911,6 +911,25 @@ GLOBAL_CONF="$GLOBAL_CONF --with-internal-glib" \
 basic_builder pkgconfig
 ) || die
 
+
+if [ x$OSX = x ] ; then
+    tar xf $MOD_util_linux_local_tarball  && \
+        (set -e && cd $MOD_util_linux_unpacked && ./configure --prefix=$PREFIX --disable-all-programs --disable-most-builds --disable-libsmartcols --disable-libfdisk --disable-tls --without-ncurses --enable-libmount --enable-libuuid && make && make install) || die "linux utils build failed"
+else
+	tar xf $MOD_uuid_local_tarball && \
+		(
+			set -e
+			cd $MOD_uuid_unpacked
+			patch Makefile.in << EOF
+115c115
+< 	@\$(LIBTOOL) --mode=link \$(CC) -o \$(LIB_NAME) \$(LIB_OBJS) -rpath \$(libdir) \\
+---
+> 	@\$(LIBTOOL) --mode=link \$(CC) \$(LDFLAGS) -o \$(LIB_NAME) \$(LIB_OBJS) -rpath \$(libdir) \\
+EOF
+			basic_buildonly uuid
+		) || die "uuid build failed"
+fi
+
 if [ "$OSX_TARGET" == "ppc" ]; then
     # OSX 10.5 compat (no memalign)
     (
@@ -979,24 +998,6 @@ if [ "$OSX_TARGET" != "ppc" -a $OSX_TARGET != "monterey" -a $OSX_TARGET != "vent
     GLOBAL_CONF="$GLOBAL_CONF --disable-scrollkeeper --with-xml-catalog=$PREFIX/etc/xml/catalog" \
     basic_builder gtkdoc
     ) || die
-fi
-
-if [ x$OSX = x ] ; then
-    tar xf $MOD_util_linux_local_tarball  && \
-        (set -e && cd $MOD_util_linux_unpacked && ./configure --prefix=$PREFIX --enable-shared --disable-most-builds --without-ncurses --enable-libuuid && cd libuuid && make && make install) || die "uuid build failed"
-else
-	tar xf $MOD_uuid_local_tarball && \
-		(
-			set -e
-			cd $MOD_uuid_unpacked
-			patch Makefile.in << EOF
-115c115
-< 	@\$(LIBTOOL) --mode=link \$(CC) -o \$(LIB_NAME) \$(LIB_OBJS) -rpath \$(libdir) \\
----
-> 	@\$(LIBTOOL) --mode=link \$(CC) \$(LDFLAGS) -o \$(LIB_NAME) \$(LIB_OBJS) -rpath \$(libdir) \\
-EOF
-			basic_buildonly uuid
-		) || die "uuid build failed"
 fi
 
 if [ "$OSX_TARGET" = "ppc" ]; then
