@@ -914,7 +914,7 @@ basic_builder pkgconfig
 
 if [ x$OSX = x ] ; then
     tar xf $MOD_util_linux_local_tarball  && \
-        (set -e && cd $MOD_util_linux_unpacked && ./configure --prefix=$PREFIX --disable-all-programs --disable-most-builds --disable-libsmartcols --disable-libfdisk --disable-tls --without-ncurses --enable-libmount --enable-libuuid && make && make install) || die "linux utils build failed"
+        (set -e && cd $MOD_util_linux_unpacked && ./configure --prefix=$PREFIX --disable-all-programs --disable-most-builds --disable-libsmartcols --disable-libfdisk --disable-tls --without-ncurses --enable-libblkid --enable-libmount --enable-libuuid && make && make install) || die "linux utils build failed"
 else
 	tar xf $MOD_uuid_local_tarball && \
 		(
