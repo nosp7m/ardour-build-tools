@@ -187,7 +187,8 @@ function waf_buildonly() {
   (
     set -e
     CC=gcc CXX=g++ \
-    CXXFLAGS="$GLOBAL_CFLAGS $CXXFLAGS" \
+    CPPFLAGS="$GLOBAL_CPPFLAGS -I${PREFIX}/include/" \
+    CXXFLAGS="$GLOBAL_CXXFLAGS" \
     CFLAGS="$GLOBAL_CFLAGS" \
     LINKFLAGS="$GLOBAL_LDFLAGS" \
       $PYTHON ./waf configure $GLOBAL_PREFIX $@
