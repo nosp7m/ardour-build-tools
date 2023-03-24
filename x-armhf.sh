@@ -860,10 +860,19 @@ if test -n "$DBG"; then
 fi
 
 if [ x$DEBUG = xT ]; then
-	APPRUN=${APPNAME}-${release_version}-dbg-${WARCH}
-	BUNDLE=${APPNAME}_${WARCH}-${release_version}
-	APP_VER_NAME=${APPNAME}-${release_version}-dbg
 	BUILDTYPE="dbg"
+fi
+if [ x$FREEBI = xT ]; then
+	BUILDTYPE="demo"
+fi
+if [ x$DEBUG$FREEBI = xTT ]; then
+	BUILDTYPE="demo-dbg"
+fi
+
+if [ ! -z ${BUILDTYPE} ]; then
+	APPRUN=${APPNAME}-${release_version}-${BUILDTYPE}-${WARCH}
+	BUNDLE=${APPNAME}_${WARCH}-${release_version}-${BUILDTYPE}
+	APP_VER_NAME=${APPNAME}-${release_version}-${BUILDTYPE}
 else
 	APPRUN=${APPNAME}-${release_version}-${WARCH}
 	BUNDLE=${APPNAME}_${WARCH}-${release_version}
@@ -1207,7 +1216,7 @@ rm -rf ${BUNDLEDIR}
 ################################################################################
 
 # Add the stage2.run script
-sed -e "s/%REPLACE_MAJOR_VERSION%/${major_version}/;s/%REPLACE_PGM%/${APPNAME}/;s/%REPLACE_VENDOR%/Ardour/;s/%REPLACE_EXE%/${EXENAME}/;s/%REPLACE_GCC5%/true/;s/%REPLACE_WINE%/false/" \
+sed -e "s/%REPLACE_MAJOR_VERSION%/${major_version}/;s/%REPLACE_PGM%/${APPNAME}/;s/%REPLACE_VENDOR%/Ardour/;s/%REPLACE_EXE%/${EXENAME}/" \
 	< ${ARDOURSRC}/tools/linux_packaging/stage2.run.in \
 	> ${PACKAGEDIR}/.stage2.run
 chmod a+x ${PACKAGEDIR}/.stage2.run
