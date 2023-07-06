@@ -33,6 +33,7 @@ unpatch=
 target_mods=
 GTK_DOC_MODE=
 OSX_TARGET=
+MAC_ARM64=
 SRCCACHE=/var/tmp/src_cache/
 
 if test -d current-gtk-patches -o -f build-stack; then
@@ -281,6 +282,13 @@ if uname -a | grep --silent arwin ; then
     OSX_TARGET=$osx_host
 fi
 
+if uname -a | grep --silent arwin ; then
+  # native M1/M2 builds
+  if test $OSX_VERSION -ge 20 -a "`uname -m`" == "arm64"; then
+    MAC_ARM64=1
+  fi
+fi
+
 # parse options
 while [ $# -gt 0 ] ; do
     case $1 in
@@ -295,11 +303,18 @@ while [ $# -gt 0 ] ; do
         --tarballs) GTK_DOC_MODE="--enable-gtk-doc"; shift ;;
         --dump*) printversions=1; shift ;;
         --overridepath) overridepath=1; shift ;;
+        --intelmac) MAC_ARM64="" ; shift ;;
         -j*) parallel=`echo $1 | sed 's/-j//'` ; shift ;;
         --osx-target*) OSX_TARGET=`echo $1 | sed 's/--osx-target=//'` ; shift ;;
         *) echo "Unknown argument $1" ; exit 1 ;;
     esac
 done
+
+if test -n "$MAC_ARM64"; then
+  GLOBAL_CFLAGS="-arch arm64 $GLOBAL_CFLAGS"
+  GLOBAL_CXXFLAGS="-arch arm64  $GLOBAL_CXXFLAGS"
+  GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS -arch arm64"
+fi
 
 # DEFINING MODULES
 #
@@ -530,14 +545,14 @@ if uname -a | grep --silent arwin ; then
             ;;
 
         bigsur|monterey|ventura)
-            GLOBAL_CFLAGS="-arch arm64 -DMAC_OS_X_VERSION_MAX_ALLOWED=110000 -mmacosx-version-min=11.0 $GLOBAL_CFLAGS"
-            GLOBAL_CXXFLAGS="-arch arm64 -DMAC_OS_X_VERSION_MAX_ALLOWED=110000 -mmacosx-version-min=11.0 $GLOBAL_CXXFLAGS"
-            GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS -arch arm64 -mmacosx-version-min=11.0"
+            GLOBAL_CFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=110000 -mmacosx-version-min=11.0 $GLOBAL_CFLAGS"
+            GLOBAL_CXXFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=110000 -mmacosx-version-min=11.0 $GLOBAL_CXXFLAGS"
+            GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS -mmacosx-version-min=11.0"
             ;;
 
         "") ;;
 
-        *) echo "Unknown OS X target ($OSX_TARGET). Use \"tiger\", \"lion\" or \"mountainlion\"" ; exit 1 ;;
+        *) echo "Unknown OS X target ($OSX_TARGET)." ; exit 1 ;;
     esac
 
     # tell perl to look in our $PREFIX tree for additional perl modules
@@ -803,13 +818,7 @@ basic_builder intltool
 basic_builder jpeg
 basic_builder libpng
 
-if [ "$OSX_TARGET" == "bigsur" -a `uname -m` == "arm64" ]; then
-  # XXX big-sur -- x-compile arm64 on intel
-  GLOBAL_CONF="$GLOBAL_CONF --host=aarch64-apple-darwin" 
-    basic_builder libffi
-else
-  basic_builder libffi
-fi
+basic_builder libffi
 
 if [ x$OSX != x ] ; then
   CFLAGS="$GLOBAL_CFLAGS -DHAVE_APPLE_OPENGL_FRAMEWORK" \
@@ -883,8 +892,7 @@ if [ x$OSX = x ] ; then
     basic_builder gtkdoc
 fi
 
-if test -n "$OSX" -a $OSX_VERSION -ge 20; then
-  # bigsur and above, really apple/arm64
+if test -n "$MAC_ARM64"; then
   tar xf $MOD_pixman_local_tarball && \
   (
     echo "=== pixman arm64"
@@ -912,7 +920,7 @@ else
     MAKEFLAGS="-j1" basic_builder freetype
 fi
 
-if test "$OSX_TARGET" = "bigsur"; then
+if test -n "$MAC_ARM64"; then
   tar xf $MOD_fontconfig_local_tarball && \
   (
     set -e
@@ -923,7 +931,7 @@ if test "$OSX_TARGET" = "bigsur"; then
     LDFLAGS="$GLOBAL_LDFLAGS -L${PREFIX}/lib/" \
       ./configure $GLOBAL_CONF --disable-docs --enable-libxml2
     make $MAKEFLAGS
-    # ignore error during install (fc-cache fails)
+    # ignore error during install (fc-cache fails when x-compiling)
     make install -i
   )
 else
@@ -1076,8 +1084,7 @@ tar xf $MOD_boost_local_tarball && \
   cd $MOD_boost_unpacked
 
   sed -i.bak 's/4\.0\.0/0.0.0/' tools/build/src/tools/darwin.jam
-  if test -n "$OSX" -a $OSX_VERSION -ge 20; then
-    # bigsur and above, really apple/arm64
+  if test -n "$MAC_ARM64"; then
     sed -i.bak 's/arch arm/arch arm64/' tools/build/src/tools/darwin.jam
   fi
 
