@@ -607,7 +607,7 @@ wq
 EOF
 MAKEFLAGS="sdk ${CONCURRENCY}" autoconfbuild
 
-src rubberband-3.1.0 tar.bz2 https://breakfastquay.com/files/releases/rubberband-3.1.0.tar.bz2
+src rubberband-3.3.0 tar.bz2 https://breakfastquay.com/files/releases/rubberband-3.3.0.tar.bz2
 ed src/common/Allocators.h << EOF
 /#include "VectorOps.h"
 .i

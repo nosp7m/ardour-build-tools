@@ -685,7 +685,7 @@ ed $PREFIX/lib/pkgconfig/vamp-hostsdk.pc << EOF
 wq
 EOF
 
-src rubberband-3.1.0 tar.bz2 https://breakfastquay.com/files/releases/rubberband-3.1.0.tar.bz2
+src rubberband-3.3.0 tar.bz2 https://breakfastquay.com/files/releases/rubberband-3.3.0.tar.bz2
 cp $this_script_dir/waf ./waf
 cp $this_script_dir/rb-wscript ./wscript
 wafbuild
