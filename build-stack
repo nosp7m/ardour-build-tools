@@ -154,10 +154,10 @@ function basic_buildonly() {
   m=$1
   (
     set -e
-    CXXFLAGS="$GLOBAL_CXXFLAGS -I${PREFIX}/include/" \
-    CPPFLAGS="$GLOBAL_CPPFLAGS -I${PREFIX}/include/" \
-    CFLAGS="$GLOBAL_CFLAGS -I${PREFIX}/include/" \
-    LDFLAGS="$GLOBAL_LDFLAGS -L${PREFIX}/lib/" \
+    CXXFLAGS="$GLOBAL_CXXFLAGS -I${PREFIX}/include" \
+    CPPFLAGS="$GLOBAL_CPPFLAGS -I${PREFIX}/include" \
+    CFLAGS="$GLOBAL_CFLAGS -I${PREFIX}/include" \
+    LDFLAGS="$GLOBAL_LDFLAGS -L${PREFIX}/lib" \
       ./configure $GLOBAL_CONF
     make $MAKEFLAGS
     make install
@@ -284,7 +284,7 @@ fi
 
 if uname -a | grep --silent arwin ; then
   # native M1/M2 builds
-  if test $OSX_VERSION -ge 20 -a "`uname -m`" == "arm64"; then
+  if test $OSX_VERSION -ge 20 -a "`uname -m`" = "arm64"; then
     MAC_ARM64=1
   fi
 fi
@@ -758,9 +758,15 @@ else
 tar xf $MOD_cmake_local_tarball && (cd $MOD_cmake_unpacked && ./bootstrap $GLOBAL_PREFIX; make; make install) || die "cmake build failed"
 fi
 
-# libxml2 will fail to build python modules if Python is not a system install, so we need to supply --with-python in that case
-GLOBAL_CONF="$GLOBAL_CONF --libdir=$PREFIX/lib --with-python=$PYTHON --with-zlib=$PREFIX --with-python-install-dir=$PREFIX/lib/python${PYVERS}/site-packages" \
-  basic_builder libxml2
+if test -n "$OSX" -a $OSX_VERSION -eq 20 -a "`uname -m`" != "arm64"; then
+  # BigSur native intel builds fails: binary is not an allowed client of ...Python.tbd for architecture x86_64
+  GLOBAL_CONF="$GLOBAL_CONF --libdir=$PREFIX/lib --without-python --with-zlib=$PREFIX" \
+    basic_builder libxml2
+else
+  # libxml2 will fail to build python modules if Python is not a system install, so we need to supply --with-python in that case
+  GLOBAL_CONF="$GLOBAL_CONF --libdir=$PREFIX/lib --with-python=$PYTHON --with-zlib=$PREFIX --with-python-install-dir=$PREFIX/lib/python${PYVERS}/site-packages" \
+    basic_builder libxml2
+fi
 
 GLOBAL_CONF="$GLOBAL_CONF  --with-libxml-prefix=$PREFIX  --with-libxml-include-prefix=$PREFIX/include/libxml2 --with-libxml-libs-prefix=$PREFIX/lib  --with-python=no" \
 GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS -lxml2"  \
