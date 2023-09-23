@@ -544,7 +544,19 @@ if uname -a | grep --silent arwin ; then
             GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS -mmacosx-version-min=10.9"
             ;;
 
-        bigsur|monterey|ventura)
+          bigsur)
+            if test -n "$MAC_ARM64"; then
+              GLOBAL_CFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=110000 -mmacosx-version-min=11.0 $GLOBAL_CFLAGS"
+              GLOBAL_CXXFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=110000 -mmacosx-version-min=11.0 $GLOBAL_CXXFLAGS"
+              GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS -mmacosx-version-min=11.0"
+            else
+              GLOBAL_CFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=101100 -mmacosx-version-min=10.11 $GLOBAL_CFLAGS"
+              GLOBAL_CXXFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=101100 -mmacosx-version-min=10.11 $GLOBAL_CXXFLAGS"
+              GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS -mmacosx-version-min=10.11"
+            fi
+            ;;
+
+        monterey|ventura)
             GLOBAL_CFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=110000 -mmacosx-version-min=11.0 $GLOBAL_CFLAGS"
             GLOBAL_CXXFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=110000 -mmacosx-version-min=11.0 $GLOBAL_CXXFLAGS"
             GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS -mmacosx-version-min=11.0"
