@@ -1326,7 +1326,19 @@ else
     basic_builder flac
 fi
 
-basic_builder libvorbis
+if test -n "$OSX" -a $OSX_VERSION -ge 23; then
+	tar xf $MOD_libvorbis_local_tarball && \
+	(
+		set -e
+		cd $MOD_libvorbis_unpacked
+		sed -i.bak 's/-force_cpusubtype_ALL//g' configure
+		basic_buildonly libvorbis
+	) || die "libvorbis build failed"
+
+else
+	basic_builder libvorbis
+fi
+
 basic_builder opus
 
 if [ x$OSX != x ] ; then
