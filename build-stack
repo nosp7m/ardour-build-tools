@@ -271,11 +271,17 @@ if uname -a | grep --silent arwin ; then
             GLOBAL_CPPFLAGS="$GLOBAL_CPPFLAGS -Wno-error=unused-command-line-argument"
             GLOBAL_CFLAGS="$GLOBAL_CFLAGS -Wno-error=unused-command-line-argument"
             ;;
-        bigsur|monterey|ventura|sonoma)
+        bigsur|monterey|ventura)
             GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS --stdlib=libc++"
             GLOBAL_CXXFLAGS="$GLOBAL_CXXFLAGS --stdlib=libc++ -Wno-error=unused-command-line-argument"
             GLOBAL_CPPFLAGS="$GLOBAL_CPPFLAGS -Wno-error=unused-command-line-argument"
             GLOBAL_CFLAGS="$GLOBAL_CFLAGS -Wno-error=unused-command-line-argument"
+            ;;
+        sonoma)
+            GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS"
+            GLOBAL_CXXFLAGS="$GLOBAL_CXXFLAGS --stdlib=libc++"
+            GLOBAL_CPPFLAGS="$GLOBAL_CPPFLAGS"
+            GLOBAL_CFLAGS="$GLOBAL_CFLAGS"
             ;;
     esac
     
