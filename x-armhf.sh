@@ -443,7 +443,11 @@ src sratom-0.6.8 tar.bz2 http://ardour.org/files/deps/sratom-0.6.8-gc46452c.tar.
 wafbuild
 
 src lilv-0.24.13 tar.bz2 http://ardour.org/files/deps/lilv-0.24.13-g71a2ff5.tar.bz2 -g71a2ff5
-wafbuild
+if test "$XARCH" = "arm64"; then
+wafbuild --default-lv2-path='~/.lv2:/usr/local/lib/lv2:/usr/local/lib/aarch64-linux-gnu/lv2:/usr/lib/lv2:/usr/lib/aarch64-linux-gnu/lv2'
+else
+wafbuild --default-lv2-path='~/.lv2:/usr/local/lib/lv2:/usr/local/lib/arm-linux-gnueabihf/lv2:/usr/lib/lv2:/usr/lib/arm-linux-gnueabihf/lv2'
+fi
 
 src suil-0.10.8 tar.bz2 http://ardour.org/files/deps/suil-0.10.8-g05c2afb.tar.bz2 -g05c2afb
 wafbuild

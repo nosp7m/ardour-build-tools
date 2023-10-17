@@ -1469,7 +1469,7 @@ tar xf $MOD_lilv_local_tarball && \
   if [ x$OSX != x ] ; then
       waf_buildonly lilv --no-coverage
   else
-      waf_buildonly lilv --default-lv2-path='~/.lv2:/usr/local/lib/lv2:/usr/local/lib64/lv2:/usr/lib/lv2:/usr/lib64/lv2'
+      waf_buildonly lilv --default-lv2-path='~/.lv2:/usr/local/lib/lv2:/usr/local/lib/x86_64-linux-gnu/lv2:/usr/local/lib64/lv2:/usr/lib/lv2:/usr/lib/x86_64-linux-gnu/lv2:/usr/lib64/lv2'
   fi
 ) || die "liblilv build failed"
 
