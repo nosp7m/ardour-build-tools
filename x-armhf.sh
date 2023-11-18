@@ -898,7 +898,9 @@ if ! test -f "$APPLIB/${EXENAME}-${release_version}"; then
 fi
 
 # copy dynamically loaded .so
-if test -d $PREFIX/lib/suil-0/ ; then
+if test -d ${ARDOURSRC}/build/libs/tk/suil; then
+	cp ${ARDOURSRC}/build/libs/tk/suil/libsuil_*_in_gtk2.so $APPLIB/
+elif test -d $PREFIX/lib/suil-0/ ; then
 	cp $PREFIX/lib/suil-0/lib* $APPLIB/
 fi
 cp -a ${GMSYNTHSRC}/build ${APPLIB}/LV2/gmsynth.lv2
