@@ -387,6 +387,10 @@ autoconfbuild -without-icu --with-uniscribe
 src fribidi-1.0.9 tar.xz https://github.com/fribidi/fribidi/releases/download/v1.0.9/fribidi-1.0.9.tar.xz
 mesonbuild -Ddocs=false
 
+################################################################################
+apt-get -y install libglib2.0-dev # used for native `glib-mkenums` etc `glib-*`
+################################################################################
+
 src pango-1.42.4 tar.xz http://ftp.gnome.org/pub/GNOME/sources/pango/1.42/pango-1.42.4.tar.xz
 mesonbuild -Dgir=false #-Duse_fontconfig=true
 
