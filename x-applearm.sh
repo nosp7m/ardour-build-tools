@@ -377,40 +377,6 @@ autoconfbuild
 src pango-1.42.4 tar.xz http://ftp.gnome.org/pub/GNOME/sources/pango/1.42/pango-1.42.4.tar.xz
 autoconfbuild --with-included-modules=yes --enable-introspection=no --disable-doc-cross-references
 
-src atk-2.14.0 tar.bz2 http://ftp.gnome.org/pub/GNOME/sources/atk/2.14/atk-2.14.0.tar.xz
-autoconfbuild --disable-rebuilds --enable-introspection=no
-
-src gdk-pixbuf-2.31.1 tar.xz http://ftp.acc.umu.se/pub/GNOME/sources/gdk-pixbuf/2.31/gdk-pixbuf-2.31.1.tar.xz
-autoconfbuild --disable-modules --without-gdiplus --with-included-loaders=yes --enable-gio-sniffing=no --enable-introspection=no
-
-src gtk+-2.24.23 tar.bz http://ardour.org/files/deps/gtk+-2.24.23-quartz-ardour6.tar.bz2
-patch -p1 < $this_script_dir/misc-patches/gtk-colorwheel-surface.patch
-patch -p1 < $this_script_dir/misc-patches/gtk-osx-cmd-ctrl.patch
-patch -p1 < $this_script_dir/misc-patches/gtk-treecolumn.patch
-aclocal
-autoconf
-automake --add-missing --copy --force-missing
-libtoolize
-
-#lt_cv_sys_global_symbol_pipe='sed -n -e '\''s/^.*[       ]\([BCDEGRST][BCDEGRST]*\)[     ][      ]*_\([_A-Za-z][_A-Za-z0-9]*\)$/\1 _\2 \2/p'\''' \
-LDFLAGS="-L/usr/lib/$XPREFIX $LDFLAGS" \
-autoconfconf --disable-rebuilds --enable-introspection=no --disable-cups --disable-papi --enable-relocation --with-gdktarget=quartz
-
-ed gtk/gtkclipboard-quartz.c << EOF
-26i
-#include "gdk/quartz/gdkquartz.h"
-.
-wq
-EOF
-patch -p1 < $this_script_dir/current-gtk-patches/gdk-draw-combined.diff
-patch -p1 < $this_script_dir/misc-patches/gtk-mac-ventura-even-workaround.patch
-patch -p1 < $this_script_dir/misc-patches/gdk-quartz-set_colorspace.diff
-#patch -p1 < $this_script_dir/misc-patches/gtk-osx-use-layers.patch
-LC_ALL=C sed -i.bak 's/ demos / /g' Makefile
-
-make $MAKEFLAGS
-make install
-
 ################################################################################
 
 src lv2-1.18.2 tar.bz2 http://ardour.org/files/deps/lv2-1.18.2-g611759d.tar.bz2 -g611759d
@@ -428,10 +394,6 @@ wafbuild
 src lilv-0.24.13 tar.bz2 http://ardour.org/files/deps/lilv-0.24.13-g71a2ff5.tar.bz2 -g71a2ff5
 wafbuild --no-coverage
 
-src suil-0.10.8 tar.bz2 http://ardour.org/files/deps/suil-0.10.8-g05c2afb.tar.bz2 -g05c2afb
-patch -p1 < $this_script_dir/misc-patches/suil-macos-event2.patch
-wafbuild
-
 src curl-7.66.0 tar.bz2 http://curl.haxx.se/download/curl-7.66.0.tar.bz2
 autoconfbuild --without-ssl --with-darwinssl --without-brotli
 rm -f $PREFIX/bin/curl
@@ -446,12 +408,6 @@ src cairomm-1.12.2 tar.gz http://cairographics.org/releases/cairomm-1.12.2.tar.g
 autoconfbuild
 
 src pangomm-2.42.0 tar.xz http://ftp.acc.umu.se/pub/GNOME/sources/pangomm/2.42/pangomm-2.42.0.tar.xz
-autoconfbuild
-
-src atkmm-2.22.7 tar.xz http://ftp.gnome.org/pub/GNOME/sources/atkmm/2.22/atkmm-2.22.7.tar.xz
-autoconfbuild
-
-src gtkmm-2.24.5 tar.xz http://ftp.acc.umu.se/pub/GNOME/sources/gtkmm/2.24/gtkmm-2.24.5.tar.xz
 autoconfbuild
 
 src fftw-3.3.8 tar.gz http://fftw.org/fftw-3.3.8.tar.gz

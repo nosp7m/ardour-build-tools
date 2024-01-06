@@ -356,76 +356,6 @@ autoconfbuild
 src pango-1.42.4 tar.xz http://ftp.gnome.org/pub/GNOME/sources/pango/1.42/pango-1.42.4.tar.xz
 autoconfbuild --with-included-modules=yes
 
-src atk-2.14.0 tar.bz2 http://ftp.gnome.org/pub/GNOME/sources/atk/2.14/atk-2.14.0.tar.xz
-autoconfbuild --disable-rebuilds
-
-src gdk-pixbuf-2.31.1 tar.xz http://ftp.acc.umu.se/pub/GNOME/sources/gdk-pixbuf/2.31/gdk-pixbuf-2.31.1.tar.xz
-autoconfbuild --disable-modules --without-gdiplus --with-included-loaders=yes --enable-gio-sniffing=no
-
-################################################################################
-# TODO: consider using Ardour's patched src (which includes the treeview patch)
-# other patches in ardour's variant are not relevant for Linux
-if false; then
-
-src gtk+-2.24.23 tar.bz http://ardour.org/files/deps/gtk+-2.24.23-x11-ardour6.tar.bz2
-# cross-compiling demos does not work
-ed Makefile.in << EOF
-%s/demos / /
-wq
-EOF
-
-else
-
-src gtk+-2.24.25 tar.xz http://ftp.gnome.org/pub/gnome/sources/gtk+/2.24/gtk+-2.24.25.tar.xz
-patch -p1 < $this_script_dir/misc-patches/gtk-colorwheel-surface.patch
-# cross-compiling demos does not work
-ed Makefile.in << EOF
-%s/demos / /
-wq
-EOF
-
-# current-gtk-patches/gtk-treeview.patch
-patch -p1 << EOF
---- a/gtk/gtktreeview.c	2016-06-29 21:43:47.387836880 +0200
-+++ b/gtk/gtktreeview.c	2016-06-29 21:44:32.674038251 +0200
-@@ -2559,6 +2559,7 @@
-   gint horizontal_separator;
-   gboolean path_is_selectable;
-   gboolean rtl;
-+  gboolean edits_allowed;
- 
-   rtl = (gtk_widget_get_direction (widget) == GTK_TEXT_DIR_RTL);
-   gtk_tree_view_stop_editing (tree_view, FALSE);
-@@ -2698,9 +2699,17 @@
- 
-       tree_view->priv->focus_column = column;
- 
-+      /* ARDOUR HACK */
-+
-+      if (g_object_get_data (G_OBJECT(column), "mouse-edits-require-mod1")) {
-+             edits_allowed = (event->state & GDK_MOD1_MASK);
-+      } else {
-+             /* regular GTK design: do edits if none of the default modifiers are active */
-+             edits_allowed = !(event->state & gtk_accelerator_get_default_mod_mask ());
-+      }
-+
-       /* decide if we edit */
--      if (event->type == GDK_BUTTON_PRESS && event->button == 1 &&
--	  !(event->state & gtk_accelerator_get_default_mod_mask ()))
-+      if (event->type == GDK_BUTTON_PRESS && event->button == 1 && edits_allowed)
- 	{
- 	  GtkTreePath *anchor;
- 	  GtkTreeIter iter;
-EOF
-fi
-
-# compile + install gtk+
-LDFLAGS="-L/usr/lib/$XPREFIX $LDFLAGS" \
-autoconfconf --disable-rebuilds # --disable-modules
-make
-make install
-################################################################################
-
 ################################################################################
 dpkg -P libglib2.0-dev || true
 ################################################################################
@@ -448,9 +378,6 @@ wafbuild --default-lv2-path='~/.lv2:/usr/local/lib/lv2:/usr/local/lib/aarch64-li
 else
 wafbuild --default-lv2-path='~/.lv2:/usr/local/lib/lv2:/usr/local/lib/arm-linux-gnueabihf/lv2:/usr/lib/lv2:/usr/lib/arm-linux-gnueabihf/lv2'
 fi
-
-src suil-0.10.8 tar.bz2 http://ardour.org/files/deps/suil-0.10.8-g05c2afb.tar.bz2 -g05c2afb
-wafbuild
 
 ################################################################################
 # NSS...
@@ -521,12 +448,6 @@ src cairomm-1.12.2 tar.gz http://cairographics.org/releases/cairomm-1.12.2.tar.g
 autoconfbuild
 
 src pangomm-2.42.0 tar.xz http://ftp.acc.umu.se/pub/GNOME/sources/pangomm/2.42/pangomm-2.42.0.tar.xz
-autoconfbuild
-
-src atkmm-2.22.7 tar.xz http://ftp.gnome.org/pub/GNOME/sources/atkmm/2.22/atkmm-2.22.7.tar.xz
-autoconfbuild
-
-src gtkmm-2.24.5 tar.xz http://ftp.acc.umu.se/pub/GNOME/sources/gtkmm/2.24/gtkmm-2.24.5.tar.xz
 autoconfbuild
 
 src fftw-3.3.8 tar.gz http://fftw.org/fftw-3.3.8.tar.gz

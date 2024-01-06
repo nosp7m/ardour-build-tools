@@ -387,83 +387,8 @@ autoconfbuild -without-icu --with-uniscribe
 src fribidi-1.0.9 tar.xz https://github.com/fribidi/fribidi/releases/download/v1.0.9/fribidi-1.0.9.tar.xz
 mesonbuild -Ddocs=false
 
-################################################################################
-#NB. we could apt-get install wine instead and run the exe files in $PREFIX/bin
-apt-get -y install libglib2.0-dev # used for native `glib-mkenums` etc `glib-*`
-################################################################################
-
 src pango-1.42.4 tar.xz http://ftp.gnome.org/pub/GNOME/sources/pango/1.42/pango-1.42.4.tar.xz
 mesonbuild -Dgir=false #-Duse_fontconfig=true
-
-src atk-2.14.0 tar.bz2 http://ftp.gnome.org/pub/GNOME/sources/atk/2.14/atk-2.14.0.tar.xz
-autoconfbuild --disable-rebuilds
-
-src gdk-pixbuf-2.31.1 tar.xz http://ftp.acc.umu.se/pub/GNOME/sources/gdk-pixbuf/2.31/gdk-pixbuf-2.31.1.tar.xz
-autoconfbuild --disable-modules --without-gdiplus --with-included-loaders=yes
-
-# latest: http://ftp.acc.umu.se/pub/GNOME/sources/gtk+/2.24/gtk+-2.24.32.tar.xz
-src gtk+-2.24.25 tar.xz http://ftp.gnome.org/pub/gnome/sources/gtk+/2.24/gtk+-2.24.25.tar.xz
-patch -p1 < $this_script_dir/misc-patches/gtk-colorwheel-surface.patch
-# cross-compiling demos does not work
-ed Makefile.in << EOF
-%s/demos / /
-wq
-EOF
-patch -p1 << EOF
---- a/gdk/win32/gdkkeys-win32.c	2015-04-29 16:33:41.545406159 +0200
-+++ b/gdk/win32/gdkkeys-win32.c	2015-04-29 17:42:43.570929918 +0200
-@@ -145,6 +145,8 @@
-       *ksymp = GDK_Meta_R; break;
-     case VK_APPS:
-       *ksymp = GDK_Menu; break;
-+    case VK_DECIMAL:
-+      *ksymp = GDK_KP_Decimal; break;
-     case VK_MULTIPLY:
-       *ksymp = GDK_KP_Multiply; break;
-     case VK_ADD:
-EOF
-
-# current-gtk-patches/gtk-treeview.patch
-patch -p1 << EOF
---- a/gtk/gtktreeview.c	2016-06-29 21:43:47.387836880 +0200
-+++ b/gtk/gtktreeview.c	2016-06-29 21:44:32.674038251 +0200
-@@ -2559,6 +2559,7 @@
-   gint horizontal_separator;
-   gboolean path_is_selectable;
-   gboolean rtl;
-+  gboolean edits_allowed;
- 
-   rtl = (gtk_widget_get_direction (widget) == GTK_TEXT_DIR_RTL);
-   gtk_tree_view_stop_editing (tree_view, FALSE);
-@@ -2698,9 +2699,17 @@
- 
-       tree_view->priv->focus_column = column;
- 
-+      /* ARDOUR HACK */
-+
-+      if (g_object_get_data (G_OBJECT(column), "mouse-edits-require-mod1")) {
-+             edits_allowed = (event->state & GDK_MOD1_MASK);
-+      } else {
-+             /* regular GTK design: do edits if none of the default modifiers are active */
-+             edits_allowed = !(event->state & gtk_accelerator_get_default_mod_mask ());
-+      }
-+
-       /* decide if we edit */
--      if (event->type == GDK_BUTTON_PRESS && event->button == 1 &&
--	  !(event->state & gtk_accelerator_get_default_mod_mask ()))
-+      if (event->type == GDK_BUTTON_PRESS && event->button == 1 && edits_allowed)
- 	{
- 	  GtkTreePath *anchor;
- 	  GtkTreeIter iter;
-EOF
-
-CFLAGS=" -Wno-deprecated-declarations" \
-autoconfconf --disable-rebuilds # --disable-modules
-if test "$WARCH" = "w64"; then
-make -n || true
-rm gtk/gtk.def # workaround disable-rebuilds
-fi
-make && make install
 
 ################################################################################
 dpkg -P libglib2.0-dev libpcre3-dev || true
@@ -487,9 +412,6 @@ wafbuild
 src lilv-0.24.13 tar.bz2 http://ardour.org/files/deps/lilv-0.24.13-g71a2ff5.tar.bz2 -g71a2ff5
 wafbuild --no-utils
 
-src suil-0.10.8 tar.bz2 http://ardour.org/files/deps/suil-0.10.8-g05c2afb.tar.bz2 -g05c2afb
-wafbuild
-
 unset COMMONPROGRAMFILES
 
 src curl-7.66.0 tar.bz2 http://curl.haxx.se/download/curl-7.66.0.tar.bz2
@@ -507,13 +429,6 @@ src cairomm-1.13.1 tar.gz http://cairographics.org/releases/cairomm-1.13.1.tar.g
 autoconfbuild
 
 src pangomm-2.42.0 tar.xz http://ftp.acc.umu.se/pub/GNOME/sources/pangomm/2.42/pangomm-2.42.0.tar.xz
-autoconfbuild
-
-src atkmm-2.22.7 tar.xz http://ftp.gnome.org/pub/GNOME/sources/atkmm/2.22/atkmm-2.22.7.tar.xz
-autoconfbuild
-
-src gtkmm-2.24.5 tar.xz http://ftp.acc.umu.se/pub/GNOME/sources/gtkmm/2.24/gtkmm-2.24.5.tar.xz
-CXXFLAGS=" -Wno-deprecated-declarations -Wno-parentheses" \
 autoconfbuild
 
 src fftw-3.3.8 tar.gz http://fftw.org/fftw-3.3.8.tar.gz

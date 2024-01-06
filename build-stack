@@ -27,11 +27,8 @@ overridepath=
 makespace=
 weakjack=
 parallel=2
-patch_gtk_osx=
 PREFIX=$HOME/gtk/inst
-unpatch=
 target_mods=
-GTK_DOC_MODE=
 OSX_TARGET=
 MAC_ARM64=
 SRCCACHE=/var/tmp/src_cache/
@@ -284,7 +281,7 @@ if uname -a | grep --silent arwin ; then
             GLOBAL_CFLAGS="$GLOBAL_CFLAGS"
             ;;
     esac
-    
+
     # Set default target to host
     OSX_TARGET=$osx_host
 fi
@@ -304,10 +301,7 @@ while [ $# -gt 0 ] ; do
         --space*) makespace=1 ; shift ;;
         --weakjack*) weakjack=1 ; shift ;;
         --prefix*) PREFIX=`echo $1 | sed 's/--prefix=//'` ; shift ;;
-        --patch*) patch=1 ; shift ;;
-        --unpatch*) patch=1 ; unpatch=-R; shift ;;
         --target) target_mods="$target_mods $1"; shift ;;
-        --tarballs) GTK_DOC_MODE="--enable-gtk-doc"; shift ;;
         --dump*) printversions=1; shift ;;
         --overridepath) overridepath=1; shift ;;
         --intelmac) MAC_ARM64="" ; shift ;;
@@ -363,9 +357,7 @@ defmod 'tiff' '4.0.3' 'http://download.osgeo.org/libtiff/old/' 'gz'
 defmod 'libpng' '1.6.37' 'https://downloads.sourceforge.net/project/libpng/libpng16/1.6.37/' 'xz'
 defmod 'jpeg' 'jpegsrc.v9a' '' 'http://www.ijg.org/files/' 'gz' 'jpeg-9a'
 defmod 'itstool' '2.0.7' 'http://files.itstool.org/itstool/' bz2
-defmod 'atk' '2.14.0' 'http://ftp.gnome.org/pub/GNOME/sources/atk/2.14/' 'xz'
 defmod 'gnomecommon' 'gnome-common' '2.34.0' 'http://ftp.acc.umu.se/pub/gnome/sources/gnome-common/2.34/' 'bz2'
-defmod 'gtkdoc' 'gtk-doc' '1.21' 'http://ftp.gnome.org/pub/GNOME/sources/gtk-doc/1.21/' 'xz'
 defmod 'gnomedocutils' 'gnome-doc-utils' '0.20.10' 'http://ftp.acc.umu.se/pub/gnome/sources/gnome-doc-utils/0.20/' 'xz'
 defmod 'pixman' '0.42.2' 'http://www.cairographics.org/releases/' 'gz'
 defmod 'libffi' '3.4.2' 'https://github.com/libffi/libffi/releases/download/v3.4.2/' 'gz'
@@ -375,19 +367,14 @@ defmod 'cairo' '1.16.0' 'http://cairographics.org/releases/' 'xz'
 defmod 'fribidi' '1.0.9' 'https://github.com/fribidi/fribidi/releases/download/v1.0.9/' 'xz'
 defmod 'harfbuzz' '2.6.7' 'http://www.freedesktop.org/software/harfbuzz/release/' 'xz'
 defmod 'pango' '1.42.4' 'http://ftp.gnome.org/pub/GNOME/sources/pango/1.42/' 'xz'
-defmod 'gdkpixbuf' 'gdk-pixbuf' '2.31.1' 'http://ftp.gnome.org/pub/GNOME/sources/gdk-pixbuf/2.31/' 'xz'
 defmod 'intltool' '0.50.2' 'http://launchpad.net/intltool/trunk/0.50.2/+download/' 'gz'
 defmod 'gtkosxdocbook' 'gtk-osx-docbook' '1.0' 'http://downloads.sourceforge.net/project/gtk-osx/GTK-OSX%20Build/' 'gz'
-defmod 'gobjectintrospection' 'gobject-introspection' '1.38.0' 'http://ftp.gnome.org/pub/GNOME/sources/gobject-introspection/1.38/' 'xz'
-defmod 'gtkengines' 'gtk-engines' '2.21.0' 'http://ardour.org/files/' 'gz'
 defmod boost boost_1_68_0 '' http://sourceforge.net/projects/boost/files/boost/1.68.0/ bz2 boost_1_68_0
 #gitmod fftw3 119aa4c4a893f32dfd837a84fac9453b6dae6680 https://github.com/FFTW
 defmod fftw 3.3.8 http://fftw.org/  gz
 defmod glibmm 2.56.1 https://download.gnome.org/sources/glibmm/2.56/ xz
 defmod cairomm 1.12.2 http://cairographics.org/releases/ gz
 defmod pangomm 2.42.0 http://ftp.acc.umu.se/pub/gnome/sources/pangomm/2.42/ xz
-defmod atkmm 2.22.7 http://ftp.gnome.org/pub/GNOME/sources/atkmm/2.22/ xz
-defmod gtkmm 2.24.5 http://ftp.acc.umu.se/pub/GNOME/sources/gtkmm/2.24/ xz
 defmod libart_lgpl 2.3.21 http://ftp.gnome.org/pub/gnome/sources/libart_lgpl/2.3/ bz2
 defmod liblo 0.28 http://downloads.sourceforge.net/liblo/ gz
 defmod raptor2 2.0.14 http://download.librdf.org/source/ gz
@@ -406,7 +393,7 @@ defmod serd serd 0.30.11-g36f1cecc http://ardour.org/files/deps/ bz2 serd-0.30.1
 defmod sord sord 0.16.9-gd2efdb2 http://ardour.org/files/deps/ bz2 sord-0.16.9
 defmod sratom sratom 0.6.8-gc46452c http://ardour.org/files/deps/ bz2 sratom-0.6.8
 defmod lilv lilv 0.24.13-g71a2ff5 http://ardour.org/files/deps/ bz2 lilv-0.24.13
-defmod suil suil 0.10.8-g05c2afb http://ardour.org/files/deps/ bz2 suil-0.10.8
+#defmod suil suil 0.10.8-g05c2afb http://ardour.org/files/deps/ bz2 suil-0.10.8
 defmod lv2 lv2 1.18.2-g611759d http://ardour.org/files/deps/ bz2 lv2-1.18.2
 defmod curl 7.66.0 https://curl.haxx.se/download/ xz
 defmod taglib 1.9.1 http://taglib.github.io/releases/ gz
@@ -427,15 +414,6 @@ else
 fi
 
 defmod libsigcpp libsigc++ 2.10.2 http://ftp.gnome.org/pub/GNOME/sources/libsigc++/2.10/ xz
-
-current_gtk_version='2.24.23'
-current_gtk_ardour_patch_level=6
-
-if uname -a | grep --silent arwin ; then
-    defmod gtk gtk+ "$current_gtk_version-quartz-ardour$current_gtk_ardour_patch_level" http://ardour.org/files/deps/ bz2 "gtk+-$current_gtk_version"
-else
-    defmod gtk gtk+ "$current_gtk_version-x11-ardour$current_gtk_ardour_patch_level" http://ardour.org/files/deps/ bz2 "gtk+-$current_gtk_version"
-fi
 
 ################################################################################
 
@@ -593,7 +571,6 @@ if uname -a | grep --silent arwin ; then
     # -sysroot=/Developer/SDKs/MacOSX10.4u.sdk"
 
     CAIRO_CONF="--enable-xlib=no --enable-quartz=yes --enable-xcb=no"
-    GTK_BACKEND=quartz
     AVOID_ICONV=
     explicit_intl=yes
 
@@ -608,7 +585,6 @@ else
     GLOBAL_LDFLAGS=
     CAIRO_CONF="--enable-xlib --disable-gl --disable-xlib-xcb --enable-xcb --enable-xcb-shm"
     PANGO_CONF=
-    GTK_BACKEND=x11
     AVOID_ICONV="--with-libiconv=no"
 
     # https://gcc.gnu.org/onlinedocs/gcc/C_002b_002b-Dialect-Options.html
@@ -682,37 +658,6 @@ fi
 trap - EXIT
 
 rm ${SRCCACHE}.lock
-
-if [ x$patch != x ] ; then
-
-  cd $MOD_gtk_unpacked
-  echo "Testing ($unpatch) patches ... "
-
-  if [ x$OSX != x ] ; then
-    # first general patches
-    patches=`ls $this_script_dir/current-gtk-patches/*.patch`
-    # now an ordered list of patches that redesign the GDK/Quartz drawing implementation
-    patches="$patches `ls $this_script_dir/current-gtk-patches/gdk-quartz-drawing/*.patch`"
-  else
-    patches="$this_script_dir/current-gtk-patches/gtkrelocation.patch"
-  fi
-
-  for patch in $patches ; do
-    echo " * testing $p ..."
-    if patch $unpatch --dry-run -p1 < "$patch" ; then
-      :
-    else
-      echo "$? : Patch $patch no longer applies ($unpatch) cleanly."
-      exit 1
-    fi
-  done
-
-  echo "Applying ($unpatch) patches ..."
-  for patch in $patches ; do
-    patch $unpatch -p1 < "$patch"
-  done
-  exit 0
-fi
 
 ###################################
 ### BUILD STARTS HERE #############
@@ -858,12 +803,12 @@ GLOBAL_CONF="$GLOBAL_CONF --with-internal-glib" \
 if [ x$OSX = x ] ; then
   tar xf $MOD_util_linux_local_tarball  && \
   (
-    set -e 
+    set -e
     cd $MOD_util_linux_unpacked
     ./configure --prefix=$PREFIX --disable-all-programs --disable-most-builds \
                                  --disable-libsmartcols --disable-libfdisk --disable-tls --without-ncurses \
-                                   --enable-libblkid --enable-libmount --enable-libuuid 
-    make 
+                                   --enable-libblkid --enable-libmount --enable-libuuid
+    make
     make install
   ) || die "linux utils build failed"
 else
@@ -892,8 +837,6 @@ else
     basic_builder glib
 fi
 
-basic_builder atk
-
 GLOBAL_CONF="$GLOBAL_CONF --disable-bsdtar --disable-bsdcat --disable-bsdcpio --without-openssl" \
   basic_builder libarchive
 
@@ -905,17 +848,6 @@ MAKEFLAGS= \
 tar xf $MOD_gtkosxdocbook_local_tarball && (cd $MOD_gtkosxdocbook_unpacked && JHBUILD_PREFIX=$PREFIX make install) || die "gtkdocbook build failed"
 
 rm -f $PREFIX/bin/python ## XXX still needed (was ppc)
-
-if [ x$OSX = x ] ; then
-  # only needed for gtk tar ball.
-  # gnome-doc-utils is not parallel-build safe so turn off make -j2, also patch for possible non-standard python location
-  tar xf $MOD_gnomedocutils_local_tarball && \
-    (cd $MOD_gnomedocutils_unpacked && sed -i.bak 's%/usr/bin/python%/usr/bin/env python%' xml2po/xml2po/xml2po.py.in) && \
-    (cd $MOD_gnomedocutils_unpacked && CFLAGS=$GLOBAL_CFLAGS LDFLAGS="$GLOBAL_LDFLAGS" ./configure $GLOBAL_CONF --disable-scrollkeeper && MAKEFLAGS= make && MAKEFLAGS= make install) || die "gnome-doc-utils build failed"
-    
-  GLOBAL_CONF="$GLOBAL_CONF --disable-scrollkeeper --with-xml-catalog=$PREFIX/etc/xml/catalog" \
-    basic_builder gtkdoc
-fi
 
 if test -n "$MAC_ARM64"; then
   tar xf $MOD_pixman_local_tarball && \
@@ -969,9 +901,6 @@ if [ x$OSX = x ] ; then
   # some linux nvidia drivers have buggy support for gradients. this patch
   # lets the user set an environment variable that will force a Cairo workaround
   # to the issue.
-  #
-  # --enable-gtk-doc is required so that make dist will work, which we need to be able to run for GPL compliance
-  #
   tar xf $MOD_cairo_local_tarball && \
   (
     set -e
@@ -980,7 +909,7 @@ if [ x$OSX = x ] ; then
     CPPFLAGS="$GLOBAL_CPPFLAGS -I${PREFIX}/include" \
     CFLAGS="$GLOBAL_CFLAGS -I${PREFIX}/include" \
     LDFLAGS="$GLOBAL_LDFLAGS -L${PREFIX}/lib" \
-      ./configure $GLOBAL_CONF $CAIRO_CONF $GTK_DOC_MODE
+      ./configure $GLOBAL_CONF $CAIRO_CONF
     make
     make install
   ) || die "cairo build failed"
@@ -994,7 +923,7 @@ else
     CFLAGS="$GLOBAL_CFLAGS -I${PREFIX}/include" \
     LDFLAGS="$GLOBAL_LDFLAGS -L${PREFIX}/lib" \
       ./configure $GLOBAL_CONF $CAIRO_CONF
-    make 
+    make
     make install
   ) || die "cairo build failed"
 fi
@@ -1041,68 +970,6 @@ basic_builder fribidi
 GLOBAL_CONF="$GLOBAL_CONF $PANGO_CONF --with-included-modules=yes" \
   basic_builder pango
 
-GLOBAL_CONF="$GLOBAL_CONF --with-included-loaders=yes" \
-  basic_builder gdkpixbuf
-
-if [ x$OSX = x ] ; then
-  # only needed for gtk tar ball.
-  basic_builder gobjectintrospection
-fi
-
-# now gtk itself
-# --enable-gtk-doc is required so that make dist will work, which we need to be able to run for GPL compliance
-tar xf $MOD_gtk_local_tarball && \
-(
-  set -e
-  gtk_colorwheel_patch=$this_script_dir/misc-patches/gtk-colorwheel-surface.patch
-  gtk_cmdctrl_patch=$this_script_dir/misc-patches/gtk-osx-cmd-ctrl.patch
-  cd $MOD_gtk_unpacked
-  patch -p1 < $gtk_colorwheel_patch
-  patch -p1 < $gtk_cmdctrl_patch
-
-  CXXFLAGS="$GLOBAL_CXXFLAGS" CFLAGS="$GLOBAL_CFLAGS" LDFLAGS="$GLOBAL_LDFLAGS" \
-    ./configure --enable-maintainer-mode --prefix=$PREFIX --libdir=$PREFIX/lib \
-    --disable-cups --disable-papi --disable-introspection --enable-relocation $GTK_DOC_MODE \
-    --with-gdktarget=$GTK_BACKEND
-
-  ed gtk/gtkclipboard-quartz.c << EOF
-26i
-#include "gdk/quartz/gdkquartz.h"
-.
-wq
-EOF
-
-  if [ x$OSX = x ] ; then
-    patch -p1 < $this_script_dir/current-gtk-patches/gtk-treeview.patch
-  else
-    patch -p1 < $this_script_dir/misc-patches/gtk-treecolumn.patch
-  fi
-
-  if [ x$OSX != x ] ; then
-    patch -p1 < $this_script_dir/current-gtk-patches/gdk-draw-combined.diff
-    patch -p1 < $this_script_dir/misc-patches/gtk-mac-ventura-even-workaround.patch
-    patch -p1 < $this_script_dir/misc-patches/gdk-quartz-set_colorspace.diff
-    #patch -p1 < $this_script_dir/misc-patches/gtk-osx-use-layers.patch
-  fi
-
-  sed -i.bak 's/ demos / /g' Makefile
-
-  make && make install
-) || die "GTK build failed"
-
-tar xf $MOD_gtkengines_local_tarball && \
-(
-  set -e
-  cd $MOD_gtkengines_unpacked 
-  CFLAGS="$GLOBAL_CFLAGS" \
-  LDFLAGS="$GLOBAL_LDFLAGS" \
-    ./configure --prefix=$PREFIX/lib --libdir=$PREFIX/lib 
-    make 
-    make install
-) || die "GTK-engines build failed"
-
-### phew, GTK is done, END OF PART ONE
-
 tar xf $MOD_boost_local_tarball && \
 (
   set -e
@@ -1133,7 +1000,7 @@ if [ x$OSX != x -a $OSX_VERSION -ge 14 ] ; then
   # yosemite and later: use DarwinSSL
   tar xf $MOD_curl_local_tarball && \
   (
-    set -e 
+    set -e
     cd $MOD_curl_unpacked
     GLOBAL_CONF="$GLOBAL_CONF --without-ssl --with-darwinssl" \
       basic_buildonly curl
@@ -1152,7 +1019,7 @@ elif [ x$OSX != x ] ; then
     NSSOPT=USE_64=1
     # see above
     sed -i.bak "s# x86 x86_64##" lib/freebl/Makefile
-    
+
     sed -i.bak "s#XCFLAGS)#XCFLAGS) -std=gnu99#" ./coreconf/command.mk
     sed -i.bak "s#@executable_path#$PREFIX/lib/#" coreconf/Darwin.mk
     sed -i.bak "s#@executable_path#$PREFIX/lib/#g" lib/freebl/config.mk
@@ -1257,7 +1124,7 @@ fi
 
 tar xf $MOD_fftw_local_tarball && \
 (
-  set -e 
+  set -e
   cd $MOD_fftw_unpacked
   CXXFLAGS="$GLOBAL_CXXFLAGS" \
   CFLAGS="$GLOBAL_CFLAGS" \
@@ -1288,8 +1155,6 @@ tar xf $MOD_glibmm_local_tarball && \
 
 basic_builder cairomm
 basic_builder pangomm
-basic_builder atkmm
-basic_builder gtkmm
 
 GLOBAL_CONF="$GLOBAL_CONF --with-www=none" \
   basic_builder raptor2
@@ -1299,7 +1164,7 @@ basic_builder libogg
 
 tar xf $MOD_liblo_local_tarball && \
 (
-  set -e 
+  set -e
   cd $MOD_liblo_unpacked
   sed -i.bak 's/ -stdlib=libc++//g' configure
   # 'LO_MARKER' patch:  https://sourceforge.net/p/liblo/bugs/39/
@@ -1376,7 +1241,7 @@ else
   tar xf $MOD_libsndfile_local_tarball && \
   (
     set -e
-    cd $MOD_libsndfile_unpacked 
+    cd $MOD_libsndfile_unpacked
     sed -i.bak 's/ -Wvla//' configure
     basic_buildonly sndfile
   ) || die "sndfile build failed"
@@ -1384,7 +1249,7 @@ else
   tar xf $MOD_libsamplerate_local_tarball && \
   (
     set -e
-    cd $MOD_libsamplerate_unpacked 
+    cd $MOD_libsamplerate_unpacked
     sed -i.bak 's/ examples tests//' Makefile.in
     basic_buildonly libsamplerate
   ) || die "SRC build failed"
@@ -1473,23 +1338,13 @@ tar xf $MOD_lilv_local_tarball && \
   fi
 ) || die "liblilv build failed"
 
-tar xf $MOD_suil_local_tarball && \
-(
-  set -e
-  cd $MOD_suil_unpacked
-  if [ x$OSX != x ] ; then
-    patch -p1 < $this_script_dir/misc-patches/suil-macos-event2.patch
-  fi
-  waf_buildonly suil
-) || die "libsuil build failed"
-
 tar xf $MOD_taglib_local_tarball && \
 (
   set -e
-  cd $MOD_taglib_unpacked 
+  cd $MOD_taglib_unpacked
   # work around duplicate symbols on OSX with flat namespace. e.g. NI Maschine2 has a "StringPrivate" too.
   sed -i.bak 's/\~ListPrivate/virtual ~ListPrivate/' taglib/toolkit/tlist.tcc
-  find . -type f -exec sed -i.bak 's/StringPrivate/MyPrivateString/g' {} \; 
+  find . -type f -exec sed -i.bak 's/StringPrivate/MyPrivateString/g' {} \;
 
   cmake -DCMAKE_INSTALL_PREFIX=$PREFIX -DCMAKE_RELEASE_TYPE=Release -DCMAKE_C_FLAGS="$GLOBAL_CFLAGS -I${PREFIX}/include/" -DCMAKE_CXX_FLAGS="$GLOBAL_CXXFLAGS -I${PREFIX}/include/" -DCMAKE_LINKER_FLAGS="$GLOBAL_LDFLAGS -L ${PREFIX}/lib/" -DZLIB_ROOT="$PREFIX"  $CMAKE_FLAGS .
   make
@@ -1527,7 +1382,7 @@ tar xf $MOD_vamp_local_tarball && \
   LINKFLAGS="$GLOBAL_LDFLAGS" \
     $PYTHON ./waf configure --prefix=$PREFIX
 
-  $PYTHON ./waf build 
+  $PYTHON ./waf build
   $PYTHON ./waf install
 ) || die vamp build failed
 
