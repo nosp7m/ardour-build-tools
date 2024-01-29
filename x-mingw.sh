@@ -40,8 +40,6 @@
 
 ### influential environment variables
 
-: ${XARCH=x86_64} # or i686
-
 : ${MAKEFLAGS=-j4}
 : ${STACKCFLAGS="-O2 -g"}
 
@@ -63,38 +61,44 @@ fi
 ###############################################################################
 set -e
 
-if test "$XARCH" = "x86_64" -o "$XARCH" = "amd64"; then
-	echo "Target: 64bit Windows (x86_64)"
-	XPREFIX=x86_64-w64-mingw32
-	HPREFIX=x86_64
-	MFAMILY=x86_64
-	MCPU=x86_64
-	WARCH=w64
-	BOOST_ADDRESS_MODEL=64
-	DEBIANPKGS="mingw-w64"
-else
-	echo "Target: 32 Windows (i686)"
-	XPREFIX=i686-w64-mingw32
-	HPREFIX=i386
-	WARCH=w32
-	MFAMILY=x86
-	MCPU=i686
-	BOOST_ADDRESS_MODEL=32
-	if test "$DIST" = "buster"; then
-		DEBIANPKGS="mingw-w64"
-	else
-		DEBIANPKGS="gcc-mingw-w64-i686 g++-mingw-w64-i686 mingw-w64-tools"
-	fi
-fi
+echo "Target: 64bit Windows (x86_64)"
+XPREFIX=x86_64-w64-mingw32
+HPREFIX=x86_64
+MFAMILY=x86_64
+MCPU=x86_64
+WARCH=w64
+BOOST_ADDRESS_MODEL=64
+DEBIANPKGS="mingw-w64"
 
-: ${PREFIX=${ROOT}/win-stack-$WARCH}
-: ${BUILDD=${ROOT}/win-build-$WARCH}
+case $DIST in
+	buster)
+		MINGWVERS="8.3"
+		;;
+	bullseye)
+		MINGWVERS="10.2"
+		;;
+	bookworm)
+		MINGWVERS="12.2"
+		;;
+	trixie)
+		MINGWVERS="12.2"
+		;;
+	*)
+		MINGWVERS="13.2"
+		;;
+esac
+
+if test "$DIST" = "buster"; then
+	DEBIANPKGS="$DEBIANPKGS python"
+else
+	DEBIANPKGS="$DEBIANPKGS python3 python-is-python3 python3-packaging"
+fi
 
 apt-get -y install build-essential \
 	${DEBIANPKGS} \
 	git autoconf automake libtool pkg-config \
 	curl unzip ed yasm cmake ca-certificates \
-	nsis subversion ocaml-nox gperf meson python
+	nsis subversion ocaml-nox gperf meson
 
 # use posix threads (needed for std::mutex et al)
 update-alternatives --set-selections << EOF
@@ -111,6 +115,11 @@ if test -d /usr/lib/ccache -a -f /usr/bin/ccache; then
 	test -L ${XPREFIX}-gcc || ln -s ../../bin/ccache ${XPREFIX}-gcc
 	test -L ${XPREFIX}-g++ || ln -s ../../bin/ccache ${XPREFIX}-g++
 fi
+
+###############################################################################
+
+: ${PREFIX=${ROOT}/win-stack-$WARCH}
+: ${BUILDD=${ROOT}/win-build-$WARCH}
 
 ###############################################################################
 
@@ -196,7 +205,7 @@ echo "======= $(pwd) ======="
 
 function mesonbuild {
 set -e
-meson build/ --cross-file ${BUILDD}/meson-cross.txt --prefix=$PREFIX --libdir=lib "$@"
+meson build/ --cross-file ${BUILDD}/meson-cross.txt --prefix=$PREFIX --libdir=lib --includedir=include "$@"
 ninja -C build install ${CONCURRENCY}
 }
 
@@ -215,7 +224,7 @@ c_args = ['-I${PREFIX}/include', '-O2', '-mstackrealign', '-Werror=format=0']
 cpp_args = ['-I${PREFIX}/include', '-O2', '-mstackrealign', '-std=gnu++11']
 c_link_args = ['-L${PREFIX}/lib']
 cpp_link_args = ['-L${PREFIX}/lib']
-sys_root = '$PREFIX'
+#sys_root = '$PREFIX'
 
 [paths]
 prefix = '$PREFIX'
@@ -278,12 +287,21 @@ ed Makefile.in << EOF
 %s/examples / /
 wq
 EOF
+if test "$DIST" = "bullseye"; then
+sed -i 's/_FORTIFY_SOURCE=2/WHATEVER/' configure
+fi
 autoconfbuild
 
 src opus-1.3.1 tar.gz https://archive.mozilla.org/pub/opus/opus-1.3.1.tar.gz
+if test "$DIST" = "bullseye"; then
+sed -i 's/_FORTIFY_SOURCE=2/WHATEVER/' configure
+fi
 autoconfbuild
 
 src libsndfile-1.1.0 tar.xz  http://ardour.org/files/deps/libsndfile-1.1.0-41-gd8503a66.tar.xz -41-gd8503a66
+if test "$DIST" = "bullseye"; then
+sed -i 's/_FORTIFY_SOURCE=2/WHATEVER/' configure
+fi
 LDFLAGS=" -lFLAC -lwsock32 -lvorbis -logg -lopus -lwsock32" \
 autoconfbuild
 ed $PREFIX/lib/pkgconfig/sndfile.pc << EOF
@@ -304,6 +322,7 @@ make install CC=${XPREFIX}-gcc AR=${XPREFIX}-ar RANLIB=${XPREFIX}-ranlib
 
 src readline-8.2 tar.gz http://ftpmirror.gnu.org/readline/readline-8.2.tar.gz
 sed -i 's/_POSIXSELECT_H_/RL_TIMEOUT_USE_SELECT/' rlprivate.h
+sed -i 's/NEED_EXTERN_PC/__MINGW32__/' terminal.c
 patch -p1 << EOF
 --- a/input.c	2023-01-05 16:59:35.840285661 +0100
 +++ b/input.c	2023-01-05 16:59:41.332070780 +0100
@@ -354,7 +373,7 @@ EOF
 autoconfbuild --enable-libxml2
 
 src libarchive-3.6.1 tar.gz http://www.libarchive.org/downloads/libarchive-3.6.1.tar.gz
-autoconfbuild --disable-bsdtar --disable-bsdcat --disable-bsdcpio --without-openssl
+autoconfbuild --disable-bsdtar --disable-bsdcat --disable-bsdcpio --without-openssl --without-cng
 
 src pixman-0.42.2 tar.gz https://www.cairographics.org/releases/pixman-0.42.2.tar.gz
 autoconfbuild
@@ -364,6 +383,9 @@ ed Makefile.in << EOF
 %s/ test perf//
 wq
 EOF
+if test "$DIST" = "bullseye"; then
+sed -i 's/ -Wp,-D_FORTIFY_SOURCE=2//' configure
+fi
 ax_cv_c_float_words_bigendian=no \
 autoconfbuild --disable-gtk-doc-html --enable-gobject=no --disable-valgrind \
 	--enable-interpreter=no --enable-script=no
@@ -373,13 +395,29 @@ autoconfbuild
 
 # for some reason with gettext >= 0.19.4 $PREFIX/share/locale is not populated
 # (gettext-0.21 still has this issue).
-src gettext-0.19.3 tar.gz http://ftpmirror.gnu.org/gettext/gettext-0.19.3.tar.gz
+src gettext-0.22.4 tar.gz http://ftpmirror.gnu.org/gettext/gettext-0.22.4.tar.gz
+ed Makefile.in << EOF
+%s/ gettext-tools$//
+wq
+EOF
+ed libtextstyle/Makefile.in << EOF
+%s/tests adhoc-tests doc//
+wq
+EOF
+ac_cv_header_bcrypt_h=no \
 CFLAGS="-O2 -mstackrealign" CXXFLAGS="-O2 -mstackrealign" \
 	./configure --host=${XPREFIX} --build=${HPREFIX}-linux --prefix=$PREFIX $@
 make $MAKEFLAGS && make install
 
-src glib-2.64.1 tar.xz http://ftp.gnome.org/pub/gnome/sources/glib/2.64/glib-2.64.1.tar.xz
-mesonbuild -Dinternal_pcre=true
+#src glib-2.64.1 tar.xz http://ftp.gnome.org/pub/gnome/sources/glib/2.64/glib-2.64.1.tar.xz
+src glib-2.64.6 tar.xz http://ftp.gnome.org/pub/gnome/sources/glib/2.64/glib-2.64.6.tar.xz
+#src glib-2.79.1 tar.xz https://download.gnome.org/sources/glib/2.79/glib-2.79.1.tar.xz
+if test "$DIST" = "buster" -o "$DIST" = "bullseye"; then
+	mesonbuild -Dinternal_pcre=true
+else
+	mesonbuild #-Dinternal_pcre=true
+fi
+
 
 src harfbuzz-2.6.7 tar.xz https://www.freedesktop.org/software/harfbuzz/release/harfbuzz-2.6.7.tar.xz
 autoconfbuild -without-icu --with-uniscribe
@@ -392,6 +430,9 @@ apt-get -y install libglib2.0-dev # used for native `glib-mkenums` etc `glib-*`
 ################################################################################
 
 src pango-1.42.4 tar.xz http://ftp.gnome.org/pub/GNOME/sources/pango/1.42/pango-1.42.4.tar.xz
+sed -i "s/^subdir('examples')$//" meson.build
+sed -i "s/^subdir('test')$//" meson.build
+sed -i "s/^subdir('tools')$//" meson.build
 mesonbuild -Dgir=false #-Duse_fontconfig=true
 
 ################################################################################
@@ -442,7 +483,7 @@ autoconfbuild --enable-type-prefix --with-our-malloc --enable-avx --disable-mpi 
 
 src libxslt-1.1.34 tar.gz http://xmlsoft.org/download/libxslt-1.1.34.tar.gz
 LDFLAGS=" -lxml2"  \
-autoconfbuild --with-python=no --with-libxml-prefix=$PREFIX --with-libxml-include-prefix=$PREFIX/include/libxml2 --with-libxml-libs-prefix=$PREFIX/lib 
+autoconfbuild --with-python=no --with-libxml-prefix=$PREFIX --with-libxml-include-prefix=$PREFIX/include/libxml2 --with-libxml-libs-prefix=$PREFIX/lib
 
 ################################################################################
 src raptor2-2.0.14 tar.gz http://download.librdf.org/source/raptor2-2.0.14.tar.gz
@@ -543,7 +584,7 @@ make $MAKEFLAGS && make install
 src boost_1_68_0 tar.bz2 http://sourceforge.net/projects/boost/files/boost/1.68.0/boost_1_68_0.tar.bz2
 ./bootstrap.sh --prefix=$PREFIX
 
-echo "using gcc : 8.2 : ${XPREFIX}-g++ :
+echo "using gcc : ${MINGWVERS} : ${XPREFIX}-g++ :
 <rc>${XPREFIX}-windres
 <archiver>${XPREFIX}-ar
 ;" > user-config.jam
@@ -574,6 +615,16 @@ sed -i 's/__atomic_load_n((void\*\*/__atomic_load_n((void* volatile*/' ${PREFIX}
 sed -i 's/__atomic_store_n((long/__atomic_store_n((volatile long/' ${PREFIX}/include/boost/thread/win32/interlocked_read.hpp
 sed -i 's/__atomic_load_n((long/__atomic_load_n((volatile long/' ${PREFIX}/include/boost/thread/win32/interlocked_read.hpp
 fi
+
+# disale bcrypt
+# see also win-stack-w64/include/boost/uuid/detail/random_provider_detect_platform.hpp
+ed $PREFIX/include/boost/winapi/config.hpp << EOF
+/#define BOOST_WINAPI_VERSION_WIN10
++1i
+#define BOOST_UUID_RANDOM_PROVIDER_FORCE_WINCRYPT
+.
+wq
+EOF
 
 ################################################################################
 #download ladspa.h http://www.ladspa.org/ladspa_sdk/ladspa.h.txt
