@@ -91,7 +91,7 @@ esac
 if test "$DIST" = "buster"; then
 	DEBIANPKGS="$DEBIANPKGS python"
 else
-	DEBIANPKGS="$DEBIANPKGS python3 python-is-python3 python3-packaging"
+	DEBIANPKGS="$DEBIANPKGS python3 python-is-python3 python3-packaging python3-setuptools"
 fi
 
 apt-get -y install build-essential \
