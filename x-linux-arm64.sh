@@ -9,25 +9,25 @@
 ### one-time cowbuilder/pbuilder setup on the build-host:
 ##
 ## sudo apt-get install cowbuilder util-linux
-## sudo mkdir -p /var/cache/pbuilder/stretch-amd64/aptcache
+## sudo mkdir -p /var/cache/pbuilder/bullseye-amd64/aptcache
 ##
 ## sudo cowbuilder --create \
-##     --basepath /var/cache/pbuilder/stretch-amd64/base.cow \
-##     --distribution stretch \
+##     --basepath /var/cache/pbuilder/bullseye-amd64/base.cow \
+##     --distribution bullseye \
 ##     --debootstrapopts --arch --debootstrapopts amd64
 ##
 ### 'interactive build'
 ##
 ## sudo cowbuilder --login --bindmounts "/var/tmp /home" \
-##     --basepath /var/cache/pbuilder/stretch-amd64/base.cow
+##     --basepath /var/cache/pbuilder/bullseye-amd64/base.cow
 ##
 ### now, inside cowbuilder (/var/tmp/ is shared with host, see bindmounts)
 ##
-##  /var/tmp/x-armhf.sh  ## THIS script
+##  /var/tmp/x-linux-arm64.sh  ## THIS script
 ##
 ###############################################################################
 
-: ${XARCH=armhf} # or armel
+XARCH=arm64
 
 : ${CONCURRENCY=-j4}
 
@@ -58,24 +58,15 @@ pushd "`/usr/bin/dirname \"$0\"`" > /dev/null; this_script_dir="`pwd`"; popd > /
 ###############################################################################
 set -e
 
-if test "$XARCH" = "arm64"; then
+if test "$DIST" = "bullseye"; then
 	echo "Target: ARM 64 (arm64)"
 	XPREFIX=aarch64-linux-gnu
 	WARCH=arm64
 	AARCH=aarch64
-	DEBIANPKGS="g++-6-aarch64-linux-gnu"
-elif test "$XARCH" = "armhf"; then
-	echo "Target: ARM Hard Float (armhf)"
-	XPREFIX=arm-linux-gnueabihf
-	WARCH=armhf
-	AARCH=armhf
-	DEBIANPKGS="g++-arm-linux-gnueabihf"
+	DEBIANPKGS="g++-10-aarch64-linux-gnu python3 python-is-python3 python3-packaging python3-setuptools"
 else
-	echo "Target: ARM (armel)"
-	XPREFIX=arm-linux-gnueabi
-	WARCH=armel
-	AARCH=armel
-	DEBIANPKGS="g++-arm-linux-gnueabi"
+	echo "Unsupported DIST/ARCH"
+	exit 1
 fi
 
 if test -n "$MIXBUS" -a "$MIXBUS" = "32C"; then
@@ -220,8 +211,15 @@ make
 make install
 
 src termcap-1.3.1 tar.gz http://ftpmirror.gnu.org/termcap/termcap-1.3.1.tar.gz
-MAKEFLAGS="CFLAGS=-fPIC CC=${XPREFIX}-gcc AR=${XPREFIX}-ar RANLIB=${XPREFIX}-ranlib" autoconfconf
-make install CC=${XPREFIX}-gcc AR=${XPREFIX}-ar RANLIB=${XPREFIX}-ranlib
+ed tparam.c << EOF
+/STDC_HEADERS
+.+1i
+#include <unistd.h>
+.
+wq
+EOF
+MAKEFLAGS="CFLAGS=-fPIC CC=${XPREFIX}-gcc AR=${XPREFIX}-ar RANLIB=${XPREFIX}-ranlib" ac_cv_header_stdc=yes autoconfconf
+make install CC=${XPREFIX}-gcc AR=${XPREFIX}-ar RANLIB=${XPREFIX}-ranlib CFLAGS="-fPIC"
 
 src readline-8.2 tar.gz http://ftpmirror.gnu.org/readline/readline-8.2.tar.gz
 MAKEFLAGS="SHLIB_LIBS=-ltermcap" \
@@ -334,6 +332,52 @@ apt-get -y install python gettext libglib2.0-dev # /usr/bin/msgfmt , genmarshall
 ################################################################################
 
 src glib-2.56.4 tar.xz https://download.gnome.org/sources/glib/2.56/glib-2.56.4.tar.xz
+patch -p1 << EOF
+--- a/gio/gdbusmessage.c	2024-09-01 21:13:08.493561174 +0000
++++ b/gio/gdbusmessage.c	2024-09-01 21:14:31.042345045 +0000
+@@ -2727,24 +2727,23 @@
+   if (message->body != NULL)
+     {
+       gchar *tupled_signature_str;
+-      tupled_signature_str = g_strdup_printf ("(%s)", signature_str);
+       if (signature == NULL)
+         {
+           g_set_error (error,
+                        G_IO_ERROR,
+                        G_IO_ERROR_INVALID_ARGUMENT,
+                        _("Message body has signature “%s” but there is no signature header"),
+-                       signature_str);
+-          g_free (tupled_signature_str);
++                       g_variant_get_type_string (message->body));
+           goto out;
+         }
+-      else if (g_strcmp0 (tupled_signature_str, g_variant_get_type_string (message->body)) != 0)
++      tupled_signature_str = g_strdup_printf ("(%s)", signature_str);
++      if (g_strcmp0 (tupled_signature_str, g_variant_get_type_string (message->body)) != 0)
+         {
+           g_set_error (error,
+                        G_IO_ERROR,
+                        G_IO_ERROR_INVALID_ARGUMENT,
+                        _("Message body has type signature “%s” but signature in the header field is “%s”"),
+-                       tupled_signature_str, g_variant_get_type_string (message->body));
++                       g_variant_get_type_string (message->body), tupled_signature_str);
+           g_free (tupled_signature_str);
+           goto out;
+         }
+--- a/gio/gdbusauth.c	2024-09-01 21:12:49.106316514 +0000
++++ b/gio/gdbusauth.c	2024-09-01 21:12:53.370150391 +0000
+@@ -1299,9 +1299,9 @@
+                                                     &line_length,
+                                                     cancellable,
+                                                     error);
+-          debug_print ("SERVER: WaitingForBegin, read '%s'", line);
+           if (line == NULL)
+             goto out;
++          debug_print ("SERVER: WaitingForBegin, read '%s'", line);
+           if (g_strcmp0 (line, "BEGIN") == 0)
+             {
+               /* YAY, done! */
+EOF
 
 ac_cv_func_posix_getpwuid_r=yes \
 ac_cv_func_posix_getgrgid_r=yes \
@@ -373,16 +417,25 @@ src sratom-0.6.8 tar.bz2 http://ardour.org/files/deps/sratom-0.6.8-gc46452c.tar.
 wafbuild
 
 src lilv-0.24.13 tar.bz2 http://ardour.org/files/deps/lilv-0.24.13-g71a2ff5.tar.bz2 -g71a2ff5
-if test "$XARCH" = "arm64"; then
 wafbuild --default-lv2-path='~/.lv2:/usr/local/lib/lv2:/usr/local/lib/aarch64-linux-gnu/lv2:/usr/lib/lv2:/usr/lib/aarch64-linux-gnu/lv2'
-else
-wafbuild --default-lv2-path='~/.lv2:/usr/local/lib/lv2:/usr/local/lib/arm-linux-gnueabihf/lv2:/usr/lib/lv2:/usr/lib/arm-linux-gnueabihf/lv2'
-fi
 
 ################################################################################
 # NSS...
 apt-get -y install libzip-dev
 src nss-3.25 tar.gz https://ftp.mozilla.org/pub/security/nss/releases/NSS_3_25_RTM/src/nss-3.25-with-nspr-4.12.tar.gz -with-nspr-4.12
+patch -p1 << EOF
+--- a/nss/coreconf/nsinstall/pathsub.c	2024-09-01 23:25:58.511560891 +0200
++++ b/nss/coreconf/nsinstall/pathsub.c	2024-09-01 23:25:37.520378718 +0200
+@@ -214,7 +214,7 @@
+ 	    xchdir("..");
+ 	} else {
+ 	    cp -= 3;
+-	    strncpy(cp, "../", 3);
++	    strncpy(cp, "../", 4);
+ 	    xchdir(buf);
+ 	}
+     }
+EOF
 (
 	cd nss
 	sed -i.bak "s%DSO_LDOPTS\t\t= %DSO_LDOPTS\t\t= -L$PREFIX/lib/ %" coreconf/Linux.mk
@@ -390,12 +443,10 @@ src nss-3.25 tar.gz https://ftp.mozilla.org/pub/security/nss/releases/NSS_3_25_R
 	sed -i.bak "s/CCC\t\t\t=.*$/CCC=$XPREFIX-g++/" coreconf/Linux.mk
 	sed -i.bak "s/RANLIB\t\t\t=.*$/RANLIB=$XPREFIX-ranlib/" coreconf/Linux.mk
 	sed -i.bak 's/-m32$//;s/-Di386$//;s/x86$/arm/' coreconf/Linux.mk
-if test "$XARCH" = "arm64"; then
 	sed -i.bak 's/-DMP_ASSEMBLY_MULTIPLY -DMP_ASSEMBLY_SQUARE/-DNSS_USE_64/;s/-DSHA_NO_LONG_LONG//;s/mpi_arm.c//' lib/freebl/Makefile
-fi
 	sed -i.bak 's/cmd external_tests//' manifest.mn
 	CROSS_COMPILE=1 MAKEFLAGS=-j1 XCFLAGS="-I${PREFIX}/include/" \
-		make nss_build_all BUILD_OPT=1 NSDISTMODE=copy NSPR_CONFIGURE_OPTS="--target=${XPREFIX} --build=x86_64-linux" NATIVE_CC=gcc
+		make nss_build_all BUILD_OPT=1 NSDISTMODE=copy NSPR_CONFIGURE_OPTS="--target=${XPREFIX} --build=x86_64-linux" NATIVE_CC=gcc WARNING_CFLAGS="-Wall"
 	cp -L ../dist/*.OBJ/lib/*.so $PREFIX/lib/
 	cp -L ../dist/*.OBJ/lib/*.a $PREFIX/lib/
 	cp -r ../dist/*.OBJ/include $PREFIX/include/nss3
@@ -505,11 +556,7 @@ make install
 ################################################################################
 src boost_1_68_0 tar.bz2 http://sourceforge.net/projects/boost/files/boost/1.68.0/boost_1_68_0.tar.bz2
 ./bootstrap.sh --prefix=$PREFIX --with-libraries=exception,atomic
-if test "$XARCH" = "arm64"; then
-	sed -i 's/using gcc.*$/using gcc : arm : aarch64-linux-gnu-g++ ;/' project-config.jam
-else
-	sed -i 's/using gcc.*$/using gcc : arm : arm-linux-gnueabihf-g++ ;/' project-config.jam
-fi
+sed -i 's/using gcc.*$/using gcc : arm : aarch64-linux-gnu-g++ ;/' project-config.jam
 ./b2 --prefix=$PREFIX \
 	toolset=gcc-arm \
 	variant=release \
@@ -682,15 +729,6 @@ elif test "$DBG" == "optimize"; then
 	ARDOURCFG="$ARDOURCFG --debug-symbols --optimize"
 fi
 
-if test "$XARCH" = "arm64"; then
-	#OPTARM="-mcpu=cortex-a7 -mtune=cortex-a7"
-	ARMNEON=""
-elif test "$XARCH" = "armhf"; then
-	ARMNEON="-mfpu=neon-vfpv4 -mfloat-abi=hard -mvectorize-with-neon-quad"
-else
-	ARMNEON=""
-fi
-
 if test -n "$MIXBUS" -a "$MIXBUS" = "32C"; then
 	ARDOURSRC=$MIXBUSSRC
 	APPNAME=Mixbus32C
@@ -725,7 +763,7 @@ export DLLTOOL=${XPREFIX}-dlltool
 ################################################################################
 
 cd ${GMSYNTHSRC}
-make clean all OPTIMIZATIONS="-O3 $ARMNEON -ffast-math -fomit-frame-pointer -fno-finite-math-only -DNDEBUG"
+make clean all OPTIMIZATIONS="-O3 -ffast-math -fomit-frame-pointer -fno-finite-math-only -DNDEBUG"
 
 ################################################################################
 
