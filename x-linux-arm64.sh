@@ -87,8 +87,8 @@ if ! dpkg --print-foreign-architectures | grep -q $WARCH; then
 ###############################################################################
 
 dpkg --add-architecture $WARCH
-apt-get update
-apt-get -y autoremove
+#apt-get update
+#apt-get -y autoremove
 
 apt-get -y install build-essential \
 	crossbuild-essential-$WARCH \
