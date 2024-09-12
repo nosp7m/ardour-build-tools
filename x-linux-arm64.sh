@@ -41,7 +41,7 @@ XARCH=arm64
 
 : ${ROOT=/home/ardour} # everything happens below here:
                        # src, build and stack-install are
-                       # in a subdir. e.g. $ROOT/linux-armhf/**
+                       # in a subdir. e.g. $ROOT/linux-arm64/**
 
 ###############################################################################
 ### HERE BE DRAGONS ###########################################################
@@ -630,7 +630,7 @@ autoconfbuild # --disable-udev
 echo "*** STACK COMPLETE"
 
 cd "$this_script_dir"
-git log -n 1 --pretty="%H" -- x-armhf.sh > ${BUILDROOT}/stack/.vers
+git log -n 1 --pretty="%H" -- x-linux-arm64.sh > ${BUILDROOT}/stack/.vers
 
 fi  # $NOSTACK
 ################################################################################
