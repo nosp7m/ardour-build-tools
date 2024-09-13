@@ -63,7 +63,7 @@ if test "$DIST" = "bullseye"; then
 	XPREFIX=aarch64-linux-gnu
 	WARCH=arm64
 	AARCH=aarch64
-	DEBIANPKGS="g++-10-aarch64-linux-gnu python3 python-is-python3 python3-packaging python3-setuptools"
+	DEBIANPKGS="g++-10-aarch64-linux-gnu g++-aarch64-linux-gnu python3 python-is-python3 python3-packaging python3-setuptools"
 else
 	echo "Unsupported DIST/ARCH"
 	exit 1
@@ -649,9 +649,9 @@ fi
 git clone --reference ${SRCDIR}/ardour.git.reference git://git.ardour.org/ardour/ardour.git $ARDOURSRC || true
 
 if test ! -d ${SRCDIR}/gmsynth.lv2.git.reference; then
-	git clone --mirror http://github.com/x42/gmsynth.lv2.git ${SRCDIR}/gmsynth.lv2.git.reference
+	git clone --mirror https://github.com/x42/gmsynth.lv2.git ${SRCDIR}/gmsynth.lv2.git.reference
 fi
-git clone --reference ${SRCDIR}/gmsynth.lv2.git.reference http://github.com/x42/gmsynth.lv2.git ${GMSYNTHSRC} || true
+git clone --reference ${SRCDIR}/gmsynth.lv2.git.reference https://github.com/x42/gmsynth.lv2.git ${GMSYNTHSRC} || true
 
 if test -n "$MIXBUS"; then
 	MIXBUSSRC=${BUILDROOT}/mixbus
@@ -793,7 +793,7 @@ LDFLAGS="-L${PREFIX}/lib" \
 DEPSTACK_ROOT="$PREFIX" \
 ./waf configure \
 	--strict \
-	--cxx11 \
+	--cxx17 \
 	--keepflags \
 	--also-include=${PREFIX}/include \
 	--dist-target=${AARCH} \
