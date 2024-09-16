@@ -629,6 +629,7 @@ autoconfbuild # --disable-udev
 ################################################################################
 echo "*** STACK COMPLETE"
 
+git config --global --add safe.directory "${this_script_dir}" || true
 cd "$this_script_dir"
 git log -n 1 --pretty="%H" -- x-linux-arm64.sh > ${BUILDROOT}/stack/.vers
 
