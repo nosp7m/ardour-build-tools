@@ -249,6 +249,7 @@ if uname -a | grep --silent arwin ; then
         21\.*)    osx_host=monterey ;;
         22\.*)    osx_host=ventura ;;
         23\.*)    osx_host=sonoma ;;
+        24\.*)    osx_host=sequoia ;;
         *) ;;
     esac
     OSX_VERSION=`echo $kernel | cut -d. -f 1`
@@ -274,7 +275,7 @@ if uname -a | grep --silent arwin ; then
             GLOBAL_CPPFLAGS="$GLOBAL_CPPFLAGS -Wno-error=unused-command-line-argument"
             GLOBAL_CFLAGS="$GLOBAL_CFLAGS -Wno-error=unused-command-line-argument"
             ;;
-        sonoma)
+        sonoma|sequoia)
             GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS"
             GLOBAL_CXXFLAGS="$GLOBAL_CXXFLAGS --stdlib=libc++"
             GLOBAL_CPPFLAGS="$GLOBAL_CPPFLAGS"
@@ -541,7 +542,7 @@ if uname -a | grep --silent arwin ; then
             fi
             ;;
 
-        monterey|ventura|sonoma)
+        monterey|ventura|sonoma|sequoia)
             GLOBAL_CFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=110000 -mmacosx-version-min=11.0 $GLOBAL_CFLAGS"
             GLOBAL_CXXFLAGS="-DMAC_OS_X_VERSION_MAX_ALLOWED=110000 -mmacosx-version-min=11.0 $GLOBAL_CXXFLAGS"
             GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS -mmacosx-version-min=11.0"
