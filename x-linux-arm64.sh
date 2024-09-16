@@ -793,7 +793,7 @@ LDFLAGS="-L${PREFIX}/lib" \
 DEPSTACK_ROOT="$PREFIX" \
 ./waf configure \
 	--strict \
-	--cxx11 \
+	--cxx17 \
 	--keepflags \
 	--also-include=${PREFIX}/include \
 	--dist-target=${AARCH} \
