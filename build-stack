@@ -1443,7 +1443,6 @@ if [ x$OSX != x -o x$weakjack != x ] ; then
     jack_headers
 
   cd jack_headers;
-  git reset --hard 23c29914806edefb496af098e937cc09e472bbbe
   cd $PREFIX
 
   rm -rf include/jack/
