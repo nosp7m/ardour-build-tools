@@ -407,7 +407,7 @@ defmod libsndfile libsndfile 1.1.0-41-gd8503a66 http://ardour.org/files/deps/ xz
 defmod libusb 1.0.20 http://downloads.sourceforge.net/project/libusb/libusb-1.0/libusb-1.0.20/ bz2
 defmod nss nss-3.45-with-nspr-4.21 '' https://ftp.mozilla.org/pub/security/nss/releases/NSS_3_45_RTM/src/ gz nss-3.45
 defmod nsspem nss-pem-1.0.2 '' http://ardour.org/files/deps/ xz
-defmod jack_headers '' https://ardour.org/files/deps/jack_headers gz
+defmod jack_headers '' https://ardour.org/files/deps/ gz
 
 if ! uname -a | grep --silent arwin ; then
     defmod util_linux util-linux 2.38.1 http://www.kernel.org/pub/linux/utils/util-linux/v2.38/ xz
