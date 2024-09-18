@@ -48,6 +48,8 @@ GLOBAL_PREFIX="--prefix=$PREFIX"
 GLOBAL_CONF="$GLOBAL_PREFIX"
 GLOBAL_LDFLAGS=""
 
+SEQUOIA_FLAGS=""
+
 # allow to override any of the above on a per-host, per-user basis
 if test -f $HOME/.ardour-build-stack.rc ; then
   . $HOME/.ardour-build-stack.rc
@@ -275,11 +277,18 @@ if uname -a | grep --silent arwin ; then
             GLOBAL_CPPFLAGS="$GLOBAL_CPPFLAGS -Wno-error=unused-command-line-argument"
             GLOBAL_CFLAGS="$GLOBAL_CFLAGS -Wno-error=unused-command-line-argument"
             ;;
-        sonoma|sequoia)
+        sonoma)
             GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS"
             GLOBAL_CXXFLAGS="$GLOBAL_CXXFLAGS --stdlib=libc++"
             GLOBAL_CPPFLAGS="$GLOBAL_CPPFLAGS"
             GLOBAL_CFLAGS="$GLOBAL_CFLAGS"
+            ;;
+        sequoia)
+            GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS"
+            GLOBAL_CXXFLAGS="$GLOBAL_CXXFLAGS --stdlib=libc++"
+            GLOBAL_CPPFLAGS="$GLOBAL_CPPFLAGS"
+            GLOBAL_CFLAGS="$GLOBAL_CFLAGS"
+            SEQUOIA_FLAGS="-Wno-int-conversion"
             ;;
     esac
 
@@ -335,7 +344,7 @@ fi
 defmod 'xz' '5.2.2' "http://tukaani.org/xz/" 'bz2'
 defmod 'tar' '1.27' "http://ftpmirror.gnu.org/tar/" 'bz2'
 defmod 'libarchive' '3.6.1' "http://www.libarchive.org/downloads/" 'gz'
-defmod 'm4' '1.4.18' "http://ftpmirror.gnu.org/m4/" 'bz2'
+defmod 'm4' '1.4.19' "http://ftpmirror.gnu.org/m4/" 'bz2'
 defmod 'autoconf' '2.69' "http://ftpmirror.gnu.org/autoconf/" 'xz'
 defmod 'automake' '1.14.1' "http://ftpmirror.gnu.org/automake/" 'gz'
 defmod 'libtool' '2.4.7' 'https://ftp.gnu.org/gnu/libtool/' 'gz'
@@ -350,7 +359,7 @@ defmod 'termcap' '1.3.1' 'http://ftpmirror.gnu.org/termcap/' 'gz'
 defmod 'readline' '8.2' 'http://ftpmirror.gnu.org/readline/' 'gz'
 defmod 'zlib' '1.2.13' 'https://zlib.net/' 'gz'
 defmod 'libiconv' '1.16' 'https://ftp.gnu.org/pub/gnu/libiconv/' 'gz'
-defmod 'gettext' '0.21' 'http://ftpmirror.gnu.org/gettext/' 'gz'
+defmod 'gettext' '0.22' 'http://ftpmirror.gnu.org/gettext/' 'gz'
 defmod 'expat' '2.5.0' 'https://downloads.sourceforge.net/project/expat/expat/2.5.0/' 'gz'
 defmod 'libxml2' '2.9.12' 'http://xmlsoft.org/download/' 'gz'
 defmod 'libxslt' '1.1.34' 'http://xmlsoft.org/download/' 'gz'
@@ -796,6 +805,7 @@ else
 fi
 
 GLOBAL_CONF="$GLOBAL_CONF --with-internal-glib" \
+GLOBAL_CFLAGS="$GLOBAL_CFLAGS $SEQUOIA_FLAGS" \
   basic_builder pkgconfig
 
 if [ x$OSX = x ] ; then
@@ -826,7 +836,7 @@ fi
 
 if [ x$explicit_intl != x ] ; then
   # still need LDFLAGS in order to find libintl
-  GLOBAL_CFLAGS="$GLOBAL_CFLAGS -Wno-implicit-function-declaration" \
+  GLOBAL_CFLAGS="$GLOBAL_CFLAGS -Wno-implicit-function-declaration $SEQUOIA_FLAGS" \
   GLOBAL_LDFLAGS="$GLOBAL_LDFLAGS -lintl" \
   GLOBAL_CONF="$GLOBAL_CONF --disable-compile-warnings --with-pcre=internal" \
     basic_builder glib
@@ -958,6 +968,63 @@ index f3ed518..029ccf6 100644
        }
      }
      supp_codes.fini ();
+EOF
+  # work around clang [-Werror,-Wcast-function-type-strict]
+  patch -p1 << EOF
+diff --git a/src/hb-ft.cc b/src/hb-ft.cc
+index b18b990..9d2bd6a 100644
+--- a/src/hb-ft.cc
++++ b/src/hb-ft.cc
+@@ -42,6 +42,11 @@
+ #include FT_TRUETYPE_TABLES_H
+ 
+ 
++#if defined(__GNUC__) || defined (__clang__)
++#pragma GCC diagnostic push
++#pragma GCC diagnostic ignored "-Wcast-function-type"
++#endif
++
+ /**
+  * SECTION:hb-ft
+  * @title: hb-ft
+@@ -1036,5 +1041,8 @@ hb_ft_font_set_funcs (hb_font_t *font)
+   hb_ft_font_set_load_flags (font, FT_LOAD_DEFAULT | FT_LOAD_NO_HINTING);
+ }
+ 
++#if defined(__GNUC__) || defined (__clang__)
++#pragma GCC diagnostic pop
++#endif
+ 
+ #endif
+diff --git a/src/hb-glib.h b/src/hb-glib.h
+index 5f04183..7c01ee4 100644
+--- a/src/hb-glib.h
++++ b/src/hb-glib.h
+@@ -29,6 +29,11 @@
+ #ifndef HB_GLIB_H
+ #define HB_GLIB_H
+ 
++#if defined(__GNUC__) || defined (__clang__)
++#pragma GCC diagnostic push
++#pragma GCC diagnostic ignored "-Wcast-function-type"
++#endif
++
+ #include "hb.h"
+ 
+ #include <glib.h>
+@@ -53,4 +58,8 @@ hb_glib_blob_create (GBytes *gbytes);
+ 
+ HB_END_DECLS
+ 
++#if defined(__GNUC__) || defined (__clang__)
++#pragma GCC diagnostic pop
++#endif
++
+ #endif /* HB_GLIB_H */
+EOF
+ed Makefile.in << EOF
+%s/ util / /
+wq
 EOF
 
   basic_buildonly harfbuzz
