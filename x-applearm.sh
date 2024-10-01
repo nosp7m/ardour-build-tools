@@ -217,7 +217,7 @@ tar xzf ${SRCDIR}/jack_headers.tar.gz
 src xz-5.2.2 tar.bz2 http://tukaani.org/xz/xz-5.2.2.tar.bz2
 autoconfbuild
 
-src zlib-1.2.13 tar.gz https://zlib.net/zlib-1.2.13.tar.gz
+src zlib-1.3.1 tar.gz https://zlib.net/zlib-1.3.1.tar.gz
 CFLAGS="-arch arm64" ./configure --prefix=$PREFIX --archs="-arch arm64"
 make $MAKEFLAGS
 make install
@@ -283,7 +283,7 @@ EOF
 AUTOMAKE_FLAGS="--gnu --add-missing --copy -f" ./autogen.sh --build=x86_64-apple-darwin --host=${XHOST}
 autoconfbuild --disable-fftw --disable-sndfile
 
-src expat-2.5.0 tar.xz https://downloads.sourceforge.net/project/expat/expat/2.5.0/expat-2.5.0.tar.xz
+src expat-2.6.3 tar.xz https://downloads.sourceforge.net/project/expat/expat/2.6.3/expat-2.6.3.tar.xz
 autoconfbuild
 
 src libiconv-1.16 tar.gz https://ftp.gnu.org/pub/gnu/libiconv/libiconv-1.16.tar.gz

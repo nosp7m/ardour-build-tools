@@ -259,7 +259,7 @@ cp -av drmingw/$WARCH/* "$PREFIX"/
 src xz-5.2.2 tar.bz2 http://tukaani.org/xz/xz-5.2.2.tar.bz2
 autoconfbuild
 
-src zlib-1.2.13 tar.gz https://zlib.net/zlib-1.2.13.tar.gz
+src zlib-1.3.1 tar.gz https://zlib.net/zlib-1.3.1.tar.gz
 make -fwin32/Makefile.gcc PREFIX=${XPREFIX}-
 make install -fwin32/Makefile.gcc SHARED_MODE=1 \
 	INCLUDE_PATH=${PREFIX}/include \
@@ -349,7 +349,7 @@ EOF
 ac_cv_func_setitimer=no ac_cv_func_pselect=no bash_cv_signal_vintage=no bash_cv_posix_signals=no \
 autoconfbuild
 
-src expat-2.5.0 tar.xz https://downloads.sourceforge.net/project/expat/expat/2.5.0/expat-2.5.0.tar.xz
+src expat-2.6.3 tar.xz https://downloads.sourceforge.net/project/expat/expat/2.6.3/expat-2.6.3.tar.xz
 autoconfbuild
 
 src libiconv-1.16 tar.gz https://ftp.gnu.org/pub/gnu/libiconv/libiconv-1.16.tar.gz
