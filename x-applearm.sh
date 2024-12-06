@@ -187,13 +187,13 @@ src itstool-2.0.7 tar.bz2 http://files.itstool.org/itstool/itstool-2.0.7.tar.bz2
 PYTHONPATH=$BLDDEP/lib/python${PYVERS}/site-packages/ \
 PREFIX="${BLDDEP}" nativebuild
 
-src gnome-common-2.34.0 tar.bz2 http://ftp.acc.umu.se/pub/gnome/sources/gnome-common/2.34/gnome-common-2.34.0.tar.bz2
+src gnome-common-2.34.0 tar.bz2 https://download.gnome.org/sources/gnome-common/2.34/gnome-common-2.34.0.tar.bz2
 PREFIX="${BLDDEP}" nativebuild
 
 src gtk-osx-docbook-1.0 tar.gz http://downloads.sourceforge.net/project/gtk-osx/GTK-OSX%20Build/gtk-osx-docbook-1.0.tar.gz
 JHBUILD_PREFIX=${BLDDEP} make install
 
-src gnome-doc-utils-0.20.10 tar.xz http://ftp.acc.umu.se/pub/gnome/sources/gnome-doc-utils/0.20/gnome-doc-utils-0.20.10.tar.xz
+src gnome-doc-utils-0.20.10 tar.xz https://download.gnome.org/sources/gnome-doc-utils/0.20/gnome-doc-utils-0.20.10.tar.xz
 LC_ALL=C sed -i.bak 's%/usr/bin/python%/usr/bin/env python%' xml2po/xml2po/xml2po.py.in
 
 PKG_CONFIG_PATH=${BLDDEP}/lib/pkgconfig \
@@ -407,7 +407,7 @@ autoconfbuild
 src cairomm-1.12.2 tar.gz http://cairographics.org/releases/cairomm-1.12.2.tar.gz
 autoconfbuild
 
-src pangomm-2.42.0 tar.xz http://ftp.acc.umu.se/pub/GNOME/sources/pangomm/2.42/pangomm-2.42.0.tar.xz
+src pangomm-2.42.0 tar.xz https://download.gnome.org/sources/pangomm/2.42/pangomm-2.42.0.tar.xz
 autoconfbuild
 
 src fftw-3.3.8 tar.gz http://fftw.org/fftw-3.3.8.tar.gz

@@ -498,7 +498,7 @@ autoconfbuild
 src cairomm-1.12.2 tar.gz http://cairographics.org/releases/cairomm-1.12.2.tar.gz
 autoconfbuild
 
-src pangomm-2.42.0 tar.xz http://ftp.acc.umu.se/pub/GNOME/sources/pangomm/2.42/pangomm-2.42.0.tar.xz
+src pangomm-2.42.0 tar.xz https://download.gnome.org/sources/pangomm/2.42/pangomm-2.42.0.tar.xz
 autoconfbuild
 
 src fftw-3.3.8 tar.gz http://fftw.org/fftw-3.3.8.tar.gz
