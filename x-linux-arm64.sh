@@ -674,11 +674,21 @@ cd ${ARDOURSRC}
 if test -n "$NOGITPULL"; then
 	true
 elif false; then # XXX -- TODO allow dedicated revisions
-	git reset --hard 5.12
-	git cherry-pick --no-commit 7036b2825
+	git reset --hard --quiet
+	git fetch --quiet
+	git checkout -b releases/8.12 origin/releases/8.12 || true
+	git reset --hard --quiet
+	git pull --quiet
 else
 	git reset --hard
-	git pull || true
+	git checkout master --quiet
+	DELBRANCH=$(git branch | grep -v master)
+	if test -n "$DELBRANCH"; then
+		git branch -D $DELBRANCH
+		git gc
+	fi
+	git reset --hard --quiet
+	git pull --quiet
 fi
 
 ################################################################################
