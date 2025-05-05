@@ -682,11 +682,13 @@ elif false; then # XXX -- TODO allow dedicated revisions
 else
 	git reset --hard
 	git checkout master --quiet
+	set +e
 	DELBRANCH=$(git branch | grep -v master)
 	if test -n "$DELBRANCH"; then
 		git branch -D $DELBRANCH
 		git gc
 	fi
+	set -e
 	git reset --hard --quiet
 	git pull --quiet
 fi
