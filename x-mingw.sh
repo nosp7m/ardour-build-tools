@@ -349,7 +349,7 @@ EOF
 ac_cv_func_setitimer=no ac_cv_func_pselect=no bash_cv_signal_vintage=no bash_cv_posix_signals=no \
 autoconfbuild
 
-src expat-2.6.4 tar.xz https://downloads.sourceforge.net/project/expat/expat/2.6.4/expat-2.6.4.tar.xz
+src expat-2.7.1 tar.xz https://downloads.sourceforge.net/project/expat/expat/2.7.1/expat-2.7.1.tar.xz
 autoconfbuild
 
 src libiconv-1.16 tar.gz https://ftp.gnu.org/pub/gnu/libiconv/libiconv-1.16.tar.gz

@@ -268,7 +268,7 @@ EOF
 AUTOMAKE_FLAGS="--gnu --add-missing --copy -f" ./autogen.sh --host=${XPREFIX} --build=x86_64-linux
 autoconfbuild
 
-src expat-2.6.4 tar.xz https://downloads.sourceforge.net/project/expat/expat/2.6.4/expat-2.6.4.tar.xz
+src expat-2.7.1 tar.xz https://downloads.sourceforge.net/project/expat/expat/2.7.1/expat-2.7.1.tar.xz
 autoconfbuild
 
 src libiconv-1.16 tar.gz https://ftp.gnu.org/pub/gnu/libiconv/libiconv-1.16.tar.gz
