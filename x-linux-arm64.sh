@@ -287,7 +287,7 @@ src libxslt-1.1.43 tar.gz https://download.gnome.org/sources/libxslt/1.1/libxslt
 LDFLAGS=" -lxml2"  \
 autoconfbuild --with-python=no --with-libxml-prefix=$PREFIX --with-libxml-include-prefix=$PREFIX/include/libxml2 --with-libxml-libs-prefix=$PREFIX/lib 
 
-src libpng-1.6.37 tar.xz https://downloads.sourceforge.net/project/libpng/libpng16/1.6.37/libpng-1.6.37.tar.xz
+src libpng-1.6.50 tar.xz https://downloads.sourceforge.net/project/libpng/libpng16/1.6.50/libpng-1.6.50.tar.xz
 autoconfbuild
 
 src freetype-2.9 tar.gz https://downloads.sourceforge.net/project/freetype/freetype2/2.9/freetype-2.9.tar.gz
@@ -321,7 +321,7 @@ ax_cv_c_float_words_bigendian=no \
 autoconfbuild --disable-gtk-doc-html --enable-gobject=no --disable-valgrind \
 	--enable-interpreter=no --enable-script=no
 
-src libffi-3.4.2 tar.gz https://github.com/libffi/libffi/releases/download/v3.4.2//libffi-3.4.2.tar.gz
+src libffi-3.5.2 tar.gz https://github.com/libffi/libffi/releases/download/v3.5.2//libffi-3.5.2.tar.gz
 autoconfbuild
 
 src gettext-0.21 tar.gz http://ftp.gnu.org/pub/gnu/gettext/gettext-0.21.tar.gz

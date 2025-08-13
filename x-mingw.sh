@@ -359,7 +359,7 @@ src libxml2-2.9.14 tar.gz https://download.gnome.org/sources/libxml2/2.9/libxml2
 CFLAGS=" -O0" CXXFLAGS=" -O0" \
 autoconfbuild --with-threads=no --with-zlib=$PREFIX --without-python
 
-src libpng-1.6.37 tar.xz https://downloads.sourceforge.net/project/libpng/libpng16/1.6.37/libpng-1.6.37.tar.xz
+src libpng-1.6.50 tar.xz https://downloads.sourceforge.net/project/libpng/libpng16/1.6.50/libpng-1.6.50.tar.xz
 autoconfbuild
 
 src freetype-2.9 tar.gz https://downloads.sourceforge.net/project/freetype/freetype2/2.9/freetype-2.9.tar.gz
@@ -390,7 +390,7 @@ ax_cv_c_float_words_bigendian=no \
 autoconfbuild --disable-gtk-doc-html --enable-gobject=no --disable-valgrind \
 	--enable-interpreter=no --enable-script=no
 
-src libffi-3.4.2 tar.gz https://github.com/libffi/libffi/releases/download/v3.4.2//libffi-3.4.2.tar.gz
+src libffi-3.5.2 tar.gz https://github.com/libffi/libffi/releases/download/v3.5.2//libffi-3.5.2.tar.gz
 autoconfbuild
 
 # for some reason with gettext >= 0.19.4 $PREFIX/share/locale is not populated
