@@ -167,12 +167,12 @@ mkdir -p $BLDDEP/lib/python${PYVERS}/site-packages/
 src intltool-0.50.2 tar.gz http://launchpad.net/intltool/trunk/0.50.2/+download/intltool-0.50.2.tar.gz
 PREFIX="${BLDDEP}" nativebuild
 
-src libxml2-2.9.12 tar.gz http://xmlsoft.org/download/libxml2-2.9.12.tar.gz
+src libxml2-2.9.14 tar.gz https://download.gnome.org/sources/libxml2/2.9/libxml2-2.9.14.tar.xz
 PYTHONPATH=$BLDDEP/lib/python${PYVERS}/site-packages/ \
 PREFIX="${BLDDEP}" CFLAGS=" -O0" CXXFLAGS=" -O0" \
 nativebuild --with-threads=no --with-python --with-python-install-dir=$BLDDEP/lib/python${PYVERS}/site-packages/
 
-src libxslt-1.1.34 tar.gz http://xmlsoft.org/download/libxslt-1.1.34.tar.gz
+src libxslt-1.1.43 tar.gz https://download.gnome.org/sources/libxslt/1.1/libxslt-1.1.43.tar.xz
 LDFLAGS=" -lxml2"  \
 PREFIX="${BLDDEP}" nativebuild --with-python=no --with-libxml-prefix=$BLDDEP --with-libxml-include-prefix=$BLDDEP/include/libxml2 --with-libxml-libs-prefix=$BLDDEP/lib
 

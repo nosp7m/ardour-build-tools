@@ -275,14 +275,15 @@ src libiconv-1.16 tar.gz https://ftp.gnu.org/pub/gnu/libiconv/libiconv-1.16.tar.
 gl_cv_cc_visibility=no \
 autoconfbuild --with-included-gettext --with-libiconv-prefix=$PREFIX
 
-src libxml2-2.9.12 tar.gz http://xmlsoft.org/download/libxml2-2.9.12.tar.gz
+src libxml2-2.9.14 tar.gz https://download.gnome.org/sources/libxml2/2.9/libxml2-2.9.14.tar.xz
+PYTHONPATH=$BLDDEP/lib/python${PYVERS}/site-packages/ \
 CFLAGS=" -O0" CXXFLAGS=" -O0" \
 autoconfbuild --with-threads=no --with-zlib=$PREFIX --without-python
 
 src gettext-0.21 tar.gz http://ftp.gnu.org/pub/gnu/gettext/gettext-0.21.tar.gz
 autoconfbuild
 
-src libxslt-1.1.34 tar.gz http://xmlsoft.org/download/libxslt-1.1.34.tar.gz
+src libxslt-1.1.43 tar.gz https://download.gnome.org/sources/libxslt/1.1/libxslt-1.1.43.tar.xz
 LDFLAGS=" -lxml2"  \
 autoconfbuild --with-python=no --with-libxml-prefix=$PREFIX --with-libxml-include-prefix=$PREFIX/include/libxml2 --with-libxml-libs-prefix=$PREFIX/lib 
 

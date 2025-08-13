@@ -355,7 +355,7 @@ autoconfbuild
 src libiconv-1.16 tar.gz https://ftp.gnu.org/pub/gnu/libiconv/libiconv-1.16.tar.gz
 autoconfbuild --with-included-gettext --with-libiconv-prefix=$PREFIX
 
-src libxml2-2.9.12 tar.gz http://xmlsoft.org/download/libxml2-2.9.12.tar.gz
+src libxml2-2.9.14 tar.gz https://download.gnome.org/sources/libxml2/2.9/libxml2-2.9.14.tar.xz
 CFLAGS=" -O0" CXXFLAGS=" -O0" \
 autoconfbuild --with-threads=no --with-zlib=$PREFIX --without-python
 
@@ -481,7 +481,7 @@ autoconfbuild --enable-single --enable-float --enable-sse --with-our-malloc --en
 make clean
 autoconfbuild --enable-type-prefix --with-our-malloc --enable-avx --disable-mpi --enable-threads --with-combined-threads --disable-static --enable-shared
 
-src libxslt-1.1.34 tar.gz http://xmlsoft.org/download/libxslt-1.1.34.tar.gz
+src libxslt-1.1.43 tar.gz https://download.gnome.org/sources/libxslt/1.1/libxslt-1.1.43.tar.xz
 LDFLAGS=" -lxml2"  \
 autoconfbuild --with-python=no --with-libxml-prefix=$PREFIX --with-libxml-include-prefix=$PREFIX/include/libxml2 --with-libxml-libs-prefix=$PREFIX/lib
 
