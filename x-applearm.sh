@@ -477,7 +477,8 @@ download ladspa.h http://community.ardour.org/files/ladspa.h
 cp ${SRCDIR}/ladspa.h $PREFIX/include/ladspa.h
 ################################################################################
 
-src vamp-plugin-sdk-2.9.0 tar.gz https://code.soundsoftware.ac.uk/attachments/download/2588/vamp-plugin-sdk-2.9.0.tar.gz
+#src vamp-plugin-sdk-2.9.0 tar.gz https://code.soundsoftware.ac.uk/attachments/download/2588/vamp-plugin-sdk-2.9.0.tar.gz
+src vamp-plugin-sdk-2.9.0 tar.gz http://ardour.org/files/deps/vamp-plugin-sdk-2.9.0.tar.gz
 cp $this_script_dir/waf ./waf
 cp $this_script_dir/vamp-wscript ./wscript
 wafbuild
