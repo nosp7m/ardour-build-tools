@@ -684,7 +684,6 @@ tar xf $MOD_make_local_tarball && \
 (
   set -e
   cd $MOD_make_unpacked
-  patch -p1 < $this_script_dir/misc-patches/make-alloca.patch
   basic_buildonly make
 ) || die "m4 build failed"
 
