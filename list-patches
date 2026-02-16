@@ -7,7 +7,7 @@ if [ ! -f build-stack ] ; then
    exit 1
 fi
 
-PDIR=/persist/patch-info
+PDIR=/persist/files/patch-info
 
 if [ ! -d $PDIR ] ; then
    echo "There's no patch info dir \"$PDIR\" on this machine"
@@ -43,7 +43,7 @@ EOF
 
 # now find all actual patch applications, generate descriptions and links in $PDIR
 
-rm $PDIR/*.patch || exit 1
+rm -f $PDIR/*.patch || exit 1
 
 egrep '(tar xf|misc-patches)' build-stack | sed -e 's/^[      ]*//' | awk -v pdir="$PDIR" '
 /eval/ { next; }
