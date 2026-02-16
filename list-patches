@@ -7,8 +7,7 @@ if [ ! -f build-stack ] ; then
    exit 1
 fi
 
-#PDIR=/persist/patch-info
-PDIR=/tmp
+PDIR=/persist/patch-info
 
 if [ ! -d $PDIR ] ; then
    echo "There's no patch info dir \"$PDIR\" on this machine"
