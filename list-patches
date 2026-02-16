@@ -1,0 +1,70 @@
+#!/bin/sh
+
+# This script processes build-stack
+
+if [ ! -f build-stack ] ; then
+   echo "This script must be run in the same directory as the build-stack script"
+   exit 1
+fi
+
+#PDIR=/persist/patch-info
+PDIR=/tmp
+
+if [ ! -d $PDIR ] ; then
+   echo "There's no patch info dir \"$PDIR\" on this machine"
+   exit 1
+fi
+
+cat <<EOF
+<html>
+<head>
+<title>Changes Made to The Dependency Stack For Ardour</title>
+</head>
+<body>
+<p>Generated $(date)</p>
+<h1>Automtically generated from <code>build-stack</code></h1>
+EOF
+
+# find all inline sed commands and spit out some HTML to say which library and show what is done
+
+egrep '(tar xf|sed -i)' build-stack | sed -e 's/^[      ]*//' | awk '
+/eval/ { next; }
+/tar xf/ { FS="_"; tarfield=$2; }
+!/tar xf/ && !/^#/ {
+	if (tarfield != "") {
+		printf ("<h2>%s</h2>\n", tarfield); tarfield="";
+	};
+	printf ("\t<p><pre>%s</pre></p>\n", $0);
+}
+'
+
+cat <<EOF
+<h1>Actual patches</h1>
+EOF
+
+# now find all actual patch applications, generate descriptions and links in $PDIR
+
+rm $PDIR/*.patch || exit 1
+
+egrep '(tar xf|misc-patches)' build-stack | sed -e 's/^[      ]*//' | awk -v pdir="$PDIR" '
+/eval/ { next; }
+/tar xf/ { FS="_"; tarfield=$2; }
+!/tar xf/ && !/^#/ {
+	split ($0, a, "/");
+	if (tarfield != "") {
+		printf ("<h2>%s</h2>\n", tarfield); tarfield="";
+	};
+	printf ("\t<p><pre>%s</pre></p>\n\t<p><a href=\"https://ardour.org/files/patch-info/%s\">Patch</a></p>\n", $0, a[3]);
+	ifile = "misc-patches/" a[3];
+	ofile = pdir "/" a[3];
+	cmd = "cp " ifile " " ofile " && chmod 644 " ofile;
+	system (cmd);
+}		
+'
+
+cat <<EOF
+</body>
+</html>
+EOF
+
+exit 0
