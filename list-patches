@@ -7,7 +7,8 @@ if [ ! -f build-stack ] ; then
    exit 1
 fi
 
-PDIR=/persist/files/patch-info
+#PDIR=/persist/files/patch-info
+PDIR=/tmp
 
 if [ ! -d $PDIR ] ; then
    echo "There's no patch info dir \"$PDIR\" on this machine"
@@ -34,10 +35,10 @@ EOF
 
 egrep '(tar xf|sed -i)' build-stack | sed -e 's/^[      ]*//' | awk '
 /eval/ { next; }
-/tar xf/ { split ($0, a, "_"); tarfield=a[2]; }
+/tar xf/ { split ($0, a, "_"); dep = a[2]; }
 !/tar xf/ && !/^#/ {
-	if (tarfield != "") {
-		printf ("<h2>%s</h2>\n", tarfield); tarfield="";
+	if (dep != "") {
+		printf ("<h2>%s</h2>\n", dep); dep="";
 	};
 	printf ("\t<p><pre>%s</pre></p>\n", $0);
 }
@@ -53,11 +54,11 @@ rm -f $PDIR/*.patch || exit 1
 
 egrep '(tar xf|misc-patches)' build-stack | sed -e 's/^[      ]*//' | awk -v pdir="$PDIR" '
 /eval/ { next; }
-/tar xf/ { FS="_"; tarfield=$2; }
+/tar xf/ { split ($0, a, "_"); dep = a[2]; }
 !/tar xf/ && !/^#/ {
 	split ($0, a, "/");
-	if (tarfield != "") {
-		printf ("<h2>%s</h2>\n", tarfield); tarfield="";
+	if (dep != "") {
+		printf ("<h2>%s</h2>\n", dep); dep="";
 	};
 	printf ("\t<p><pre>%s</pre></p>\n\t<p><a href=\"https://ardour.org/files/patch-info/%s\">Patch</a></p>\n", $0, a[3]);
 	ifile = "misc-patches/" a[3];
