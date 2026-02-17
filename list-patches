@@ -16,7 +16,7 @@ if [ ! -d $PDIR ] ; then
 fi
 
 cat <<EOF
-!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
