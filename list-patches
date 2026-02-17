@@ -19,7 +19,7 @@ cat <<EOF
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
+<meta charset="utf-8">
 <title>Changes Made to The Dependency Stack For Ardour</title>
 </head>
 <body>
@@ -42,9 +42,9 @@ egrep '(tar xf|sed -i)' build-stack | sed -e 's/^[      ]*//' | awk '
 	if (dep != "") {
 		printf ("<h2>%s</h2>\n", dep); dep="";
 	};
-	gsub ("<", "&lt;");
-	gsub (">", "&gt;");
-	gsub ("&", "&amp;");
+	gsub (/</, "&lt;");
+	gsub (/>/, "&gt;");
+	gsub (/&/, "&amp;");
 	printf ("\t<pre><code>%s</code></pre>\n", $0);
 }
 '
@@ -65,9 +65,9 @@ egrep '(tar xf|misc-patches)' build-stack | sed -e 's/^[      ]*//' | awk -v pdi
 	if (dep != "") {
 		printf ("<h2>%s</h2>\n", dep); dep="";
 	};
-	gsub ("<", "&lt;");
-	gsub (">", "&gt;");
-	gsub ("&", "&amp;");
+	gsub (/</, "&lt;");
+	gsub (/>/, "&gt;");
+	gsub (/&/, "&amp;");
 	printf ("\t<pre><code>%s</code></pre>\n\t<p><a href=\"https://ardour.org/files/patch-info/%s\">Patch</a></p>\n", $0, a[3]);
 	ifile = "misc-patches/" a[3];
 	ofile = pdir "/" a[3];
