@@ -27,6 +27,7 @@ The information below is generated from the build scripts we use to build all of
 Most of the changes are minor, and some are not required on all platforms. The lines shown are taken directly from the
 scripts that we use. We can offer no further explanation of this information, which is complete as-is.
 </p>
+<h1>Inline sed(1) "patches" applied during building</h1>
 EOF
 
 # find all inline sed commands and spit out some HTML to say which library and show what is done
