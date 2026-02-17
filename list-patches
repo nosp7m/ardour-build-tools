@@ -21,7 +21,12 @@ cat <<EOF
 </head>
 <body>
 <p>Generated $(date)</p>
-<h1>Automtically generated from <code>build-stack</code></h1>
+<h1>Automatically generated from <code>build-stack</code></h1>
+<p>
+The information below is generated from the build scripts we use to build all of the dependencies that Ardour requires.
+Most of the changes are minor, and some are not required on all platforms. The lines shown are taken directly from the
+scripts that we use. We can offer no further explanation of this information, which is complete as-is.
+</p>
 EOF
 
 # find all inline sed commands and spit out some HTML to say which library and show what is done
