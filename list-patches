@@ -34,7 +34,7 @@ EOF
 
 egrep '(tar xf|sed -i)' build-stack | sed -e 's/^[      ]*//' | awk '
 /eval/ { next; }
-/tar xf/ { FS="_"; tarfield=$2; }
+/tar xf/ { split ($0, a, "_"); tarfield=a[2]; }
 !/tar xf/ && !/^#/ {
 	if (tarfield != "") {
 		printf ("<h2>%s</h2>\n", tarfield); tarfield="";
