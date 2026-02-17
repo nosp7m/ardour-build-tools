@@ -46,7 +46,7 @@ egrep '(tar xf|sed -i)' build-stack | sed -e 's/^[      ]*//' | awk '
 	gsub (/>/, "\\&gt;");
 	gsub (/&/, "\\&amp;");
 	gsub (/\//, "\\&#47;");
-	gsub (/$/, "\\&dollar;");
+	gsub (/\$/, "\\&dollar;");
 	gsub (/%/, "\\&percnt;");
 	printf ("\t<pre><code>%s</code></pre>\n", $0);
 }
@@ -72,7 +72,7 @@ egrep '(tar xf|misc-patches)' build-stack | sed -e 's/^[      ]*//' | awk -v pdi
 	gsub (/>/, "\\&gt;");
 	gsub (/&/, "\\&amp;");
 	gsub (/\//, "\\&#47;");
-	gsub (/$/, "\\&dollar;");
+	gsub (/\$/, "\\&dollar;");
 	gsub (/%/, "\\&percnt;");
 	printf ("\t<code>%s</code>\n\t<p><a href=\"https://ardour.org/files/patch-info/%s\">Patch</a></p>\n", $0, a[3]);
 	ifile = "misc-patches/" a[3];
