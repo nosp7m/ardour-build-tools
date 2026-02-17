@@ -74,7 +74,7 @@ egrep '(tar xf|misc-patches)' build-stack | sed -e 's/^[      ]*//' | awk -v pdi
 	gsub (/\//, "&#47;");
 	gsub (/$/, "&dollar;");
 	gsub (/%/, "&percnt;");
-	printf ("\t<pre><code>%s</code></pre>\n\t<p><a href=\"https://ardour.org/files/patch-info/%s\">Patch</a></p>\n", $0, a[3]);
+	printf ("\t<code>%s</code>\n\t<p><a href=\"https://ardour.org/files/patch-info/%s\">Patch</a></p>\n", $0, a[3]);
 	ifile = "misc-patches/" a[3];
 	ofile = pdir "/" a[3];
 	cmd = "cp " ifile " " ofile " && chmod 644 " ofile;
