@@ -107,7 +107,7 @@ mkdir -p ${BLDDEP}
 src m4-1.4.18 tar.gz http://ftp.gnu.org/gnu/m4/m4-1.4.18.tar.gz
 PREFIX="${BLDDEP}" nativebuild
 
-src make-4.1 tar.gz http://ftp.gnu.org/gnu/make/make-4.1.tar.gz
+src make-4.4 tar.gz http://ftp.gnu.org/gnu/make/make-4.4.tar.gz
 nativebuild
 hash make
 
