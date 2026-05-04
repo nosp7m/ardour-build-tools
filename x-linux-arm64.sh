@@ -514,7 +514,7 @@ autoconfbuild --with-www=none \
 	--with-xml2-config=$PREFIX/bin/xml2-config \
 	--with-xstl-config=$PREFIX/bin/xslt-config
 
-src LRDF-0.5.2-rg tar.gz https://github.com/x42/LRDF/archive/0.5.2-rg.tar.gz
+src LRDF-0.5.3-rg tar.gz https://github.com/x42/LRDF/archive/0.5.3-rg.tar.gz
 sh ./autogen.sh --host=${XPREFIX} --build=x86_64-linux
 autoconfbuild
 
