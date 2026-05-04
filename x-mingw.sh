@@ -514,14 +514,7 @@ cmake \
 make $MAKEFLAGS && make install
 
 ################################################################################
-src LRDF-0.5.1-rg tar.gz https://github.com/x42/LRDF/archive/0.5.1-rg.tar.gz
-ed lrdf.h << EOF
-/#include
-i
-#include <stdint.h>
-.
-wq
-EOF
+src LRDF-0.5.2-rg tar.gz https://github.com/x42/LRDF/archive/0.5.2-rg.tar.gz
 sh ./autogen.sh --build=${HPREFIX}-linux --host=${XPREFIX}
 autoconfbuild
 
