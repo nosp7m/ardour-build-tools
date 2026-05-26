@@ -205,7 +205,7 @@ mkdir -p ${BUILDD}
 src xz-5.2.2 tar.bz2 http://tukaani.org/xz/xz-5.2.2.tar.bz2
 autoconfbuild
 
-src zlib-1.3.1 tar.gz https://zlib.net/zlib-1.3.1.tar.gz
+src zlib-1.3.2 tar.gz https://zlib.net/fossils/zlib-1.3.2.tar.gz
 CHOST=${XPREFIX} ./configure --prefix=$PREFIX
 make
 make install
@@ -268,7 +268,7 @@ EOF
 AUTOMAKE_FLAGS="--gnu --add-missing --copy -f" ./autogen.sh --host=${XPREFIX} --build=x86_64-linux
 autoconfbuild
 
-src expat-2.7.3 tar.xz https://downloads.sourceforge.net/project/expat/expat/2.7.3/expat-2.7.3.tar.xz
+src expat-2.8.1 tar.xz https://downloads.sourceforge.net/project/expat/expat/2.8.1/expat-2.8.1.tar.xz
 autoconfbuild
 
 src libiconv-1.16 tar.gz https://ftp.gnu.org/pub/gnu/libiconv/libiconv-1.16.tar.gz

@@ -217,7 +217,7 @@ tar xzf ${SRCDIR}/jack_headers.tar.gz
 src xz-5.2.2 tar.bz2 http://tukaani.org/xz/xz-5.2.2.tar.bz2
 autoconfbuild
 
-src zlib-1.3.1 tar.gz https://zlib.net/zlib-1.3.1.tar.gz
+src zlib-1.3.2 tar.gz https://zlib.net/fossils/zlib-1.3.2.tar.gz
 CFLAGS="-arch arm64" ./configure --prefix=$PREFIX --archs="-arch arm64"
 make $MAKEFLAGS
 make install
@@ -283,21 +283,21 @@ EOF
 AUTOMAKE_FLAGS="--gnu --add-missing --copy -f" ./autogen.sh --build=x86_64-apple-darwin --host=${XHOST}
 autoconfbuild --disable-fftw --disable-sndfile
 
-src expat-2.7.3 tar.xz https://downloads.sourceforge.net/project/expat/expat/2.7.3/expat-2.7.3.tar.xz
+src expat-2.8.1 tar.xz https://downloads.sourceforge.net/project/expat/expat/2.8.1/expat-2.8.1.tar.xz
 autoconfbuild
 
 src libiconv-1.16 tar.gz https://ftp.gnu.org/pub/gnu/libiconv/libiconv-1.16.tar.gz
 gl_cv_cc_visibility=no \
 autoconfbuild --with-included-gettext --with-libiconv-prefix=$PREFIX
 
-src libxml2-2.9.12 tar.gz http://xmlsoft.org/download/libxml2-2.9.12.tar.gz
+src libxml2-2.9.14 tar.gz https://download.gnome.org/sources/libxml2/2.9/libxml2-2.9.14.tar.xz
 CFLAGS=" -O0" CXXFLAGS=" -O0" \
 autoconfbuild --with-threads=no --with-zlib=$PREFIX --without-python
 
 src gettext-0.21 tar.gz http://ftp.gnu.org/pub/gnu/gettext/gettext-0.21.tar.gz
 autoconfbuild --build=arm64 --disable-curses --disable-java --disable-csharp --disable-openmp --without-bzip2 --without-xz
 
-src libxslt-1.1.34 tar.gz http://xmlsoft.org/download/libxslt-1.1.34.tar.gz
+src libxslt-1.1.43 tar.gz https://download.gnome.org/sources/libxslt/1.1/libxslt-1.1.43.tar.xz
 LDFLAGS=" -lxml2"  \
 autoconfbuild --with-python=no --with-libxml-prefix=$PREFIX --with-libxml-include-prefix=$PREFIX/include/libxml2 --with-libxml-libs-prefix=$PREFIX/lib
 
