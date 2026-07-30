@@ -63,9 +63,11 @@ function die () {
 }
 
 function fetch_as () {
-    if [ -f $1 ] ; then
+    if  file $1 | grep -q compressed  ; then
         return
     fi
+    # file might exist but is not a compressed archive, remove it.
+    rm -f $1
     echo "--- Downloading.. $2"
     if uname -a | grep --silent arwin ; then
         curl -L -o $1 $2 || curl -L -k -o $1 $2
