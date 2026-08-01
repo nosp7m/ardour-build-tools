@@ -290,7 +290,7 @@ autoconfbuild --with-python=no --with-libxml-prefix=$PREFIX --with-libxml-includ
 src libpng-1.6.50 tar.xz https://downloads.sourceforge.net/project/libpng/libpng16/1.6.50/libpng-1.6.50.tar.xz
 autoconfbuild
 
-src freetype-2.9 tar.gz https://downloads.sourceforge.net/project/freetype/freetype2/2.9/freetype-2.9.tar.gz
+src freetype-2.13.3 tar.gz https://downloads.sourceforge.net/project/freetype/freetype2/2.13.3/freetype-2.13.3.tar.xz
 autoconfbuild -with-harfbuzz=no
 
 src util-linux-2.38.1 tar.xz https://mirrors.edge.kernel.org/pub/linux/utils/util-linux/v2.38/util-linux-2.38.1.tar.xz

@@ -368,7 +368,7 @@ defmod 'gnomecommon' 'gnome-common' '2.34.0' 'https://download.gnome.org/sources
 defmod 'gnomedocutils' 'gnome-doc-utils' '0.20.10' 'https://download.gnome.org/sources/gnome-doc-utils/0.20/' 'xz'
 defmod 'pixman' '0.42.2' 'http://www.cairographics.org/releases/' 'gz'
 defmod 'libffi' '3.5.2' 'https://github.com/libffi/libffi/releases/download/v3.5.2/' 'gz'
-defmod 'freetype' '2.9' 'https://downloads.sourceforge.net/project/freetype/freetype2/2.9/' 'bz2'
+defmod 'freetype' '2.13.3' 'https://downloads.sourceforge.net/project/freetype/freetype2/2.13.3/' 'xz'
 defmod 'fontconfig' '2.13.1' 'http://www.freedesktop.org/software/fontconfig/release/' 'bz2'
 defmod 'cairo' '1.16.0' 'http://cairographics.org/releases/' 'xz'
 defmod 'fribidi' '1.0.9' 'https://github.com/fribidi/fribidi/releases/download/v1.0.9/' 'xz'
