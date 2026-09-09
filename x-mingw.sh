@@ -245,10 +245,19 @@ EOF
 ### https://dl.dropboxusercontent.com/u/28869550/Jack_v1.9.10_32_setup.exe
 ### https://dl.dropboxusercontent.com/u/28869550/Jack_v1.9.10_64_setup.exe
 
-download jack_win3264.tar.xz http://ardour.org/files/deps/jack_win3264.tar.xz
+#download jack_win3264.tar.xz http://ardour.org/files/deps/jack_win3264.tar.xz
+#cd "$PREFIX"
+#tar xf ${SRCDIR}/jack_win3264.tar.xz
+#"$PREFIX"/update_pc_prefix.sh ${WARCH}
+
+### jack headers, and pkg-config file from jackd 1.9.10
+### this is a 'convenient' re-zip from official jack releases:
+### http://jackaudio.org
+
+download jack_headers.tar.gz http://ardour.org/files/deps/jack_headers.tar.gz
 cd "$PREFIX"
-tar xf ${SRCDIR}/jack_win3264.tar.xz
-"$PREFIX"/update_pc_prefix.sh ${WARCH}
+tar xzf ${SRCDIR}/jack_headers.tar.gz
+"$PREFIX"/update_pc_prefix.sh
 
 download drmingw.tar.xz http://ardour.org/files/deps/drmingw.tar.xz
 cd ${BUILDD}
