@@ -624,7 +624,7 @@ cmake -DLWS_WITH_SSL=OFF -DLWS_WITH_GLIB=ON \
 make $MAKEFLAGS && make install
 
 ################################################################################
-src libusb-1.0.20 tar.bz2 http://downloads.sourceforge.net/project/libusb/libusb-1.0/libusb-1.0.20/libusb-1.0.20.tar.bz2
+src libusb-1.0.30 tar.bz2 http://downloads.sourceforge.net/project/libusb/libusb-1.0/libusb-1.0.30/libusb-1.0.30.tar.bz2
 MAKEFLAGS= \
 autoconfbuild # --disable-udev
 

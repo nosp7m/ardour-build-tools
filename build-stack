@@ -410,7 +410,7 @@ defmod rubberband 3.3.0 http://breakfastquay.com/files/releases/ bz2
 defmod cppunit 1.13.2 http://dev-www.libreoffice.org/src/ gz
 #defmod libsndfile libsndfile 1.0.27 http://www.mega-nerd.com/libsndfile/files/ gz
 defmod libsndfile libsndfile 1.1.0-41-gd8503a66 http://ardour.org/files/deps/ xz libsndfile-1.1.0
-defmod libusb 1.0.20 http://downloads.sourceforge.net/project/libusb/libusb-1.0/libusb-1.0.20/ bz2
+defmod libusb 1.0.30 http://downloads.sourceforge.net/project/libusb/libusb-1.0/libusb-1.0.30/ bz2
 defmod nss nss-3.45-with-nspr-4.21 '' https://ftp.mozilla.org/pub/security/nss/releases/NSS_3_45_RTM/src/ gz nss-3.45
 defmod nsspem nss-pem-1.0.2 '' http://ardour.org/files/deps/ xz
 defmod jack_headers '' https://ardour.org/files/deps/ gz
